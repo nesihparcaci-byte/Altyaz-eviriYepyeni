@@ -97,7 +97,7 @@
 
     .ui-lang-select {
       width: auto;
-      min-width: 132px;
+      min-width: 142px;
       padding: 9px 11px;
       font-size: 13px;
       font-weight: 600;
@@ -451,7 +451,14 @@
         <div class="header-actions">
           <select id="uiLangSelect" class="ui-lang-select" aria-label="Interface Language">
             <option value="auto">🌐 Auto</option>
-            <option value="en" selected>🇬🇧 English</option>
+            <option value="tr" selected>🇹🇷 Türkçe</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="ja">🇯🇵 日本語</option>
           </select>
           <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
         </div>
@@ -477,7 +484,7 @@
         </div>
 
         <div class="field-box">
-          <label for="targetLang" id="targetLangLabel">Target Language (All Languages)</label>
+          <label for="targetLang" id="targetLangLabel">Target Language</label>
           <select id="targetLang"></select>
         </div>
       </div>
@@ -624,161 +631,100 @@
   </div>
 
   <script>
-    // Broad language list with flags for subtitle translation across languages
     const LANGUAGES = [
       { code: "auto", name: "🌐 Auto" },
       { code: "tr", name: "🇹🇷 Türkçe" },
-      { code: "fr", name: "🇫🇷 Fransızca (Français)" },
-      { code: "en", name: "🇬🇧 İngilizce (English)" },
-      { code: "de", name: "🇩🇪 Almanca (Deutsch)" },
-      { code: "es", name: "🇪🇸 İspanyolca (Español)" },
-      { code: "it", name: "🇮🇹 İtalyanca (Italiano)" },
-      { code: "ru", name: "🇷🇺 Rusça (Русский)" },
-      { code: "ja", name: "🇯🇵 Japonca (日本語)" },
-      { code: "pt", name: "🇵🇹 Portekizce (Português)" },
-      { code: "ar", name: "🇸🇦 Arapça (العربية)" },
-      { code: "ko", name: "🇰🇷 Korece (한국어)" },
-      { code: "zh-CN", name: "🇨🇳 Çince - Basitleştirilmiş (简体中文)" },
-      { code: "zh-TW", name: "🇹🇼 Çince - Geleneksel (繁體中文)" },
-      { code: "az", name: "🇦🇿 Azerbaycanca (Azərbaycan)" },
-      { code: "ku", name: "🌐 Kürtçe (Kurmancî)" },
-      { code: "fa", name: "🇮🇷 Farsça (فارسی)" },
-      { code: "hi", name: "🇮🇳 Hintçe (हिन्दी)" },
-      { code: "bn", name: "🇧🇩 Bengalce (বাংলা)" },
-      { code: "ur", name: "🇵🇰 Urduca (اردو)" },
-      { code: "nl", name: "🇳🇱 Felemenkçe (Nederlands)" },
-      { code: "pl", name: "🇵🇱 Lehçe (Polski)" },
-      { code: "uk", name: "🇺🇦 Ukraynaca (Українська)" },
-      { code: "ro", name: "🇷🇴 Romence (Română)" },
-      { code: "el", name: "🇬🇷 Yunanca (Ελληνικά)" },
-      { code: "bg", name: "🇧🇬 Bulgarca (Български)" },
-      { code: "sr", name: "🇷🇸 Sırpça (Српски)" },
-      { code: "hr", name: "🇭🇷 Hırvatça (Hrvatski)" },
-      { code: "bs", name: "🇧🇦 Boşnakça (Bosanski)" },
-      { code: "sq", name: "🇦🇱 Arnavutça (Shqip)" },
-      { code: "mk", name: "🇲🇰 Makedonca (Македонски)" },
-      { code: "cs", name: "🇨🇿 Çekçe (Čeština)" },
-      { code: "sk", name: "🇸🇰 Slovakça (Slovenčina)" },
-      { code: "hu", name: "🇭🇺 Macarca (Magyar)" },
-      { code: "sv", name: "🇸🇪 İsveççe (Svenska)" },
-      { code: "no", name: "🇳🇴 Norveççe (Norsk)" },
-      { code: "da", name: "🇩🇰 Danca (Dansk)" },
-      { code: "fi", name: "🇫🇮 Fince (Suomi)" },
-      { code: "et", name: "🇪🇪 Estonca (Eesti)" },
-      { code: "lv", name: "🇱🇻 Letonca (Latviešu)" },
-      { code: "lt", name: "🇱🇹 Litvanca (Lietuvių)" },
-      { code: "ka", name: "🇬🇪 Gürcüce (ქართული)" },
-      { code: "hy", name: "🇦🇲 Ermenice (Հայերեն)" },
-      { code: "he", name: "🇮🇱 İbranice (עברית)" },
-      { code: "th", name: "🇹🇭 Tayca (ไทย)" },
-      { code: "vi", name: "🇻🇳 Vietnamca (Tiếng Việt)" },
-      { code: "id", name: "🇮🇩 Endonezce (Bahasa Indonesia)" },
-      { code: "ms", name: "🇲🇾 Malayca (Bahasa Melayu)" },
-      { code: "tl", name: "🇵🇭 Filipince / Tagalog" },
-      { code: "sw", name: "🇰🇪 Svahili (Kiswahili)" },
-      { code: "af", name: "🇿🇦 Afrikanca (Afrikaans)" },
-      { code: "am", name: "🇪🇹 Amharca (አማርኛ)" },
-      { code: "eu", name: "🌐 Baskça (Euskara)" },
-      { code: "be", name: "🇧🇾 Belarusça (Беларуская)" },
-      { code: "ca", name: "🌐 Katalanca (Català)" },
-      { code: "cy", name: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Galce (Cymraeg)" },
+      { code: "fr", name: "🇫🇷 Français" },
+      { code: "en", name: "🇬🇧 English" },
+      { code: "de", name: "🇩🇪 Deutsch" },
+      { code: "es", name: "🇪🇸 Español" },
+      { code: "it", name: "🇮🇹 Italiano" },
+      { code: "ru", name: "🇷🇺 Русский" },
+      { code: "ja", name: "🇯🇵 日本語" },
+      { code: "pt", name: "🇵🇹 Português" },
+      { code: "ar", name: "🇸🇦 العربية" },
+      { code: "ko", name: "🇰🇷 한국어" },
+      { code: "zh-CN", name: "🇨🇳 简体中文" },
+      { code: "zh-TW", name: "🇹🇼 繁體中文" },
+      { code: "az", name: "🇦🇿 Azərbaycan" },
+      { code: "ku", name: "🌐 Kurmancî" },
+      { code: "fa", name: "🇮🇷 فارسی" },
+      { code: "hi", name: "🇮🇳 हिन्दी" },
+      { code: "bn", name: "🇧🇩 বাংলা" },
+      { code: "ur", name: "🇵🇰 اردو" },
+      { code: "nl", name: "🇳🇱 Nederlands" },
+      { code: "pl", name: "🇵🇱 Polski" },
+      { code: "uk", name: "🇺🇦 Українська" },
+      { code: "ro", name: "🇷🇴 Română" },
+      { code: "el", name: "🇬🇷 Ελληνικά" },
+      { code: "bg", name: "🇧🇬 Български" },
+      { code: "sr", name: "🇷🇸 Српски" },
+      { code: "hr", name: "🇭🇷 Hrvatski" },
+      { code: "bs", name: "🇧🇦 Bosanski" },
+      { code: "sq", name: "🇦🇱 Shqip" },
+      { code: "mk", name: "🇲🇰 Македонски" },
+      { code: "cs", name: "🇨🇿 Čeština" },
+      { code: "sk", name: "🇸🇰 Slovenčina" },
+      { code: "hu", name: "🇭🇺 Magyar" },
+      { code: "sv", name: "🇸🇪 Svenska" },
+      { code: "no", name: "🇳🇴 Norsk" },
+      { code: "da", name: "🇩🇰 Dansk" },
+      { code: "fi", name: "🇫🇮 Suomi" },
+      { code: "et", name: "🇪🇪 Eesti" },
+      { code: "lv", name: "🇱🇻 Latviešu" },
+      { code: "lt", name: "🇱🇹 Lietuvių" },
+      { code: "ka", name: "🇬🇪 ქართული" },
+      { code: "hy", name: "🇦🇲 Հայերեն" },
+      { code: "he", name: "🇮🇱 עברית" },
+      { code: "th", name: "🇹🇭 ไทย" },
+      { code: "vi", name: "🇻🇳 Tiếng Việt" },
+      { code: "id", name: "🇮🇩 Bahasa Indonesia" },
+      { code: "ms", name: "🇲🇾 Bahasa Melayu" },
+      { code: "tl", name: "🇵🇭 Tagalog" },
+      { code: "sw", name: "🇰🇪 Kiswahili" },
+      { code: "af", name: "🇿🇦 Afrikaans" },
+      { code: "am", name: "🇪🇹 አማርኛ" },
+      { code: "eu", name: "🌐 Euskara" },
+      { code: "be", name: "🇧🇾 Беларуская" },
+      { code: "ca", name: "🌐 Català" },
+      { code: "cy", name: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Cymraeg" },
       { code: "eo", name: "🌐 Esperanto" },
-      { code: "gl", name: "🌐 Galiçyaca (Galego)" },
-      { code: "gu", name: "🇮🇳 Guceratça (ગુજરાતી)" },
+      { code: "gl", name: "🌐 Galego" },
+      { code: "gu", name: "🇮🇳 ગુજરાતી" },
       { code: "ha", name: "🇳🇬 Hausa" },
-      { code: "is", name: "🇮🇸 İzlandaca (Íslenska)" },
-      { code: "ig", name: "🇳🇬 İbo Dili (Igbo)" },
-      { code: "ga", name: "🇮🇪 İrlandaca (Gaeilge)" },
-      { code: "jv", name: "🇮🇩 Cava Dili (Basa Jawa)" },
-      { code: "kn", name: "🇮🇳 Kannada (ಕನ್ನಡ)" },
-      { code: "kk", name: "🇰🇿 Kazakça (Қазақша)" },
-      { code: "km", name: "🇰🇭 Kmerce (ខ្មែរ)" },
-      { code: "ky", name: "🇰🇬 Kırgızca (Кыргызча)" },
-      { code: "lo", name: "🇱🇦 Laoca (ລາວ)" },
-      { code: "la", name: "🏛️ Latince" },
-      { code: "lb", name: "🇱🇺 Lüksemburgca" },
-      { code: "mg", name: "🇲🇬 Malgaşça" },
-      { code: "ml", name: "🇮🇳 Malayalam (മലയാളം)" },
-      { code: "mt", name: "🇲🇹 Maltaca (Malti)" },
-      { code: "mi", name: "🇳🇿 Maori" },
-      { code: "mr", name: "🇮🇳 Marathi (मराठी)" },
-      { code: "mn", name: "🇲🇳 Moğolca (Монгол)" },
-      { code: "my", name: "🇲🇲 Birmanca / Myanmar" },
-      { code: "ne", name: "🇳🇵 Nepalce (नेपाली)" },
-      { code: "ps", name: "🇦🇫 Peştuca (پښتو)" },
-      { code: "pa", name: "🇮🇳 Pencapça (ਪੰਜਾਬੀ)" },
-      { code: "si", name: "🇱🇰 Sinhala (සිංහල)" },
-      { code: "so", name: "🇸🇴 Somalice" },
-      { code: "su", name: "🇮🇩 Sunda Dili" },
-      { code: "tg", name: "🇹🇯 Tacikçe" },
-      { code: "ta", name: "🇮🇳 Tamilce (தமிழ்)" },
-      { code: "te", name: "🇮🇳 Telugu (తెలుగు)" },
-      { code: "tk", name: "🇹🇲 Türkmence (Türkmençe)" },
-      { code: "uz", name: "🇺🇿 Özbekçe (Oʻzbek)" },
-      { code: "yi", name: "🌐 Yidiş" },
-      { code: "yo", name: "🇳🇬 Yoruba" },
-      { code: "zu", name: "🇿🇦 Zuluca" }
+      { code: "is", name: "🇮🇸 Íslenska" },
+      { code: "ig", name: "🇳🇬 Igbo" },
+      { code: "ga", name: "🇮🇪 Gaeilge" },
+      { code: "jv", name: "🇮🇩 Basa Jawa" },
+      { code: "kn", name: "🇮🇳 ಕನ್ನಡ" },
+      { code: "kk", name: "🇰🇿 Қазақша" },
+      { code: "km", name: "🇰🇭 ខ្មែរ" },
+      { code: "ky", name: "🇰🇬 Кыргызча" },
+      { code: "lo", name: "🇱🇦 ລາວ" },
+      { code: "la", name: "🏛️ Latina" },
+      { code: "lb", name: "🇱🇺 Lëtzebuergesch" },
+      { code: "mg", name: "🇲🇬 Malagasy" },
+      { code: "ml", name: "🇮🇳 മലയാളം" },
+      { code: "mt", name: "🇲🇹 Malti" },
+      { code: "mi", name: "🇳🇿 Māori" },
+      { code: "mr", name: "🇮🇳 मराठी" },
+      { code: "mn", name: "🇲🇳 Монгол" },
+      { code: "my", name: "🇲🇲 မြန်မာ" },
+      { code: "ne", name: "🇳🇵 नेपाली" },
+      { code: "ps", name: "🇦🇫 پښتو" },
+      { code: "pa", name: "🇮🇳 ਪੰਜਾਬੀ" },
+      { code: "si", name: "🇱🇰 සිංහල" },
+      { code: "so", name: "🇸🇴 Soomaali" },
+      { code: "su", name: "🇮🇩 Basa Sunda" },
+      { code: "tg", name: "🇹🇯 Тоҷикӣ" },
+      { code: "ta", name: "🇮🇳 தமிழ்" },
+      { code: "te", name: "🇮🇳 తెలుగు" },
+      { code: "tk", name: "🇹🇲 Türkmençe" },
+      { code: "uz", name: "🇺🇿 Oʻzbek" },
+      { code: "yi", name: "🌐 ייִדיש" },
+      { code: "yo", name: "🇳🇬 Yorùbá" },
+      { code: "zu", name: "🇿🇦 isiZulu" }
     ];
-
-    const RTL_LANGS = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
-
-    // English UI strings
-    const UI_I18N = {
-      en: {
-        htmlLang: "en",
-        dir: "ltr",
-        appTitle: "Subtitle Translator",
-        resetBtn: "Reset",
-        dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "You can select multiple files or a ZIP archive",
-        selectFilesBtn: "Choose Files",
-        fileNotSelected: "No file selected",
-        filesSelectedCount: (n) => `${n} files selected`,
-        sourceLangLabel: "Language",
-        targetLangLabel: "Target Language (All Languages)",
-        swapLangsBtn: "⇄ Swap Source & Target Language",
-        outputFormatLabel: "Output Format",
-        sourceFpsLabel: "Source FPS",
-        targetFpsLabel: "Target FPS (Timing)",
-        translateBtn: "Translate",
-        adSlot: "Ad Slot — Ad unit code can be placed here after approval.",
-        toggleInfoOpen: "Site Info & Legal Policies ▾",
-        toggleInfoClose: "Site Info & Legal Policies ▴",
-        infoCenterTitle: "Site Info & Legal Policies",
-        tabGuide: "Guide",
-        tabAbout: "About",
-        tabPrivacy: "Privacy Policy",
-        tabTerms: "Terms of Use",
-        tabContact: "Contact",
-        guideHeading: "Subtitle Translation & FPS Sync Guide",
-        guideDesc: "Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong>, or <strong>.sub</strong> formats.",
-        guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code>, or <code>.zip</code> files.</li><li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
-        aboutHeading: "About Us",
-        aboutP1: "<strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.",
-        aboutP2: "Our goal is to provide a clean, accessible, and reliable tool right in your browser without heavy desktop software.",
-        privacyHeading: "Privacy Policy",
-        privacyP1: "This website respects user privacy. Uploaded subtitle files are processed to perform translation and format/FPS conversion and are not sold or published as a permanent database.",
-        privacyP2: "Browser cookies or local storage may be used for performance, security, and potential ad serving.",
-        termsHeading: "Terms of Use",
-        termsP1: "Subtitle Translator is provided solely as a text and timestamp processing utility. Users are responsible for complying with applicable copyrights and laws.",
-        termsP2: "Machine translations may occasionally vary on idioms or technical terms; reviewing output files before use is recommended.",
-        contactHeading: "Contact",
-        contactP1: "For feedback, bug reports, partnerships, or legal inquiries, reach out via:",
-        contactEmailLabel: "Email:",
-        contactWebLabel: "Website:",
-        copyrightText: (year) => `© ${year} Subtitle Translator — All rights reserved.`,
-        alertNoFile: "Please select at least one subtitle file first.",
-        preparing: "Preparing...",
-        readingFiles: "Reading files and starting translation...",
-        zipNotice: (name) => `For "${name}", please extract and upload .srt/.vtt/.ass/.ssa/.sub files first.`,
-        noLines: (name) => `No translatable subtitle lines found in "${name}".`,
-        progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} lines translated`,
-        downloadLabel: "⬇ Download",
-        doneText: "Translation complete! You can download your file below.",
-        errorText: (msg) => `An error occurred during translation: ${msg}`,
-        subtitleFmt: () => "SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle"
-      }
-    };
 
     const sourceLangSelect = document.getElementById("sourceLang");
     const targetLangSelect = document.getElementById("targetLang");
@@ -799,88 +745,6 @@
     const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
 
     let selectedFiles = [];
-
-    function t() {
-      return UI_I18N.en;
-    }
-
-    function refreshFileStatusText() {
-      const pack = t();
-      if (selectedFiles.length === 0) {
-        fileStatusText.textContent = pack.fileNotSelected;
-      } else if (selectedFiles.length === 1) {
-        fileStatusText.textContent = selectedFiles[0].name;
-      } else {
-        fileStatusText.textContent = pack.filesSelectedCount(selectedFiles.length);
-      }
-    }
-
-    function applyEnglishUi() {
-      const pack = t();
-      document.documentElement.lang = "en";
-      document.documentElement.dir = "ltr";
-
-      document.getElementById("appTitle").textContent = pack.appTitle;
-      resetBtn.textContent = pack.resetBtn;
-      document.getElementById("dropzoneTitle").textContent = pack.dropzoneTitle;
-      document.getElementById("dropzoneSub").textContent = pack.dropzoneSub;
-      selectFilesBtn.textContent = pack.selectFilesBtn;
-      document.getElementById("sourceLangLabel").textContent = pack.sourceLangLabel;
-      document.getElementById("targetLangLabel").textContent = pack.targetLangLabel;
-      swapLangsBtn.textContent = pack.swapLangsBtn;
-      document.getElementById("outputFormatLabel").textContent = pack.outputFormatLabel;
-      document.getElementById("sourceFpsLabel").textContent = pack.sourceFpsLabel;
-      document.getElementById("targetFpsLabel").textContent = pack.targetFpsLabel;
-      translateBtn.textContent = pack.translateBtn;
-      document.getElementById("adSlotBottom").textContent = pack.adSlot;
-
-      const isOpen = infoCenterCard.classList.contains("open");
-      toggleInfoCenterBtn.textContent = isOpen ? pack.toggleInfoClose : pack.toggleInfoOpen;
-
-      document.getElementById("infoCenterTitle").textContent = pack.infoCenterTitle;
-      document.getElementById("tabGuideBtn").textContent = pack.tabGuide;
-      document.getElementById("tabAboutBtn").textContent = pack.tabAbout;
-      document.getElementById("tabPrivacyBtn").textContent = pack.tabPrivacy;
-      document.getElementById("tabTermsBtn").textContent = pack.tabTerms;
-      document.getElementById("tabContactBtn").textContent = pack.tabContact;
-
-      document.getElementById("footGuideLink").textContent = pack.tabGuide;
-      document.getElementById("footAboutLink").textContent = pack.tabAbout;
-      document.getElementById("footPrivacyLink").textContent = pack.tabPrivacy;
-      document.getElementById("footTermsLink").textContent = pack.tabTerms;
-      document.getElementById("footContactLink").textContent = pack.tabContact;
-
-      document.getElementById("guideHeading").textContent = pack.guideHeading;
-      document.getElementById("guideDesc").innerHTML = pack.guideDesc;
-      document.getElementById("guideList").innerHTML = pack.guideList;
-
-      document.getElementById("aboutHeading").textContent = pack.aboutHeading;
-      document.getElementById("aboutP1").innerHTML = pack.aboutP1;
-      document.getElementById("aboutP2").textContent = pack.aboutP2;
-
-      document.getElementById("privacyHeading").textContent = pack.privacyHeading;
-      document.getElementById("privacyP1").textContent = pack.privacyP1;
-      document.getElementById("privacyP2").textContent = pack.privacyP2;
-
-      document.getElementById("termsHeading").textContent = pack.termsHeading;
-      document.getElementById("termsP1").textContent = pack.termsP1;
-      document.getElementById("termsP2").textContent = pack.termsP2;
-
-      document.getElementById("contactHeading").textContent = pack.contactHeading;
-      document.getElementById("contactP1").textContent = pack.contactP1;
-      document.getElementById("contactEmailLabel").textContent = pack.contactEmailLabel;
-      document.getElementById("contactWebLabel").textContent = pack.contactWebLabel;
-
-      const yr = new Date().getFullYear();
-      document.getElementById("footerCopyright").innerHTML = pack.copyrightText(yr);
-
-      document.querySelectorAll(".download-btn").forEach(btn => {
-        btn.textContent = pack.downloadLabel;
-      });
-
-      refreshFileStatusText();
-      updateLanguageHeader();
-    }
 
     function populateLanguages() {
       const seen = new Set();
@@ -913,16 +777,16 @@
     }
 
     function updateLanguageHeader() {
-      const pack = t();
       const targetCode = targetLangSelect.value || "tr";
       brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
-      headerSubtitle.textContent = pack.subtitleFmt();
+      headerSubtitle.textContent = "SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle";
     }
 
     function setInfoCenterOpen(isOpen) {
-      const pack = t();
       infoCenterCard.classList.toggle("open", isOpen);
-      toggleInfoCenterBtn.textContent = isOpen ? pack.toggleInfoClose : pack.toggleInfoOpen;
+      toggleInfoCenterBtn.textContent = isOpen
+        ? "Site Info & Legal Policies ▴"
+        : "Site Info & Legal Policies ▾";
     }
 
     function toggleInfoCenter(defaultTab = "about") {
@@ -956,7 +820,7 @@
     function resetAll() {
       selectedFiles = [];
       fileInput.value = "";
-      uiLangSelect.value = "en";
+      fileStatusText.textContent = "No file selected";
       sourceLangSelect.value = "auto";
       targetLangSelect.value = "tr";
       document.getElementById("outputFormat").value = "srt";
@@ -965,18 +829,29 @@
       statusBox.classList.remove("show");
       progressBar.style.width = "0%";
       downloadList.innerHTML = "";
-      applyEnglishUi();
+      updateLanguageHeader();
     }
 
     selectFilesBtn.addEventListener("click", () => fileInput.click());
 
     fileInput.addEventListener("change", (e) => {
       selectedFiles = Array.from(e.target.files || []);
-      refreshFileStatusText();
+      if (selectedFiles.length === 0) {
+        fileStatusText.textContent = "No file selected";
+      } else if (selectedFiles.length === 1) {
+        fileStatusText.textContent = selectedFiles[0].name;
+      } else {
+        fileStatusText.textContent = `${selectedFiles.length} files selected`;
+      }
     });
 
-    uiLangSelect.addEventListener("change", () => {
-      applyEnglishUi();
+    uiLangSelect.addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (val !== "auto") {
+        document.documentElement.lang = val;
+      } else {
+        document.documentElement.lang = (navigator.language || "en").split("-")[0];
+      }
     });
 
     swapLangsBtn.addEventListener("click", () => {
@@ -1222,9 +1097,8 @@
     }
 
     translateBtn.addEventListener("click", async () => {
-      const pack = t();
       if (!selectedFiles.length) {
-        alert(pack.alertNoFile);
+        alert("Please select at least one subtitle file first.");
         return;
       }
 
@@ -1238,12 +1112,12 @@
       statusBox.classList.add("show");
       downloadList.innerHTML = "";
       progressBar.style.width = "5%";
-      statusText.textContent = pack.readingFiles;
+      statusText.textContent = "Reading files and starting translation...";
 
       try {
         for (const file of selectedFiles) {
           if (file.name.toLowerCase().endsWith(".zip")) {
-            statusText.textContent = pack.zipNotice(file.name);
+            statusText.textContent = `For "${file.name}", please extract and upload .srt/.vtt/.ass/.ssa/.sub files first.`;
             continue;
           }
 
@@ -1251,13 +1125,13 @@
           const entries = parseSubtitleEntries(rawText, file.name, srcFps);
 
           if (!entries.length) {
-            statusText.textContent = pack.noLines(file.name);
+            statusText.textContent = `No translatable subtitle lines found in "${file.name}".`;
             continue;
           }
 
           await translateEntries(entries, sl, tl, (pct, cur, tot) => {
             progressBar.style.width = `${pct}%`;
-            statusText.textContent = t().progressLine(file.name, cur, tot);
+            statusText.textContent = `${file.name}: ${cur} / ${tot} lines translated`;
           });
 
           const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
@@ -1278,7 +1152,7 @@
           dlBtn.href = url;
           dlBtn.download = outFileName;
           dlBtn.className = "download-btn";
-          dlBtn.textContent = t().downloadLabel;
+          dlBtn.textContent = "⬇ Download";
 
           row.appendChild(labelSpan);
           row.appendChild(dlBtn);
@@ -1287,21 +1161,16 @@
 
         progressBar.style.width = "100%";
         if (downloadList.children.length > 0) {
-          statusText.textContent = t().doneText;
+          statusText.textContent = "Translation complete! You can download your file below.";
         }
       } catch (err) {
-        statusText.textContent = t().errorText(err.message || err);
+        statusText.textContent = "An error occurred during translation: " + (err.message || err);
       } finally {
         translateBtn.disabled = false;
       }
     });
 
     populateLanguages();
-    try {
-      localStorage.setItem("subtitle_ui_lang_mode", "en");
-    } catch (_) {}
-    uiLangSelect.value = "en";
-    applyEnglishUi();
   </script>
 </body>
 </html>
