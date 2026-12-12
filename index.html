@@ -7,17 +7,18 @@
   <meta name="description" content="Translate SRT, VTT, ASS/SSA, SUB and ZIP subtitle files across all languages, sync FPS timing, and download in your preferred format." />
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0e1525;
-      --card-2: #131c31;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
+      --bg: #080d1a;
+      --card: #0f172a;
+      --card-2: #162038;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #7c5cff;
-      --accent-2: #5b8cff;
+      --accent: #f59e0b;
+      --accent-2: #eab308;
+      --accent-ink: #111827;
       --success: #22c55e;
       --danger: #ef4444;
-      --radius: 16px;
+      --radius: 18px;
     }
 
     * {
@@ -28,31 +29,31 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: radial-gradient(circle at top, #121b33 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top, #182544 0%, var(--bg) 58%);
       color: var(--text);
       line-height: 1.6;
-      padding: 20px 14px 48px;
+      padding: 22px 14px 52px;
     }
 
     .container {
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto;
     }
 
     .card {
-      background: rgba(14, 21, 37, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px 20px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
     }
 
     .header-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -60,49 +61,53 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      flex: 1 1 260px;
     }
 
     .badge-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
-      color: #fff;
+      font-size: 17px;
+      color: var(--accent-ink);
       flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
     }
 
     h1 {
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 21px;
+      font-weight: 800;
       line-height: 1.25;
+      letter-spacing: -0.01em;
     }
 
     .subtitle {
       font-size: 13px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .ui-lang-select {
       width: auto;
-      min-width: 142px;
-      padding: 9px 11px;
-      font-size: 13px;
+      min-width: 148px;
+      padding: 10px 12px;
+      font-size: 13.5px;
       font-weight: 600;
-      border-radius: 11px;
-      background: #1b253b;
+      border-radius: 12px;
+      background: #1e293b;
       color: var(--text);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -110,35 +115,47 @@
 
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
+      border-radius: 13px;
+      padding: 11px 18px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.15s ease;
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      min-height: 44px;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
     }
 
     .btn-secondary {
-      background: #1b253b;
+      background: #1e293b;
       color: var(--text);
       border: 1px solid var(--border);
     }
 
     .btn-secondary:hover {
-      background: #24314d;
+      background: #29364d;
     }
 
     .btn-primary {
       width: 100%;
-      padding: 14px 18px;
-      font-size: 15px;
-      color: #fff;
+      padding: 15px 20px;
+      min-height: 50px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--accent-ink);
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      margin-top: 8px;
+      margin-top: 10px;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.04);
     }
 
     .btn-primary:disabled {
@@ -147,38 +164,45 @@
     }
 
     .dropzone {
-      border: 1.5px dashed rgba(148, 163, 184, 0.28);
-      border-radius: 14px;
-      padding: 20px 16px;
+      border: 1.5px dashed rgba(245, 158, 11, 0.36);
+      border-radius: 16px;
+      padding: 24px 18px;
       text-align: center;
-      background: rgba(19, 28, 49, 0.55);
-      margin-bottom: 14px;
+      background: rgba(22, 32, 56, 0.65);
+      margin-bottom: 16px;
     }
 
     .dropzone-title {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
       margin-bottom: 6px;
+      text-align: center;
     }
 
     .dropzone-sub {
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      text-align: center;
     }
 
     .file-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .file-name {
       font-size: 13px;
-      color: var(--muted);
+      color: #e2e8f0;
+      background: rgba(11, 17, 32, 0.7);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
       word-break: break-all;
+      text-align: center;
     }
 
     .grid-2 {
@@ -191,31 +215,40 @@
       .grid-2 {
         grid-template-columns: 1fr;
       }
+      .header-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .ui-lang-select {
+        flex: 1 1 auto;
+      }
     }
 
     .field-box {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 13px 15px;
       margin-bottom: 12px;
     }
 
     .field-box label {
       display: block;
       font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
 
     select, input[type="text"], textarea {
       width: 100%;
+      min-height: 44px;
       background: #0b1120;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 10px 13px;
       font-size: 14px;
       outline: none;
     }
@@ -226,28 +259,34 @@
 
     .swap-row {
       display: flex;
-      justify-content: flex-end;
-      margin-top: -4px;
-      margin-bottom: 8px;
+      justify-content: center;
+      margin-top: -2px;
+      margin-bottom: 10px;
     }
 
     .swap-btn {
-      background: transparent;
-      color: #a5b4fc;
-      border: 1px solid rgba(165, 180, 252, 0.25);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
+      min-height: 36px;
+    }
+
+    .swap-btn:hover {
+      background: rgba(245, 158, 11, 0.2);
     }
 
     .status-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
+      margin-top: 14px;
+      padding: 14px 15px;
+      border-radius: 14px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      font-size: 13px;
+      font-size: 13.5px;
       display: none;
     }
 
@@ -257,11 +296,11 @@
 
     .progress-wrap {
       width: 100%;
-      height: 8px;
+      height: 9px;
       background: #0b1120;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .progress-bar {
@@ -275,7 +314,7 @@
       margin-top: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .download-item {
@@ -286,8 +325,8 @@
       background: rgba(34, 197, 94, 0.12);
       border: 1px solid rgba(34, 197, 94, 0.35);
       color: #86efac;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
       min-width: 0;
@@ -306,9 +345,9 @@
       background: #22c55e;
       color: #052e16;
       text-decoration: none;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -321,26 +360,27 @@
     }
 
     .ad-slot {
-      background: rgba(19, 28, 49, 0.45);
-      border: 1px dashed rgba(148, 163, 184, 0.22);
-      border-radius: 12px;
-      padding: 14px;
+      background: rgba(22, 32, 56, 0.52);
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 15px;
       text-align: center;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 12.5px;
       margin-bottom: 16px;
     }
 
     h2 {
-      font-size: 17px;
-      margin-bottom: 10px;
+      font-size: 17.5px;
+      margin-bottom: 12px;
       color: var(--text);
+      text-align: center;
     }
 
     h3 {
-      font-size: 14.5px;
+      font-size: 15px;
       margin: 12px 0 6px;
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
 
     p {
@@ -364,24 +404,27 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      justify-content: center;
+      margin-bottom: 16px;
     }
 
     .tab-btn {
       background: var(--card-2);
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
+      border-radius: 11px;
+      padding: 8px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      min-height: 38px;
     }
 
     .tab-btn.active {
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      color: #fff;
+      color: var(--accent-ink);
       border-color: transparent;
+      font-weight: 700;
     }
 
     .policy-panel {
@@ -407,18 +450,19 @@
 
     .info-trigger-btn {
       background: var(--card-2);
-      color: #c7d2fe;
-      border: 1px solid rgba(165, 180, 252, 0.25);
-      border-radius: 10px;
-      padding: 8px 14px;
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 11px;
+      padding: 9px 16px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: 0.15s ease;
+      min-height: 38px;
     }
 
     .info-trigger-btn:hover {
-      background: #1b253b;
+      background: #1e293b;
       color: #fff;
     }
 
@@ -426,11 +470,11 @@
       text-align: center;
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: 20px;
+      margin-top: 22px;
     }
 
     footer a {
-      color: #a5b4fc;
+      color: #fcd34d;
       text-decoration: none;
       margin: 0 6px;
     }
@@ -555,7 +599,7 @@
           Site Bilgileri ve Yasal Politikalar ▾
         </button>
       </div>
-      <div style="margin-top: 8px;">
+      <div style="margin-top: 10px;">
         <a href="#bilgi-merkezi" id="footGuideLink" onclick="openPolicyTab('guide', true)">Rehber</a> ·
         <a href="#bilgi-merkezi" id="footAboutLink" onclick="openPolicyTab('about', true)">Hakkımızda</a> ·
         <a href="#bilgi-merkezi" id="footPrivacyLink" onclick="openPolicyTab('privacy', true)">Gizlilik Politikası</a> ·
