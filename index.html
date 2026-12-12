@@ -10,7 +10,8 @@
       --bg: #080d1a;
       --card: #0f172a;
       --card-2: #162038;
-      --border: rgba(148, 163, 184, 0.18);
+      --input-bg: #0b1120;
+      --border: rgba(148, 163, 184, 0.2);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f59e0b;
@@ -19,6 +20,21 @@
       --success: #22c55e;
       --danger: #ef4444;
       --radius: 18px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    body[data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --input-bg: #ffffff;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #d97706;
+      --accent-2: #f59e0b;
+      --accent-ink: #ffffff;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -32,7 +48,12 @@
       background: radial-gradient(circle at top, #182544 0%, var(--bg) 58%);
       color: var(--text);
       line-height: 1.6;
-      padding: 22px 14px 52px;
+      padding: 20px 14px 52px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    body[data-theme="light"] {
+      background: radial-gradient(circle at top, #e2e8f0 0%, var(--bg) 62%);
     }
 
     .container {
@@ -41,73 +62,70 @@
     }
 
     .card {
-      background: rgba(15, 23, 42, 0.95);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 20px;
+      padding: 20px 18px;
       margin-bottom: 16px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      box-shadow: var(--shadow);
     }
 
     .header-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 14px;
-      flex: 1 1 260px;
+      gap: 13px;
+      flex: 1 1 230px;
     }
 
     .badge-icon {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 15px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 17px;
+      font-size: 16px;
       color: var(--accent-ink);
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
     }
 
     h1 {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       line-height: 1.25;
-      letter-spacing: -0.01em;
     }
 
     .subtitle {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      justify-content: flex-end;
     }
 
     .ui-lang-select {
       width: auto;
-      min-width: 148px;
-      padding: 10px 12px;
-      font-size: 13.5px;
+      min-width: 136px;
+      padding: 9px 11px;
+      font-size: 13px;
       font-weight: 600;
       border-radius: 12px;
-      background: #1e293b;
+      background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -116,15 +134,15 @@
     .btn {
       border: none;
       border-radius: 13px;
-      padding: 11px 18px;
-      font-size: 14px;
+      padding: 11px 16px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.14s ease, background 0.16s ease, opacity 0.16s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 44px;
     }
 
@@ -133,29 +151,24 @@
     }
 
     .btn-secondary {
-      background: #1e293b;
+      background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
     .btn-secondary:hover {
-      background: #29364d;
+      filter: brightness(1.06);
     }
 
     .btn-primary {
       width: 100%;
       padding: 15px 20px;
-      min-height: 50px;
+      min-height: 52px;
       font-size: 15.5px;
       font-weight: 800;
       color: var(--accent-ink);
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       margin-top: 10px;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.04);
     }
 
     .btn-primary:disabled {
@@ -164,25 +177,31 @@
     }
 
     .dropzone {
-      border: 1.5px dashed rgba(245, 158, 11, 0.36);
+      border: 1.5px dashed rgba(245, 158, 11, 0.42);
       border-radius: 16px;
-      padding: 24px 18px;
+      padding: 20px 16px;
       text-align: center;
-      background: rgba(22, 32, 56, 0.65);
-      margin-bottom: 16px;
+      background: var(--card-2);
+      margin-bottom: 14px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.12);
     }
 
     .dropzone-title {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       text-align: center;
     }
 
     .dropzone-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-align: center;
     }
 
@@ -190,19 +209,46 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .file-name {
-      font-size: 13px;
-      color: #e2e8f0;
-      background: rgba(11, 17, 32, 0.7);
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--input-bg);
       border: 1px solid var(--border);
       padding: 8px 12px;
       border-radius: 10px;
       word-break: break-all;
       text-align: center;
+    }
+
+    .file-preview-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .file-preview-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .file-preview-meta {
+      color: var(--muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+      font-weight: 600;
     }
 
     .grid-2 {
@@ -211,7 +257,7 @@
       gap: 12px;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 560px) {
       .grid-2 {
         grid-template-columns: 1fr;
       }
@@ -228,27 +274,33 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 15px;
+      padding: 12px 14px;
       margin-bottom: 12px;
     }
 
     .field-box label {
       display: block;
       font-size: 12.5px;
-      color: #cbd5e1;
-      margin-bottom: 7px;
+      color: var(--muted);
+      margin-bottom: 6px;
       font-weight: 700;
-      letter-spacing: 0.01em;
+    }
+
+    .lang-filter-input {
+      min-height: 38px !important;
+      padding: 7px 11px !important;
+      font-size: 12.5px !important;
+      margin-bottom: 8px;
     }
 
     select, input[type="text"], textarea {
       width: 100%;
       min-height: 44px;
-      background: #0b1120;
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 10px 13px;
+      padding: 10px 12px;
       font-size: 14px;
       outline: none;
     }
@@ -265,19 +317,53 @@
     }
 
     .swap-btn {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       border-radius: 10px;
       padding: 7px 14px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      min-height: 36px;
+      min-height: 38px;
     }
 
-    .swap-btn:hover {
-      background: rgba(245, 158, 11, 0.2);
+    .collapse-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .collapse-toggle {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .collapse-summary {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .collapse-body {
+      display: none;
+      padding: 0 14px 14px;
+    }
+
+    .collapse-card.open .collapse-body {
+      display: block;
     }
 
     .status-box {
@@ -297,7 +383,7 @@
     .progress-wrap {
       width: 100%;
       height: 9px;
-      background: #0b1120;
+      background: var(--input-bg);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 10px;
@@ -322,9 +408,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      color: var(--text);
       padding: 11px 13px;
       border-radius: 12px;
       font-size: 13px;
@@ -352,18 +438,13 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: 0.15s ease;
-    }
-
-    .download-btn:hover {
-      background: #4ade80;
     }
 
     .ad-slot {
-      background: rgba(22, 32, 56, 0.52);
-      border: 1px dashed rgba(148, 163, 184, 0.25);
+      background: var(--card-2);
+      border: 1px dashed var(--border);
       border-radius: 14px;
-      padding: 15px;
+      padding: 14px;
       text-align: center;
       color: var(--muted);
       font-size: 12.5px;
@@ -380,7 +461,7 @@
     h3 {
       font-size: 15px;
       margin: 12px 0 6px;
-      color: #f1f5f9;
+      color: var(--text);
     }
 
     p {
@@ -450,37 +531,32 @@
 
     .info-trigger-btn {
       background: var(--card-2);
-      color: #fde68a;
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 11px;
       padding: 9px 16px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s ease;
       min-height: 38px;
-    }
-
-    .info-trigger-btn:hover {
-      background: #1e293b;
-      color: #fff;
     }
 
     footer {
       text-align: center;
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: 22px;
+      margin-top: 20px;
     }
 
     footer a {
-      color: #fcd34d;
+      color: var(--accent);
       text-decoration: none;
       margin: 0 6px;
+      font-weight: 600;
     }
   </style>
 </head>
-<body>
+<body data-theme="dark">
   <div class="container">
     <!-- Top Header -->
     <header class="card">
@@ -493,6 +569,7 @@
           </div>
         </div>
         <div class="header-actions">
+          <button type="button" class="btn btn-secondary" id="themeToggleBtn" aria-label="Tema Değiştir">☀️ Açık</button>
           <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
             <option value="auto">🌐 Otomatik</option>
             <option value="tr" selected>🇹🇷 Türkçe</option>
@@ -511,24 +588,27 @@
 
     <!-- Main Translation Tool -->
     <main class="card" id="arac">
-      <div class="dropzone">
+      <div class="dropzone" id="dropzone">
         <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)</div>
-        <div class="dropzone-sub" id="dropzoneSub">Birden fazla dosya veya ZIP arşivi seçebilirsiniz</div>
+        <div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyebilir veya seçebilirsiniz</div>
         <div class="file-row">
           <button type="button" class="btn btn-secondary" id="selectFilesBtn">Dosya Seç</button>
           <span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
         </div>
         <input type="file" id="fileInput" multiple accept=".srt,.vtt,.ass,.ssa,.sub,.zip,text/plain" style="display:none;" />
+        <div class="file-preview-list" id="filePreviewList"></div>
       </div>
 
       <div class="grid-2">
         <div class="field-box">
           <label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
+          <input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
           <select id="sourceLang"></select>
         </div>
 
         <div class="field-box">
           <label for="targetLang" id="targetLangLabel">Hedef Dil</label>
+          <input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
           <select id="targetLang"></select>
         </div>
       </div>
@@ -537,43 +617,53 @@
         <button type="button" class="swap-btn" id="swapLangsBtn">⇄ Kaynak ve Hedef Dili Değiştir</button>
       </div>
 
-      <div class="field-box">
-        <label for="outputFormat" id="outputFormatLabel">Çıktı Formatı</label>
-        <select id="outputFormat">
-          <option value="srt" selected>SRT (.srt)</option>
-          <option value="vtt">WebVTT (.vtt)</option>
-          <option value="ass">ASS (.ass)</option>
-          <option value="ssa">SSA (.ssa)</option>
-          <option value="sub">MicroDVD SUB (.sub)</option>
-        </select>
-      </div>
+      <div class="collapse-card" id="formatFpsCollapse">
+        <button type="button" class="collapse-toggle" id="toggleFormatFpsBtn">
+          <span id="formatFpsTitle">⚙️ Çıktı Formatı ve FPS Ayarları</span>
+          <span class="collapse-summary" id="formatFpsSummary">SRT · 23.976 → 23.976</span>
+        </button>
+        <div class="collapse-body">
+          <div class="field-box">
+            <label for="outputFormat" id="outputFormatLabel">Çıktı Formatı</label>
+            <select id="outputFormat">
+              <option value="srt" selected>SRT (.srt)</option>
+              <option value="vtt">WebVTT (.vtt)</option>
+              <option value="ass">ASS (.ass)</option>
+              <option value="ssa">SSA (.ssa)</option>
+              <option value="sub">MicroDVD SUB (.sub)</option>
+            </select>
+          </div>
 
-      <div class="field-box">
-        <label for="sourceFps" id="sourceFpsLabel">Kaynak FPS</label>
-        <select id="sourceFps">
-          <option value="23.976" selected>23.976 FPS</option>
-          <option value="24">24.000 FPS</option>
-          <option value="25">25.000 FPS</option>
-          <option value="29.97">29.970 FPS</option>
-          <option value="30">30.000 FPS</option>
-          <option value="50">50.000 FPS</option>
-          <option value="59.94">59.940 FPS</option>
-          <option value="60">60.000 FPS</option>
-        </select>
-      </div>
+          <div class="grid-2">
+            <div class="field-box" style="margin-bottom:0;">
+              <label for="sourceFps" id="sourceFpsLabel">Kaynak FPS</label>
+              <select id="sourceFps">
+                <option value="23.976" selected>23.976 FPS</option>
+                <option value="24">24.000 FPS</option>
+                <option value="25">25.000 FPS</option>
+                <option value="29.97">29.970 FPS</option>
+                <option value="30">30.000 FPS</option>
+                <option value="50">50.000 FPS</option>
+                <option value="59.94">59.940 FPS</option>
+                <option value="60">60.000 FPS</option>
+              </select>
+            </div>
 
-      <div class="field-box">
-        <label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
-        <select id="targetFps">
-          <option value="23.976" selected>23.976 FPS</option>
-          <option value="24">24.000 FPS</option>
-          <option value="25">25.000 FPS</option>
-          <option value="29.97">29.970 FPS</option>
-          <option value="30">30.000 FPS</option>
-          <option value="50">50.000 FPS</option>
-          <option value="59.94">59.940 FPS</option>
-          <option value="60">60.000 FPS</option>
-        </select>
+            <div class="field-box" style="margin-bottom:0;">
+              <label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
+              <select id="targetFps">
+                <option value="23.976" selected>23.976 FPS</option>
+                <option value="24">24.000 FPS</option>
+                <option value="25">25.000 FPS</option>
+                <option value="29.97">29.970 FPS</option>
+                <option value="30">30.000 FPS</option>
+                <option value="50">50.000 FPS</option>
+                <option value="59.94">59.940 FPS</option>
+                <option value="60">60.000 FPS</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
 
       <button type="button" class="btn btn-primary" id="translateBtn">Çevir</button>
@@ -776,15 +866,19 @@
         appTitle: "Altyazı Çevirici",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB veya ZIP → Altyazı",
         autoOption: "🌐 Otomatik",
+        themeLight: "☀️ Açık",
+        themeDark: "🌙 Koyu",
         resetBtn: "Sıfırla",
         dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Birden fazla dosya veya ZIP arşivi seçebilirsiniz",
+        dropzoneSub: "Dosyaları buraya sürükleyebilir veya seçebilirsiniz",
         selectFilesBtn: "Dosya Seç",
         noFileSelected: "Dosya seçilmedi",
         nFilesSelected: "{n} dosya seçildi",
+        langFilterPlaceholder: "Dil ara...",
         sourceLangLabel: "Kaynak Dil",
         targetLangLabel: "Hedef Dil",
         swapLangsBtn: "⇄ Kaynak ve Hedef Dili Değiştir",
+        formatFpsTitle: "⚙️ Çıktı Formatı ve FPS Ayarları",
         outputFormatLabel: "Çıktı Formatı",
         sourceFpsLabel: "Kaynak FPS",
         targetFpsLabel: "Hedef FPS (Zamanlama)",
@@ -830,15 +924,19 @@
         appTitle: "Subtitle Translator",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle",
         autoOption: "🌐 Auto",
+        themeLight: "☀️ Light",
+        themeDark: "🌙 Dark",
         resetBtn: "Reset",
         dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "You can select multiple files or a ZIP archive",
+        dropzoneSub: "Drag and drop files here or choose from device",
         selectFilesBtn: "Choose Files",
         noFileSelected: "No file selected",
         nFilesSelected: "{n} files selected",
+        langFilterPlaceholder: "Search language...",
         sourceLangLabel: "Language",
         targetLangLabel: "Target Language",
         swapLangsBtn: "⇄ Swap Source & Target Language",
+        formatFpsTitle: "⚙️ Output Format & FPS Settings",
         outputFormatLabel: "Output Format",
         sourceFpsLabel: "Source FPS",
         targetFpsLabel: "Target FPS (Timing)",
@@ -884,15 +982,19 @@
         appTitle: "Traducteur de Sous-titres",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB ou ZIP → Sous-titre",
         autoOption: "🌐 Auto",
+        themeLight: "☀️ Clair",
+        themeDark: "🌙 Sombre",
         resetBtn: "Réinitialiser",
         dropzoneTitle: "Sélectionner des fichiers de sous-titres (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Vous pouvez sélectionner plusieurs fichiers ou une archive ZIP",
+        dropzoneSub: "Glissez-déposez vos fichiers ici ou choisissez-les",
         selectFilesBtn: "Choisir des fichiers",
         noFileSelected: "Aucun fichier sélectionné",
         nFilesSelected: "{n} fichiers sélectionnés",
+        langFilterPlaceholder: "Rechercher une langue...",
         sourceLangLabel: "Langue source",
         targetLangLabel: "Langue cible",
         swapLangsBtn: "⇄ Inverser source et cible",
+        formatFpsTitle: "⚙️ Format de sortie et FPS",
         outputFormatLabel: "Format de sortie",
         sourceFpsLabel: "FPS source",
         targetFpsLabel: "FPS cible (Synchronisation)",
@@ -938,15 +1040,19 @@
         appTitle: "Untertitel-Übersetzer",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB oder ZIP → Untertitel",
         autoOption: "🌐 Auto",
+        themeLight: "☀️ Hell",
+        themeDark: "🌙 Dunkel",
         resetBtn: "Zurücksetzen",
         dropzoneTitle: "Untertiteldateien auswählen (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Mehrere Dateien oder ein ZIP-Archiv wählbar",
+        dropzoneSub: "Dateien hierher ziehen oder auswählen",
         selectFilesBtn: "Dateien wählen",
         noFileSelected: "Keine Datei ausgewählt",
         nFilesSelected: "{n} Dateien ausgewählt",
+        langFilterPlaceholder: "Sprache suchen...",
         sourceLangLabel: "Quellsprache",
         targetLangLabel: "Zielsprache",
         swapLangsBtn: "⇄ Quell- & Zielsprache tauschen",
+        formatFpsTitle: "⚙️ Ausgabeformat & FPS-Einstellungen",
         outputFormatLabel: "Ausgabeformat",
         sourceFpsLabel: "Quell-FPS",
         targetFpsLabel: "Ziel-FPS (Timing)",
@@ -992,15 +1098,19 @@
         appTitle: "Traductor de Subtítulos",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB o ZIP → Subtítulo",
         autoOption: "🌐 Auto",
+        themeLight: "☀️ Claro",
+        themeDark: "🌙 Oscuro",
         resetBtn: "Restablecer",
         dropzoneTitle: "Seleccionar archivos de subtítulos (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Puedes elegir varios archivos o un archivo ZIP",
+        dropzoneSub: "Arrastra y suelta archivos aquí o selecciónalos",
         selectFilesBtn: "Elegir archivos",
         noFileSelected: "Ningún archivo seleccionado",
         nFilesSelected: "{n} archivos seleccionados",
+        langFilterPlaceholder: "Buscar idioma...",
         sourceLangLabel: "Idioma de origen",
         targetLangLabel: "Idioma de destino",
         swapLangsBtn: "⇄ Intercambiar origen y destino",
+        formatFpsTitle: "⚙️ Formato de salida y FPS",
         outputFormatLabel: "Formato de salida",
         sourceFpsLabel: "FPS de origen",
         targetFpsLabel: "FPS de destino (Sincronización)",
@@ -1046,15 +1156,19 @@
         appTitle: "Traduttore Sottotitoli",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB o ZIP → Sottotitolo",
         autoOption: "🌐 Auto",
+        themeLight: "☀️ Chiaro",
+        themeDark: "🌙 Scuro",
         resetBtn: "Reimposta",
         dropzoneTitle: "Seleziona file di sottotitoli (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Puoi selezionare più file o un archivio ZIP",
+        dropzoneSub: "Trascina qui i file o sceglili dal dispositivo",
         selectFilesBtn: "Scegli file",
         noFileSelected: "Nessun file selezionato",
         nFilesSelected: "{n} file selezionati",
+        langFilterPlaceholder: "Cerca lingua...",
         sourceLangLabel: "Lingua di origine",
         targetLangLabel: "Lingua di destinazione",
         swapLangsBtn: "⇄ Scambia origine e destinazione",
+        formatFpsTitle: "⚙️ Formato di output e FPS",
         outputFormatLabel: "Formato di output",
         sourceFpsLabel: "FPS origine",
         targetFpsLabel: "FPS destinazione (Sincronizzazione)",
@@ -1100,15 +1214,19 @@
         appTitle: "Переводчик субтитров",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB или ZIP → Субтитры",
         autoOption: "🌐 Авто",
+        themeLight: "☀️ Светлая",
+        themeDark: "🌙 Тёмная",
         resetBtn: "Сброс",
         dropzoneTitle: "Выберите файлы субтитров (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Можно выбрать несколько файлов или ZIP-архив",
+        dropzoneSub: "Перетащите файлы сюда или выберите их",
         selectFilesBtn: "Выбрать файлы",
         noFileSelected: "Файл не выбран",
         nFilesSelected: "Выбрано файлов: {n}",
+        langFilterPlaceholder: "Поиск языка...",
         sourceLangLabel: "Исходный язык",
         targetLangLabel: "Язык перевода",
         swapLangsBtn: "⇄ Поменять исходный и целевой язык",
+        formatFpsTitle: "⚙️ Формат вывода и настройки FPS",
         outputFormatLabel: "Формат вывода",
         sourceFpsLabel: "Исходный FPS",
         targetFpsLabel: "Целевой FPS (Тайминг)",
@@ -1154,15 +1272,19 @@
         appTitle: "字幕翻訳ツール",
         headerSubtitle: "SRT, VTT, ASS/SSA, SUB または ZIP → 字幕",
         autoOption: "🌐 自動",
+        themeLight: "☀️ ライト",
+        themeDark: "🌙 ダーク",
         resetBtn: "リセット",
         dropzoneTitle: "字幕ファイルを選択 (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "複数ファイルまたはZIPアーカイブを選択できます",
+        dropzoneSub: "ここにファイルをドラッグ＆ドロップするか選択してください",
         selectFilesBtn: "ファイルを選択",
         noFileSelected: "ファイルが選択されていません",
         nFilesSelected: "{n} 個のファイルを選択中",
+        langFilterPlaceholder: "言語を検索...",
         sourceLangLabel: "翻訳元の言語",
         targetLangLabel: "翻訳先の言語",
         swapLangsBtn: "⇄ 翻訳元と翻訳先を入れ替え",
+        formatFpsTitle: "⚙️ 出力形式とFPS設定",
         outputFormatLabel: "出力形式",
         sourceFpsLabel: "元のFPS",
         targetFpsLabel: "変換後のFPS（タイミング）",
@@ -1207,12 +1329,20 @@
 
     const sourceLangSelect = document.getElementById("sourceLang");
     const targetLangSelect = document.getElementById("targetLang");
+    const sourceLangFilter = document.getElementById("sourceLangFilter");
+    const targetLangFilter = document.getElementById("targetLangFilter");
     const uiLangSelect = document.getElementById("uiLangSelect");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
     const brandBadge = document.getElementById("brandBadge");
     const headerSubtitle = document.getElementById("headerSubtitle");
+    const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const selectFilesBtn = document.getElementById("selectFilesBtn");
     const fileStatusText = document.getElementById("fileStatusText");
+    const filePreviewList = document.getElementById("filePreviewList");
+    const formatFpsCollapse = document.getElementById("formatFpsCollapse");
+    const toggleFormatFpsBtn = document.getElementById("toggleFormatFpsBtn");
+    const formatFpsSummary = document.getElementById("formatFpsSummary");
     const resetBtn = document.getElementById("resetBtn");
     const swapLangsBtn = document.getElementById("swapLangsBtn");
     const translateBtn = document.getElementById("translateBtn");
@@ -1251,59 +1381,101 @@
       return langObj.name;
     }
 
-    function populateLanguages() {
+    function buildLanguageOptions(selectEl, filterText, allowAuto, keepValue) {
+      const query = String(filterText || "").trim().toLowerCase();
       const seen = new Set();
-      const uniqueLangs = LANGUAGES.filter(item => {
-        if (seen.has(item.code)) return false;
-        seen.add(item.code);
-        return true;
-      });
-
-      const prevSrc = sourceLangSelect.value || "auto";
-      const prevTgt = targetLangSelect.value || "tr";
-
-      sourceLangSelect.innerHTML = "";
-      targetLangSelect.innerHTML = "";
+      const items = [];
 
       if (currentUiLang === "en") {
-        const srcAllOpt = document.createElement("option");
-        srcAllOpt.value = "en";
-        srcAllOpt.textContent = "Languages";
-        sourceLangSelect.appendChild(srcAllOpt);
-
-        const tgtAllOpt = document.createElement("option");
-        tgtAllOpt.value = "en";
-        tgtAllOpt.textContent = "Languages";
-        targetLangSelect.appendChild(tgtAllOpt);
+        items.push({ value: "en", label: "Languages" });
       }
 
-      uniqueLangs.forEach(lang => {
-        const srcOpt = document.createElement("option");
-        srcOpt.value = lang.code;
-        srcOpt.textContent = getLangDisplayName(lang);
-        sourceLangSelect.appendChild(srcOpt);
-
-        if (lang.code !== "auto") {
-          const tgtOpt = document.createElement("option");
-          tgtOpt.value = lang.code;
-          tgtOpt.textContent = getLangDisplayName(lang);
-          targetLangSelect.appendChild(tgtOpt);
-        }
+      LANGUAGES.forEach(lang => {
+        if (seen.has(lang.code)) return;
+        seen.add(lang.code);
+        if (!allowAuto && lang.code === "auto") return;
+        items.push({ value: lang.code, label: getLangDisplayName(lang) });
       });
 
-      sourceLangSelect.value = Array.from(sourceLangSelect.options).some(o => o.value === prevSrc) ? prevSrc : "auto";
-      targetLangSelect.value = Array.from(targetLangSelect.options).some(o => o.value === prevTgt) ? prevTgt : "tr";
+      const filtered = query
+        ? items.filter(it => it.label.toLowerCase().includes(query) || it.value.toLowerCase().includes(query))
+        : items;
+
+      const listToRender = filtered.length ? filtered : items;
+      selectEl.innerHTML = "";
+      listToRender.forEach(it => {
+        const opt = document.createElement("option");
+        opt.value = it.value;
+        opt.textContent = it.label;
+        selectEl.appendChild(opt);
+      });
+
+      if (Array.from(selectEl.options).some(o => o.value === keepValue)) {
+        selectEl.value = keepValue;
+      }
+    }
+
+    function populateLanguages() {
+      const prevSrc = sourceLangSelect.value || "auto";
+      const prevTgt = targetLangSelect.value || "tr";
+      buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, prevSrc);
+      buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, prevTgt);
       updateLanguageHeader();
     }
 
-    function updateFileSelectionLabel() {
-      if (selectedFiles.length === 0) {
+    function updateFormatFpsSummary() {
+      const fmt = (document.getElementById("outputFormat").value || "srt").toUpperCase();
+      const sFps = document.getElementById("sourceFps").value;
+      const dFps = document.getElementById("targetFps").value;
+      formatFpsSummary.textContent = `${fmt} · ${sFps} → ${dFps}`;
+    }
+
+    async function renderFilePreviews() {
+      filePreviewList.innerHTML = "";
+      if (!selectedFiles.length) {
         fileStatusText.textContent = t("noFileSelected");
-      } else if (selectedFiles.length === 1) {
-        fileStatusText.textContent = selectedFiles[0].name;
-      } else {
-        fileStatusText.textContent = t("nFilesSelected", { n: selectedFiles.length });
+        return;
       }
+      fileStatusText.textContent = selectedFiles.length === 1
+        ? selectedFiles[0].name
+        : t("nFilesSelected", { n: selectedFiles.length });
+
+      const srcFps = document.getElementById("sourceFps").value;
+      for (const file of selectedFiles) {
+        const row = document.createElement("div");
+        row.className = "file-preview-item";
+
+        const nameEl = document.createElement("span");
+        nameEl.textContent = file.name;
+        nameEl.style.overflow = "hidden";
+        nameEl.style.textOverflow = "ellipsis";
+        nameEl.style.whiteSpace = "nowrap";
+
+        const metaEl = document.createElement("span");
+        metaEl.className = "file-preview-meta";
+        const ext = (file.name.split(".").pop() || "").toUpperCase();
+
+        if (file.name.toLowerCase().endsWith(".zip")) {
+          metaEl.textContent = `${ext} · ZIP`;
+        } else {
+          try {
+            const txt = await file.text();
+            const count = parseSubtitleEntries(txt, file.name, srcFps).length;
+            metaEl.textContent = `${ext} · ${count} satır`;
+          } catch (_) {
+            metaEl.textContent = ext;
+          }
+        }
+
+        row.appendChild(nameEl);
+        row.appendChild(metaEl);
+        filePreviewList.appendChild(row);
+      }
+    }
+
+    function applyThemeButtonLabel() {
+      const isLight = document.body.getAttribute("data-theme") === "light";
+      themeToggleBtn.textContent = isLight ? t("themeDark") : t("themeLight");
     }
 
     function applyUILanguage() {
@@ -1314,14 +1486,18 @@
       const autoOpt = uiLangSelect.querySelector('option[value="auto"]');
       if (autoOpt) autoOpt.textContent = t("autoOption");
 
+      applyThemeButtonLabel();
       document.getElementById("appTitle").textContent = t("appTitle");
       document.getElementById("resetBtn").textContent = t("resetBtn");
       document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
       document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
       document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
+      sourceLangFilter.placeholder = t("langFilterPlaceholder");
+      targetLangFilter.placeholder = t("langFilterPlaceholder");
       document.getElementById("sourceLangLabel").textContent = t("sourceLangLabel");
       document.getElementById("targetLangLabel").textContent = t("targetLangLabel");
       document.getElementById("swapLangsBtn").textContent = t("swapLangsBtn");
+      document.getElementById("formatFpsTitle").textContent = t("formatFpsTitle");
       document.getElementById("outputFormatLabel").textContent = t("outputFormatLabel");
       document.getElementById("sourceFpsLabel").textContent = t("sourceFpsLabel");
       document.getElementById("targetFpsLabel").textContent = t("targetFpsLabel");
@@ -1372,7 +1548,8 @@
       });
 
       populateLanguages();
-      updateFileSelectionLabel();
+      updateFormatFpsSummary();
+      renderFilePreviews();
     }
 
     function updateLanguageHeader() {
@@ -1417,6 +1594,8 @@
     function resetAll() {
       selectedFiles = [];
       fileInput.value = "";
+      sourceLangFilter.value = "";
+      targetLangFilter.value = "";
       sourceLangSelect.value = "auto";
       targetLangSelect.value = "tr";
       document.getElementById("outputFormat").value = "srt";
@@ -1426,15 +1605,64 @@
       statusText.textContent = t("preparing");
       progressBar.style.width = "0%";
       downloadList.innerHTML = "";
-      updateFileSelectionLabel();
-      updateLanguageHeader();
+      populateLanguages();
+      updateFormatFpsSummary();
+      renderFilePreviews();
     }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const next = document.body.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.body.setAttribute("data-theme", next);
+      applyThemeButtonLabel();
+    });
+
+    toggleFormatFpsBtn.addEventListener("click", () => {
+      formatFpsCollapse.classList.toggle("open");
+    });
+
+    document.getElementById("outputFormat").addEventListener("change", updateFormatFpsSummary);
+    document.getElementById("sourceFps").addEventListener("change", () => {
+      updateFormatFpsSummary();
+      renderFilePreviews();
+    });
+    document.getElementById("targetFps").addEventListener("change", updateFormatFpsSummary);
+
+    sourceLangFilter.addEventListener("input", () => {
+      buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, sourceLangSelect.value);
+    });
+
+    targetLangFilter.addEventListener("input", () => {
+      buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, targetLangSelect.value);
+      updateLanguageHeader();
+    });
 
     selectFilesBtn.addEventListener("click", () => fileInput.click());
 
     fileInput.addEventListener("change", (e) => {
       selectedFiles = Array.from(e.target.files || []);
-      updateFileSelectionLabel();
+      renderFilePreviews();
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      const dropped = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if (dropped.length) {
+        selectedFiles = dropped;
+        renderFilePreviews();
+      }
     });
 
     uiLangSelect.addEventListener("change", applyUILanguage);
