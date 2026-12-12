@@ -370,130 +370,6 @@
       display: block;
     }
 
-    .policy-panel a {
-      color: #93c5fd;
-      text-decoration: none;
-    }
-
-    .policy-panel a:hover {
-      text-decoration: underline;
-    }
-
-    /* Soru-Cevap Destek Botu Stilleri */
-    .bot-box {
-      margin-top: 14px;
-      background: var(--card-2);
-      border: 1px solid rgba(124, 92, 255, 0.28);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .bot-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .bot-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .bot-badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-
-    .quick-questions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .quick-q-btn {
-      background: #0b1120;
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .quick-q-btn:hover {
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .chat-log {
-      max-height: 240px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-    }
-
-    .chat-msg {
-      padding: 9px 12px;
-      border-radius: 11px;
-      font-size: 13px;
-      line-height: 1.5;
-      max-width: 92%;
-    }
-
-    .chat-msg.bot {
-      align-self: flex-start;
-      background: rgba(124, 92, 255, 0.14);
-      border: 1px solid rgba(124, 92, 255, 0.28);
-      color: #e2e8f0;
-    }
-
-    .chat-msg.user {
-      align-self: flex-end;
-      background: #1e293b;
-      color: #f8fafc;
-    }
-
-    .chat-msg a {
-      color: #93c5fd;
-      text-decoration: underline;
-    }
-
-    .chat-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    .chat-form input {
-      flex: 1;
-    }
-
-    .bot-send-btn {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
     footer {
       text-align: center;
       font-size: 12.5px;
@@ -524,7 +400,6 @@
       </div>
       <nav class="top-nav" aria-label="Sayfa bölümleri">
         <a class="nav-pill" href="#rehber">Kullanım &amp; FPS Rehberi</a>
-        <a class="nav-pill" href="#sss-bot">Soru-Cevap Botu</a>
         <a class="nav-pill" href="#bilgi-merkezi" onclick="openPolicyTab('about')">Hakkımızda</a>
         <a class="nav-pill" href="#bilgi-merkezi" onclick="openPolicyTab('privacy')">Gizlilik Politikası</a>
         <a class="nav-pill" href="#bilgi-merkezi" onclick="openPolicyTab('terms')">Kullanım Koşulları</a>
@@ -614,7 +489,7 @@
       Reklam Alanı — Onay sonrası reklam birimi kodu buraya yerleştirilebilir.
     </div>
 
-    <!-- Bilgilendirici Rehber, SSS ve Soru-Cevap Botu -->
+    <!-- Bilgilendirici Rehber ve SSS Bölümü -->
     <section class="card" id="rehber">
       <h2>Altyazı Çeviri ve FPS Senkronizasyon Rehberi</h2>
       <p>
@@ -634,37 +509,12 @@
         Örneğin <strong>25 FPS</strong> hızında hazırlanmış bir altyazıyı <strong>23.976 FPS</strong> bir video kaydıyla kullanmak istediğinizde süreler kademeli olarak kayabilir. Araç, zaman damgalarını <code>(Kaynak FPS / Hedef FPS)</code> oranına göre ölçekleyerek uyumu korur.
       </p>
 
-      <h3 id="sss-bot">Sık Sorulan Sorular &amp; Ücretsiz Destek Botu</h3>
+      <h3>Sık Sorulan Sorular</h3>
       <ul class="info-list">
         <li><strong>Hangi diller destekleniyor?</strong> Dünya genelinde yaygın olarak kullanılan 100'ü aşkın dil arasında kaynak ve hedef dil seçimi yapılabilir.</li>
         <li><strong>Zaman kodları ve satır yapısı bozulur mu?</strong> Altyazı zaman damgaları korunur; yalnızca diyalog metinleri çevrilir ve seçilen çıktı formatına göre biçimlendirilir.</li>
         <li><strong>Dosyalarım sunucuda kalıcı tutuluyor mu?</strong> Hayır; çeviri işlemi sırasında işlenen metinler kalıcı arşiv oluşturmak amacıyla saklanmaz.</li>
       </ul>
-
-      <div class="bot-box" aria-label="Altyazı Soru-Cevap Botu">
-        <div class="bot-header">
-          <span class="bot-title">🤖 Altyazı Yardım Botu</span>
-          <span class="bot-badge">Ücretsiz · Anında Yanıt</span>
-        </div>
-
-        <div class="quick-questions">
-          <button type="button" class="quick-q-btn" data-q="FPS kayması nasıl düzeltilir?">FPS kayması nasıl düzeltilir?</button>
-          <button type="button" class="quick-q-btn" data-q="Hangi formatları destekliyor?">Hangi formatlar var?</button>
-          <button type="button" class="quick-q-btn" data-q="ZIP dosyası nasıl kullanılır?">ZIP nasıl kullanılır?</button>
-          <button type="button" class="quick-q-btn" data-q="Dosyalarım ve gizliliğim güvende mi?">Gizlilik &amp; veriler</button>
-        </div>
-
-        <div class="chat-log" id="chatLog">
-          <div class="chat-msg bot">
-            Merhaba! FPS senkronizasyonu, desteklenen formatlar, diller veya gizlilik hakkında merak ettiğin soruyu yazabilir ya da yukarıdaki hazır sorulardan birine dokunabilirsin.
-          </div>
-        </div>
-
-        <form class="chat-form" id="chatForm">
-          <input type="text" id="chatInput" placeholder="Örn: 25 FPS altyazıyı 23.976 FPS nasıl yaparım?" autocomplete="off" />
-          <button type="submit" class="bot-send-btn">Sor</button>
-        </form>
-      </div>
     </section>
 
     <!-- Hakkımızda, Gizlilik Politikası, Kullanım Koşulları ve İletişim -->
@@ -713,9 +563,12 @@
           Öneri, hata bildirimi, iş birliği veya yasal talepleriniz için aşağıdaki iletişim kanallarını kullanabilirsiniz:
         </p>
         <ul class="info-list">
-          <li><strong>E-posta:</strong> <a href="mailto:nesihparcaci@gmail.com" id="contactEmail">nesihparcaci@gmail.com</a></li>
-          <li><strong>Web Adresi:</strong> <a href="https://altyazicevirici.mywire.org">https://altyazicevirici.mywire.org</a></li>
+          <li><strong>E-posta:</strong> <span id="contactEmail">iletisim@altyazicevirici.mywire.org</span></li>
+          <li><strong>Web Adresi:</strong> https://altyazicevirici.mywire.org</li>
         </ul>
+        <p>
+          İletişim bilgilerini kendi aktif e-posta adresinle güncellemek için sayfa kodundaki <code>iletisim@altyazicevirici.mywire.org</code> ifadesini değiştirebilirsin.
+        </p>
       </div>
     </section>
 
@@ -822,6 +675,7 @@
       { code: "te", name: "Telugu (తెలుగు)" },
       { code: "tk", name: "Türkmence (Türkmençe)" },
       { code: "uz", name: "Özbekçe (Oʻzbek)" },
+      { code: "cy", name: "Galce" },
       { code: "yi", name: "Yidiş" },
       { code: "yo", name: "Yoruba" },
       { code: "zu", name: "Zuluca" }
@@ -845,3 +699,368 @@
     let selectedFiles = [];
 
     function populateLanguages() {
+      // Benzersiz kodları koru
+      const seen = new Set();
+      const uniqueLangs = LANGUAGES.filter(item => {
+        if (seen.has(item.code)) return false;
+        seen.add(item.code);
+        return true;
+      });
+
+      sourceLangSelect.innerHTML = "";
+      targetLangSelect.innerHTML = "";
+
+      uniqueLangs.forEach(lang => {
+        const srcOpt = document.createElement("option");
+        srcOpt.value = lang.code;
+        srcOpt.textContent = lang.name;
+        sourceLangSelect.appendChild(srcOpt);
+
+        if (lang.code !== "auto") {
+          const tgtOpt = document.createElement("option");
+          tgtOpt.value = lang.code;
+          tgtOpt.textContent = lang.name;
+          targetLangSelect.appendChild(tgtOpt);
+        }
+      });
+
+      sourceLangSelect.value = "auto";
+      targetLangSelect.value = "tr";
+      updateLanguageHeader();
+    }
+
+    function updateLanguageHeader() {
+      const targetCode = targetLangSelect.value || "tr";
+      const targetName = targetLangSelect.options[targetLangSelect.selectedIndex]?.textContent.split(" (")[0] || "Hedef Dil";
+      brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
+      headerSubtitle.textContent = `SRT, VTT, ASS/SSA, SUB veya ZIP → Seçilen dilde (${targetName}) altyazı`;
+    }
+
+    function openPolicyTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".policy-panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+      const activePanel = document.getElementById("panel-" + tabName);
+      if (activePanel) activePanel.classList.add("active");
+    }
+
+    function resetAll() {
+      selectedFiles = [];
+      fileInput.value = "";
+      fileStatusText.textContent = "Dosya seçilmedi";
+      sourceLangSelect.value = "auto";
+      targetLangSelect.value = "tr";
+      document.getElementById("outputFormat").value = "srt";
+      document.getElementById("sourceFps").value = "23.976";
+      document.getElementById("targetFps").value = "23.976";
+      statusBox.classList.remove("show");
+      progressBar.style.width = "0%";
+      downloadList.innerHTML = "";
+      updateLanguageHeader();
+    }
+
+    selectFilesBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (e) => {
+      selectedFiles = Array.from(e.target.files || []);
+      if (selectedFiles.length === 0) {
+        fileStatusText.textContent = "Dosya seçilmedi";
+      } else if (selectedFiles.length === 1) {
+        fileStatusText.textContent = selectedFiles[0].name;
+      } else {
+        fileStatusText.textContent = `${selectedFiles.length} dosya seçildi`;
+      }
+    });
+
+    swapLangsBtn.addEventListener("click", () => {
+      const currentSrc = sourceLangSelect.value;
+      const currentTgt = targetLangSelect.value;
+      if (currentSrc === "auto") {
+        // Otomatik algılama seçiliyse hedef dili kaynak yap, hedefi Türkçe veya İngilizce yap
+        targetLangSelect.value = currentTgt === "tr" ? "en" : "tr";
+      } else {
+        sourceLangSelect.value = currentTgt;
+        targetLangSelect.value = currentSrc;
+      }
+      updateLanguageHeader();
+    });
+
+    targetLangSelect.addEventListener("change", updateLanguageHeader);
+    resetBtn.addEventListener("click", resetAll);
+
+    // Zaman dönüştürme yardımcıları (ms cinsinden)
+    function scaleMs(ms, srcFps, dstFps) {
+      const ratio = Number(srcFps) / Number(dstFps);
+      if (!isFinite(ratio) || ratio <= 0) return ms;
+      return Math.max(0, Math.round(ms * ratio));
+    }
+
+    function parseSrtTime(str) {
+      const m = str.trim().match(/(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/);
+      if (!m) return 0;
+      return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(3, "0"));
+    }
+
+    function formatSrtTime(ms) {
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const milli = Math.floor(ms % 1000);
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(milli).padStart(3, "0")}`;
+    }
+
+    function formatVttTime(ms) {
+      return formatSrtTime(ms).replace(",", ".");
+    }
+
+    function formatAssTime(ms) {
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const cs = Math.floor((ms % 1000) / 10);
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+    }
+
+    function parseAssTime(str) {
+      const m = str.trim().match(/(\d+):(\d{2}):(\d{2})\.(\d{1,2})/);
+      if (!m) return 0;
+      return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(2, "0")) * 10;
+    }
+
+    // Altyazı ayrıştırıcı (SRT / VTT / ASS / SSA / SUB)
+    function parseSubtitleEntries(content, fileName, srcFps) {
+      const lower = fileName.toLowerCase();
+      const entries = [];
+      const cleanText = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+      if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
+        const lines = cleanText.split("\n");
+        for (const line of lines) {
+          if (line.startsWith("Dialogue:")) {
+            const parts = line.slice(9).split(",");
+            if (parts.length >= 10) {
+              const startMs = parseAssTime(parts[1]);
+              const endMs = parseAssTime(parts[2]);
+              const rawText = parts.slice(9).join(",").replace(/\{[^}]*\}/g, "").replace(/\\N/g, "\n").trim();
+              if (rawText) {
+                entries.push({ startMs, endMs, text: rawText });
+              }
+            }
+          }
+        }
+        return entries;
+      }
+
+      if (lower.endsWith(".sub")) {
+        const fps = Number(srcFps) || 23.976;
+        const lines = cleanText.split("\n");
+        for (const line of lines) {
+          const m = line.trim().match(/^\{(\d+)\}\{(\d+)\}(.+)$/);
+          if (m) {
+            const startMs = Math.round(((+m[1]) / fps) * 1000);
+            const endMs = Math.round(((+m[2]) / fps) * 1000);
+            const rawText = m[3].replace(/\|/g, "\n").trim();
+            if (rawText) {
+              entries.push({ startMs, endMs, text: rawText });
+            }
+          }
+        }
+        return entries;
+      }
+
+      // SRT & VTT
+      const blocks = cleanText.split(/\n\s*\n/);
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trimEnd()).filter(l => l.trim() !== "");
+        if (!lines.length || lines[0].startsWith("WEBVTT") || lines[0].startsWith("NOTE")) continue;
+
+        let timeLineIdx = lines.findIndex(l => l.includes("-->"));
+        if (timeLineIdx === -1) continue;
+
+        const timeMatch = lines[timeLineIdx].match(/(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})/);
+        if (!timeMatch) continue;
+
+        const startMs = parseSrtTime(timeMatch[1]);
+        const endMs = parseSrtTime(timeMatch[2]);
+        const text = lines.slice(timeLineIdx + 1).join("\n").replace(/<[^>]+>/g, "").trim();
+        if (text) {
+          entries.push({ startMs, endMs, text });
+        }
+      }
+
+      return entries;
+    }
+
+    // Çıktı formatlayıcı (SRT / VTT / ASS / SUB)
+    function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
+      const scaled = entries.map(e => ({
+        startMs: scaleMs(e.startMs, srcFps, dstFps),
+        endMs: scaleMs(e.endMs, srcFps, dstFps),
+        text: e.translatedText || e.text
+      }));
+
+      if (outFormat === "vtt") {
+        const body = scaled.map(e => `${formatVttTime(e.startMs)} --> ${formatVttTime(e.endMs)}\n${e.text}`).join("\n\n");
+        return `WEBVTT\n\n${body}\n`;
+      }
+
+      if (outFormat === "ass") {
+        const header = [
+          "[Script Info]",
+          "ScriptType: v4.00+",
+          "Collisions: Normal",
+          "WrapStyle: 0",
+          "",
+          "[V4+ Styles]",
+          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+          "Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1",
+          "",
+          "[Events]",
+          "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        ].join("\n");
+
+        const events = scaled.map(e => {
+          const assText = e.text.replace(/\n/g, "\\N");
+          return `Dialogue: 0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0,0,0,,${assText}`;
+        }).join("\n");
+
+        return `${header}\n${events}\n`;
+      }
+
+      if (outFormat === "sub") {
+        const fps = Number(dstFps) || 23.976;
+        return scaled.map(e => {
+          const fStart = Math.round((e.startMs / 1000) * fps);
+          const fEnd = Math.round((e.endMs / 1000) * fps);
+          const subText = e.text.replace(/\n/g, "|");
+          return `{${fStart}}{${fEnd}}${subText}`;
+        }).join("\n") + "\n";
+      }
+
+      // Varsayılan SRT
+      return scaled.map((e, idx) => `${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}`).join("\n\n") + "\n";
+    }
+
+    // Metin çeviri fonksiyonu (Tüm dillerden tüm dillere)
+    async function translateChunk(text, sl, tl) {
+      if (!text.trim()) return text;
+      if (sl !== "auto" && sl === tl) return text;
+
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          return data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
+        }
+      } catch (_) {
+        // Yedek uç nokta denemesi
+      }
+
+      const fallbackSl = sl === "auto" ? "en" : sl;
+      const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
+      const fbRes = await fetch(fallbackUrl);
+      const fbData = await fbRes.json();
+      if (fbData && fbData.responseData && fbData.responseData.translatedText) {
+        return fbData.responseData.translatedText;
+      }
+      return text;
+    }
+
+    async function translateEntries(entries, sl, tl, onProgress) {
+      const DELIM = "\n<<<SEP>>>\n";
+      const batchSize = 18;
+      for (let i = 0; i < entries.length; i += batchSize) {
+        const slice = entries.slice(i, i + batchSize);
+        const joined = slice.map(item => item.text).join(DELIM);
+        let translatedJoined = await translateChunk(joined, sl, tl);
+        let parts = translatedJoined.split(/\n?\s*<<<\s*SEP\s*>>>\s*\n?/i);
+
+        if (parts.length !== slice.length) {
+          parts = [];
+          for (const item of slice) {
+            parts.push(await translateChunk(item.text, sl, tl));
+          }
+        }
+
+        for (let j = 0; j < slice.length; j++) {
+          entries[i + j].translatedText = (parts[j] || slice[j].text).trim();
+        }
+
+        const pct = Math.min(100, Math.round(((i + slice.length) / entries.length) * 100));
+        onProgress(pct, `${i + slice.length} / ${entries.length} satır çevrildi`);
+      }
+    }
+
+    translateBtn.addEventListener("click", async () => {
+      if (!selectedFiles.length) {
+        alert("Lütfen önce en az bir altyazı dosyası seçin.");
+        return;
+      }
+
+      const sl = sourceLangSelect.value;
+      const tl = targetLangSelect.value;
+      const outFormat = document.getElementById("outputFormat").value;
+      const srcFps = document.getElementById("sourceFps").value;
+      const dstFps = document.getElementById("targetFps").value;
+
+      translateBtn.disabled = true;
+      statusBox.classList.add("show");
+      downloadList.innerHTML = "";
+      progressBar.style.width = "5%";
+      statusText.textContent = "Dosyalar okunuyor ve çeviri başlatılıyor...";
+
+      try {
+        for (const file of selectedFiles) {
+          if (file.name.toLowerCase().endsWith(".zip")) {
+            statusText.textContent = `"${file.name}" arşivi için önce .srt/.vtt/.ass/.sub dosyalarını ayıklayıp yükleyebilirsiniz.`;
+            continue;
+          }
+
+          const rawText = await file.text();
+          const entries = parseSubtitleEntries(rawText, file.name, srcFps);
+
+          if (!entries.length) {
+            statusText.textContent = `"${file.name}" içinde çevrilecek altyazı satırı bulunamadı.`;
+            continue;
+          }
+
+          await translateEntries(entries, sl, tl, (pct, msg) => {
+            progressBar.style.width = `${pct}%`;
+            statusText.textContent = `${file.name}: ${msg}`;
+          });
+
+          const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          const outFileName = `${baseName}.${tl}.${outFormat}`;
+          const blob = new Blob([outputContent], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = outFileName;
+          link.className = "download-link";
+          link.innerHTML = `<span>⬇ ${outFileName}</span><span>İndir</span>`;
+          downloadList.appendChild(link);
+        }
+
+        progressBar.style.width = "100%";
+        if (downloadList.children.length > 0) {
+          statusText.textContent = "Çeviri tamamlandı! Dosyayı aşağıdan indirebilirsiniz.";
+        }
+      } catch (err) {
+        statusText.textContent = "Çeviri sırasında bir hata oluştu: " + (err.message || err);
+      } finally {
+        translateBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("yearSpan").textContent = new Date().getFullYear();
+    populateLanguages();
+  </script>
+</body>
+</html>
