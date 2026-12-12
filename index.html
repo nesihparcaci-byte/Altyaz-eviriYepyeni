@@ -7,36 +7,39 @@
   <meta name="description" content="Translate SRT, VTT, ASS/SSA, SUB and ZIP subtitle files across all languages, sync FPS timing, and download in your preferred format." />
   <style>
     :root {
-      --bg: #f0f9ff;
-      --bg-grad: radial-gradient(circle at top left, #e0f2fe 0%, #fefce8 48%, #f8fafc 100%);
+      --bg-grad: linear-gradient(155deg, #fffbeb 0%, #fff7ed 42%, #f5f3ff 76%, #f0f9ff 100%);
       --card: #ffffff;
-      --card-2: #f8fafc;
+      --card-2: #fffdf7;
+      --card-tint-purple: #faf5ff;
+      --card-tint-orange: #fff7ed;
       --input-bg: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent-2: #0ea5e9;
-      --warm: #f59e0b;
-      --accent-ink: #ffffff;
+      --border: rgba(124, 58, 237, 0.16);
+      --text: #1e1b4b;
+      --muted: #5b5878;
+      --yellow: #f59e0b;
+      --orange: #f97316;
+      --purple: #8b5cf6;
+      --sky: #0ea5e9;
       --success: #16a34a;
-      --radius: 20px;
-      --shadow: 0 12px 30px rgba(2, 132, 199, 0.08);
+      --radius: 22px;
+      --shadow: 0 14px 34px rgba(124, 58, 237, 0.09);
     }
 
     body[data-theme="dark"] {
-      --bg: #0f172a;
-      --bg-grad: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+      --bg-grad: radial-gradient(circle at top, #2e1065 0%, #0f172a 65%);
       --card: #1e293b;
-      --card-2: #0f172a;
+      --card-2: #172033;
+      --card-tint-purple: #251b3d;
+      --card-tint-orange: #2b1d16;
       --input-bg: #0f172a;
-      --border: rgba(148, 163, 184, 0.22);
+      --border: rgba(196, 181, 253, 0.24);
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --accent: #38bdf8;
-      --accent-2: #0284c7;
-      --warm: #fbbf24;
-      --accent-ink: #082f49;
+      --yellow: #fbbf24;
+      --orange: #fb923c;
+      --purple: #a78bfa;
+      --sky: #38bdf8;
+      --success: #22c55e;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
 
@@ -55,7 +58,7 @@
       background: var(--bg-grad);
       color: var(--text);
       line-height: 1.6;
-      padding: 20px 14px 56px;
+      padding: 18px 14px 56px;
       min-height: 100vh;
     }
 
@@ -66,9 +69,9 @@
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 18px;
+      padding: 20px 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
@@ -89,18 +92,18 @@
     }
 
     .badge-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--accent), var(--warm));
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--yellow), var(--orange), var(--purple));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 16px;
       color: #ffffff;
       flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
     }
 
     h1 {
@@ -111,9 +114,10 @@
     }
 
     .subtitle {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       margin-top: 2px;
+      font-weight: 600;
     }
 
     .header-actions {
@@ -129,10 +133,10 @@
       padding: 10px 12px;
       font-size: 13.5px;
       font-weight: 700;
-      border-radius: 12px;
-      background: var(--card-2);
+      border-radius: 13px;
+      background: var(--card-tint-purple);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1.5px solid rgba(139, 92, 246, 0.3);
       cursor: pointer;
     }
 
@@ -156,29 +160,30 @@
     }
 
     .btn-secondary {
-      background: var(--card-2);
+      background: var(--card-tint-orange);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1.5px solid rgba(249, 115, 22, 0.28);
     }
 
     .btn-secondary:hover {
-      border-color: var(--accent);
+      border-color: var(--orange);
+      background: rgba(249, 115, 22, 0.14);
     }
 
     .btn-primary {
       width: 100%;
       padding: 16px 22px;
       min-height: 54px;
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 800;
       color: #ffffff;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: linear-gradient(90deg, var(--orange), var(--yellow), var(--purple));
       margin-top: 10px;
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.25);
+      box-shadow: 0 10px 24px rgba(139, 92, 246, 0.26);
     }
 
     .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.05);
+      filter: brightness(1.04);
     }
 
     .btn-primary:disabled {
@@ -187,36 +192,37 @@
     }
 
     .dropzone {
-      border: 2px dashed rgba(2, 132, 199, 0.45);
+      border: 2px dashed var(--orange);
       border-radius: 18px;
-      padding: 24px 16px;
+      padding: 22px 16px;
       text-align: center;
-      background: linear-gradient(180deg, rgba(224, 242, 254, 0.55), var(--card-2));
+      background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 50%, #faf5ff 100%);
       margin-bottom: 16px;
       transition: all 0.16s ease;
     }
 
     body[data-theme="dark"] .dropzone {
-      background: rgba(15, 23, 42, 0.72);
+      background: linear-gradient(135deg, #2b1d16 0%, #251b3d 100%);
     }
 
     .dropzone.dragover {
-      border-color: var(--warm);
-      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--purple);
+      background: rgba(139, 92, 246, 0.14);
       transform: scale(1.01);
     }
 
     .dropzone-title {
       font-size: 15.5px;
       font-weight: 800;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       text-align: center;
+      color: var(--text);
     }
 
     .dropzone-sub {
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-align: center;
     }
 
@@ -232,12 +238,12 @@
       font-size: 13px;
       color: var(--text);
       background: var(--input-bg);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       padding: 9px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       word-break: break-all;
       text-align: center;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .file-preview-list {
@@ -257,18 +263,22 @@
       justify-content: space-between;
       gap: 10px;
       background: var(--input-bg);
-      border: 1px solid var(--border);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 13px;
       min-height: 44px;
+      font-weight: 600;
     }
 
     .file-preview-meta {
-      color: var(--accent);
+      color: var(--orange);
       font-size: 12px;
       white-space: nowrap;
-      font-weight: 700;
+      font-weight: 800;
+      background: rgba(249, 115, 22, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
     .grid-2 {
@@ -291,11 +301,16 @@
     }
 
     .field-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
+      background: var(--card-tint-purple);
+      border: 1.5px solid rgba(139, 92, 246, 0.22);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
+    }
+
+    .field-box-warm {
+      background: var(--card-tint-orange);
+      border: 1.5px solid rgba(249, 115, 22, 0.25);
     }
 
     .field-box label {
@@ -314,23 +329,23 @@
     }
 
     .chip-btn {
-      border: 1px solid var(--border);
+      border: 1.5px solid rgba(139, 92, 246, 0.28);
       background: var(--input-bg);
       color: var(--text);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      min-height: 30px;
+      min-height: 32px;
       transition: all 0.14s ease;
     }
 
     .chip-btn.active,
     .chip-btn:hover {
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--purple), var(--orange));
       color: #ffffff;
-      border-color: var(--accent);
+      border-color: transparent;
     }
 
     .lang-filter-input {
@@ -345,7 +360,7 @@
       min-height: 46px;
       background: var(--input-bg);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 14px;
@@ -353,9 +368,20 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    select[size] {
+      padding: 6px;
+      line-height: 1.5;
+    }
+
+    select[size] option {
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+    }
+
     select:focus, input:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
     }
 
     .swap-row {
@@ -365,24 +391,24 @@
     }
 
     .swap-btn {
-      background: linear-gradient(90deg, rgba(2, 132, 199, 0.14), rgba(245, 158, 11, 0.16));
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(139, 92, 246, 0.18));
       color: var(--text);
-      border: 1px solid rgba(2, 132, 199, 0.35);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
       border-radius: 12px;
       padding: 9px 16px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       min-height: 42px;
     }
 
     .swap-btn:hover {
-      border-color: var(--warm);
+      border-color: var(--purple);
     }
 
     .collapse-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
+      background: var(--card-tint-orange);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
       border-radius: 16px;
       margin-bottom: 12px;
       overflow: hidden;
@@ -395,7 +421,7 @@
       border: none;
       padding: 13px 15px;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -406,8 +432,8 @@
 
     .collapse-summary {
       font-size: 12px;
-      color: var(--accent);
-      font-weight: 700;
+      color: var(--purple);
+      font-weight: 800;
     }
 
     .collapse-body {
@@ -424,7 +450,7 @@
       padding: 15px;
       border-radius: 16px;
       background: var(--card-2);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       font-size: 13.5px;
       display: none;
     }
@@ -436,7 +462,7 @@
     .progress-wrap {
       width: 100%;
       height: 10px;
-      background: var(--border);
+      background: rgba(139, 92, 246, 0.16);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 10px;
@@ -445,7 +471,7 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--warm));
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--purple));
       transition: width 0.2s ease;
     }
 
@@ -462,7 +488,7 @@
       justify-content: space-between;
       gap: 10px;
       background: rgba(22, 163, 74, 0.12);
-      border: 1px solid rgba(22, 163, 74, 0.35);
+      border: 1.5px solid rgba(22, 163, 74, 0.35);
       color: var(--text);
       padding: 11px 13px;
       border-radius: 12px;
@@ -495,13 +521,14 @@
 
     .ad-slot {
       background: var(--card);
-      border: 1px dashed var(--border);
+      border: 1.5px dashed rgba(245, 158, 11, 0.45);
       border-radius: 16px;
       padding: 14px;
       text-align: center;
       color: var(--muted);
       font-size: 12.5px;
       margin-bottom: 16px;
+      font-weight: 600;
     }
 
     h2 {
@@ -543,22 +570,21 @@
     }
 
     .tab-btn {
-      background: var(--card-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
+      background: var(--card-tint-purple);
+      color: var(--text);
+      border: 1.5px solid var(--border);
       border-radius: 11px;
       padding: 8px 13px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       min-height: 38px;
     }
 
     .tab-btn.active {
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--orange), var(--purple));
       color: #ffffff;
-      border-color: var(--accent);
-      font-weight: 700;
+      border-color: transparent;
     }
 
     .policy-panel {
@@ -585,7 +611,7 @@
     .info-trigger-btn {
       background: var(--card);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 9px 16px;
       font-size: 12.5px;
@@ -599,13 +625,14 @@
       font-size: 12.5px;
       color: var(--muted);
       margin-top: 20px;
+      font-weight: 600;
     }
 
     footer a {
-      color: var(--accent);
+      color: var(--purple);
       text-decoration: none;
       margin: 0 6px;
-      font-weight: 700;
+      font-weight: 800;
     }
   </style>
 </head>
@@ -657,14 +684,14 @@
           <label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
           <div class="quick-chips" id="sourceChips"></div>
           <input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-          <select id="sourceLang" size="4"></select>
+          <select id="sourceLang" size="5"></select>
         </div>
 
-        <div class="field-box">
+        <div class="field-box field-box-warm">
           <label for="targetLang" id="targetLangLabel">Hedef Dil</label>
           <div class="quick-chips" id="targetChips"></div>
           <input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-          <select id="targetLang" size="4"></select>
+          <select id="targetLang" size="5"></select>
         </div>
       </div>
 
@@ -672,13 +699,13 @@
         <button type="button" class="swap-btn" id="swapLangsBtn">⇄ Kaynak ve Hedef Dili Değiştir</button>
       </div>
 
-      <div class="collapse-card" id="formatFpsCollapse">
+      <div class="collapse-card open" id="formatFpsCollapse">
         <button type="button" class="collapse-toggle" id="toggleFormatFpsBtn">
           <span id="formatFpsTitle">⚙️ Çıktı Formatı ve FPS Ayarları</span>
           <span class="collapse-summary" id="formatFpsSummary">SRT · 23.976 → 23.976</span>
         </button>
         <div class="collapse-body">
-          <div class="field-box">
+          <div class="field-box field-box-warm">
             <label for="outputFormat" id="outputFormatLabel">Çıktı Formatı</label>
             <select id="outputFormat">
               <option value="srt" selected>SRT (.srt)</option>
@@ -704,7 +731,7 @@
               </select>
             </div>
 
-            <div class="field-box" style="margin-bottom:0;">
+            <div class="field-box field-box-warm" style="margin-bottom:0;">
               <label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
               <select id="targetFps">
                 <option value="23.976" selected>23.976 FPS</option>
@@ -1440,6 +1467,13 @@
       return langObj.name;
     }
 
+    function stripEmojiPrefix(label) {
+      return String(label || "")
+        .replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, "")
+        .replace(/^[^\p{L}\p{N}]+\s*/u, "")
+        .trim();
+    }
+
     function renderQuickChips(container, selectEl, allowAuto) {
       container.innerHTML = "";
       QUICK_CODES.forEach(code => {
@@ -1468,19 +1502,30 @@
     function buildLanguageOptions(selectEl, filterText, allowAuto, keepValue) {
       const query = String(filterText || "").trim().toLowerCase();
       const seen = new Set();
-      const items = [];
+      const pinned = [];
+      const regular = [];
 
       if (currentUiLang === "en") {
-        items.push({ value: "en", label: "Languages" });
+        pinned.push({ value: "en", label: "Languages" });
       }
 
       LANGUAGES.forEach(lang => {
         if (seen.has(lang.code)) return;
         seen.add(lang.code);
         if (!allowAuto && lang.code === "auto") return;
-        items.push({ value: lang.code, label: getLangDisplayName(lang) });
+        const item = { value: lang.code, label: getLangDisplayName(lang) };
+        if (lang.code === "auto") {
+          pinned.push(item);
+        } else {
+          regular.push(item);
+        }
       });
 
+      regular.sort((a, b) =>
+        stripEmojiPrefix(a.label).localeCompare(stripEmojiPrefix(b.label), currentUiLang || "tr", { sensitivity: "base" })
+      );
+
+      const items = [...pinned, ...regular];
       const filtered = query
         ? items.filter(it => it.label.toLowerCase().includes(query) || it.value.toLowerCase().includes(query))
         : items;
