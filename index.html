@@ -744,6 +744,7 @@
     const infoCenterCard = document.getElementById("bilgi-merkezi");
     const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
 
+    const translationCache = new Map();
     let selectedFiles = [];
 
     function populateLanguages() {
@@ -1044,10 +1045,59 @@
       return scaled.map((e, idx) => `${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}`).join("\n\n") + "\n";
     }
 
-    // Text translation helper
+    // Normalize line breaks inside a single subtitle block so sentences aren't fractured mid-line
+    function flattenEntryText(text) {
+      return String(text || "")
+        .replace(/\s*\n+\s*/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
+    // Universal & language-aware post-translation cleanup
+    function cleanTranslatedSubtitle(text, tl) {
+      let out = String(text || "")
+        .replace(/\u200B/g, "")
+        .replace(/\s+([,.;:!?…])/g, "$1")
+        .replace(/([([{«“])\s+/g, "$1")
+        .replace(/\s+([)\]}»”])/g, "$1")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+
+      const langBase = String(tl || "").toLowerCase().split("-")[0];
+
+      if (langBase === "tr") {
+        // Fix broken split-sentence / infinitive endings such as "Ama reddediyorum öldüğüne inanmak."
+        out = out
+          .replace(/\breddediyorum\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:dığına|diğine|duğuna|düğüne|tığına|tiğine|tuğuna|tüğüne))\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))([.!?…]*)$/iu, "$1 $2mayı reddediyorum$3")
+          .replace(/\b([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:dığına|diğine|duğuna|düğüne|tığına|tiğine|tuğuna|tüğüne))\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))([.!?…]*)$/iu, "$1 $2mayı$3")
+          .replace(/\breddediyorum\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))([.!?…]*)$/iu, "$1mayı reddediyorum$2")
+          .replace(/\b([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))(?=[.!?…]+$)/iu, "$1mayı");
+      } else if (langBase === "en") {
+        out = out
+          .replace(/\bi\b/g, "I")
+          .replace(/\bim\b/gi, "I'm")
+          .replace(/\bdont\b/gi, "don't")
+          .replace(/\bcant\b/gi, "can't")
+          .replace(/\bwont\b/gi, "won't")
+          .replace(/\bdidnt\b/gi, "didn't");
+      }
+
+      if (out && !/^[a-zçğıöşüà-öø-ÿ]/u.test(out)) {
+        out = out.charAt(0).toLocaleUpperCase(langBase || undefined) + out.slice(1);
+      }
+
+      return out;
+    }
+
+    // Text translation helper with caching & fallback
     async function translateChunk(text, sl, tl) {
       if (!text.trim()) return text;
-      if (sl !== "auto" && sl === tl) return text;
+      if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
+
+      const cacheKey = `${sl}|${tl}|${text}`;
+      if (translationCache.has(cacheKey)) {
+        return translationCache.get(cacheKey);
+      }
 
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
       try {
@@ -1055,7 +1105,11 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (Array.isArray(data) && Array.isArray(data[0])) {
-          return data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
+          const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
+          if (joined.trim()) {
+            translationCache.set(cacheKey, joined);
+            return joined;
+          }
         }
       } catch (_) {
         // Fallback endpoint attempt
@@ -1063,32 +1117,43 @@
 
       const fallbackSl = sl === "auto" ? "en" : sl;
       const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
-      const fbRes = await fetch(fallbackUrl);
-      const fbData = await fbRes.json();
-      if (fbData && fbData.responseData && fbData.responseData.translatedText) {
-        return fbData.responseData.translatedText;
+      try {
+        const fbRes = await fetch(fallbackUrl);
+        const fbData = await fbRes.json();
+        if (fbData && fbData.responseData && fbData.responseData.translatedText) {
+          const fbText = fbData.responseData.translatedText;
+          translationCache.set(cacheKey, fbText);
+          return fbText;
+        }
+      } catch (_) {
+        // Return original text if all network calls fail
       }
+
       return text;
     }
 
     async function translateEntries(entries, sl, tl, onProgress) {
-      const DELIM = "\n<<<SEP>>>\n";
-      const batchSize = 18;
+      const DELIM = " ||| ";
+      const batchSize = 12;
+
       for (let i = 0; i < entries.length; i += batchSize) {
         const slice = entries.slice(i, i + batchSize);
-        const joined = slice.map(item => item.text).join(DELIM);
+        const flattenedSlice = slice.map(item => flattenEntryText(item.text));
+        const joined = flattenedSlice.join(DELIM);
+
         let translatedJoined = await translateChunk(joined, sl, tl);
-        let parts = translatedJoined.split(/\n?\s*<<<\s*SEP\s*>>>\s*\n?/i);
+        let parts = translatedJoined.split(/\s*\|\|\|\s*/);
 
         if (parts.length !== slice.length) {
           parts = [];
-          for (const item of slice) {
-            parts.push(await translateChunk(item.text, sl, tl));
+          for (const flatLine of flattenedSlice) {
+            parts.push(await translateChunk(flatLine, sl, tl));
           }
         }
 
         for (let j = 0; j < slice.length; j++) {
-          entries[i + j].translatedText = (parts[j] || slice[j].text).trim();
+          const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
+          entries[i + j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
         }
 
         const pct = Math.min(100, Math.round(((i + slice.length) / entries.length) * 100));
