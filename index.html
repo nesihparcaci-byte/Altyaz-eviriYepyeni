@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Altyazı Çevirici — Tüm Dillerden Tüm Dillere SRT, VTT, ASS, SUB &amp; ZIP Çeviri</title>
-  <meta name="description" content="SRT, VTT, ASS/SSA, SUB ve ZIP altyazı dosyalarınızı tüm dillerden tüm dillere çevirin, FPS zamanlamasını senkronize edin ve dilediğiniz formatta indirin." />
+  <title>Subtitle Translator — SRT, VTT, ASS, SUB &amp; ZIP Translation Across All Languages</title>
+  <meta name="description" content="Translate SRT, VTT, ASS/SSA, SUB and ZIP subtitle files across all languages, sync FPS timing, and download in your preferred format." />
   <style>
     :root {
       --bg: #070b14;
@@ -438,21 +438,21 @@
 </head>
 <body>
   <div class="container">
-    <!-- Üst Başlık -->
+    <!-- Top Header -->
     <header class="card">
       <div class="header-card">
         <div class="brand-left">
           <div class="badge-icon" id="brandBadge">TR</div>
           <div>
-            <h1 id="appTitle">Altyazı Çevirici</h1>
-            <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA, SUB veya ZIP → Tüm dillerden tüm dillere altyazı çevirisi</div>
+            <h1 id="appTitle">Subtitle Translator</h1>
+            <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle in (Turkish)</div>
           </div>
         </div>
         <div class="header-actions">
-          <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
-            <option value="auto">🌐 Tarayıcı Dili</option>
-            <option value="tr">🇹🇷 Türkçe</option>
+          <select id="uiLangSelect" class="ui-lang-select" aria-label="Interface Language">
+            <option value="auto" selected>🌐 Oto</option>
             <option value="en">🇬🇧 English</option>
+            <option value="tr">🇹🇷 Türkçe</option>
             <option value="de">🇩🇪 Deutsch</option>
             <option value="es">🇪🇸 Español</option>
             <option value="fr">🇫🇷 Français</option>
@@ -460,41 +460,41 @@
             <option value="it">🇮🇹 Italiano</option>
             <option value="ar">🇸🇦 العربية</option>
           </select>
-          <button type="button" class="btn btn-secondary" id="resetBtn">Sıfırla</button>
+          <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
         </div>
       </div>
     </header>
 
-    <!-- Ana Çeviri Aracı -->
+    <!-- Main Translation Tool -->
     <main class="card" id="arac">
       <div class="dropzone">
-        <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyası Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)</div>
-        <div class="dropzone-sub" id="dropzoneSub">Birden fazla dosya veya ZIP arşivi seçebilirsiniz</div>
+        <div class="dropzone-title" id="dropzoneTitle">Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub, .zip)</div>
+        <div class="dropzone-sub" id="dropzoneSub">You can select multiple files or a ZIP archive</div>
         <div class="file-row">
-          <button type="button" class="btn btn-secondary" id="selectFilesBtn">Dosyaları Seç</button>
-          <span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
+          <button type="button" class="btn btn-secondary" id="selectFilesBtn">Choose Files</button>
+          <span class="file-name" id="fileStatusText">No file selected</span>
         </div>
         <input type="file" id="fileInput" multiple accept=".srt,.vtt,.ass,.ssa,.sub,.zip,text/plain" style="display:none;" />
       </div>
 
       <div class="grid-2">
         <div class="field-box">
-          <label for="sourceLang" id="sourceLangLabel">Kaynak Dil (Tüm Diller)</label>
+          <label for="sourceLang" id="sourceLangLabel">Source Language (All Languages)</label>
           <select id="sourceLang"></select>
         </div>
 
         <div class="field-box">
-          <label for="targetLang" id="targetLangLabel">Hedef Dil (Tüm Diller)</label>
+          <label for="targetLang" id="targetLangLabel">Target Language (All Languages)</label>
           <select id="targetLang"></select>
         </div>
       </div>
 
       <div class="swap-row">
-        <button type="button" class="swap-btn" id="swapLangsBtn">⇄ Kaynak ve Hedef Dili Değiştir</button>
+        <button type="button" class="swap-btn" id="swapLangsBtn">⇄ Swap Source &amp; Target Language</button>
       </div>
 
       <div class="field-box">
-        <label for="outputFormat" id="outputFormatLabel">Çıktı Formatı</label>
+        <label for="outputFormat" id="outputFormatLabel">Output Format</label>
         <select id="outputFormat">
           <option value="srt" selected>SRT (.srt)</option>
           <option value="vtt">WebVTT (.vtt)</option>
@@ -505,7 +505,7 @@
       </div>
 
       <div class="field-box">
-        <label for="sourceFps" id="sourceFpsLabel">Kaynak FPS</label>
+        <label for="sourceFps" id="sourceFpsLabel">Source FPS</label>
         <select id="sourceFps">
           <option value="23.976" selected>23.976 FPS</option>
           <option value="24">24.000 FPS</option>
@@ -519,7 +519,7 @@
       </div>
 
       <div class="field-box">
-        <label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
+        <label for="targetFps" id="targetFpsLabel">Target FPS (Timing)</label>
         <select id="targetFps">
           <option value="23.976" selected>23.976 FPS</option>
           <option value="24">24.000 FPS</option>
@@ -532,10 +532,10 @@
         </select>
       </div>
 
-      <button type="button" class="btn btn-primary" id="translateBtn">Çevir</button>
+      <button type="button" class="btn btn-primary" id="translateBtn">Translate</button>
 
       <div class="status-box" id="statusBox">
-        <div id="statusText">Hazırlanıyor...</div>
+        <div id="statusText">Preparing...</div>
         <div class="progress-wrap">
           <div class="progress-bar" id="progressBar"></div>
         </div>
@@ -543,99 +543,99 @@
       </div>
     </main>
 
-    <!-- İleride AdSense / Reklam Kodu Yerleştirilebilecek Güvenli Alan -->
+    <!-- Safe Ad Slot -->
     <div class="ad-slot" id="adSlotBottom">
-      Reklam Alanı — Onay sonrası reklam birimi kodu buraya yerleştirilebilir.
+      Ad Slot — Ad unit code can be placed here after approval.
     </div>
 
     <footer>
-      <div id="footerCopyright">© <span id="yearSpan">2026</span> Altyazı Çevirici — Tüm hakları saklıdır.</div>
+      <div id="footerCopyright">© <span id="yearSpan">2026</span> Subtitle Translator — All rights reserved.</div>
       <div class="info-trigger-wrap">
         <button type="button" class="info-trigger-btn" id="toggleInfoCenterBtn" onclick="toggleInfoCenter('about')">
-          Site Bilgileri ve Yasal Politikalar ▾
+          Site Info &amp; Legal Policies ▾
         </button>
       </div>
       <div style="margin-top: 8px;">
-        <a href="#bilgi-merkezi" id="footGuideLink" onclick="openPolicyTab('guide', true)">Rehber</a> ·
-        <a href="#bilgi-merkezi" id="footAboutLink" onclick="openPolicyTab('about', true)">Hakkımızda</a> ·
-        <a href="#bilgi-merkezi" id="footPrivacyLink" onclick="openPolicyTab('privacy', true)">Gizlilik Politikası</a> ·
-        <a href="#bilgi-merkezi" id="footTermsLink" onclick="openPolicyTab('terms', true)">Kullanım Koşulları</a> ·
-        <a href="#bilgi-merkezi" id="footContactLink" onclick="openPolicyTab('contact', true)">İletişim</a>
+        <a href="#bilgi-merkezi" id="footGuideLink" onclick="openPolicyTab('guide', true)">Guide</a> ·
+        <a href="#bilgi-merkezi" id="footAboutLink" onclick="openPolicyTab('about', true)">About</a> ·
+        <a href="#bilgi-merkezi" id="footPrivacyLink" onclick="openPolicyTab('privacy', true)">Privacy Policy</a> ·
+        <a href="#bilgi-merkezi" id="footTermsLink" onclick="openPolicyTab('terms', true)">Terms of Use</a> ·
+        <a href="#bilgi-merkezi" id="footContactLink" onclick="openPolicyTab('contact', true)">Contact</a>
       </div>
     </footer>
 
-    <!-- En altta, tıklanınca açılan Rehber, Hakkımızda, Gizlilik Politikası, Kullanım Koşulları ve İletişim -->
+    <!-- Expandable Info & Legal Center -->
     <section class="card info-center-card" id="bilgi-merkezi">
-      <h2 id="infoCenterTitle">Site Bilgileri ve Yasal Politikalar</h2>
+      <h2 id="infoCenterTitle">Site Info &amp; Legal Policies</h2>
       <div class="tabs-bar" role="tablist">
-        <button type="button" class="tab-btn" data-tab="guide" id="tabGuideBtn" onclick="openPolicyTab('guide', false, false)">Rehber</button>
-        <button type="button" class="tab-btn active" data-tab="about" id="tabAboutBtn" onclick="openPolicyTab('about', false, false)">Hakkımızda</button>
-        <button type="button" class="tab-btn" data-tab="privacy" id="tabPrivacyBtn" onclick="openPolicyTab('privacy', false, false)">Gizlilik Politikası</button>
-        <button type="button" class="tab-btn" data-tab="terms" id="tabTermsBtn" onclick="openPolicyTab('terms', false, false)">Kullanım Koşulları</button>
-        <button type="button" class="tab-btn" data-tab="contact" id="tabContactBtn" onclick="openPolicyTab('contact', false, false)">İletişim</button>
+        <button type="button" class="tab-btn" data-tab="guide" id="tabGuideBtn" onclick="openPolicyTab('guide', false, false)">Guide</button>
+        <button type="button" class="tab-btn active" data-tab="about" id="tabAboutBtn" onclick="openPolicyTab('about', false, false)">About</button>
+        <button type="button" class="tab-btn" data-tab="privacy" id="tabPrivacyBtn" onclick="openPolicyTab('privacy', false, false)">Privacy Policy</button>
+        <button type="button" class="tab-btn" data-tab="terms" id="tabTermsBtn" onclick="openPolicyTab('terms', false, false)">Terms of Use</button>
+        <button type="button" class="tab-btn" data-tab="contact" id="tabContactBtn" onclick="openPolicyTab('contact', false, false)">Contact</button>
       </div>
 
       <div class="policy-panel" id="panel-guide">
-        <h3 id="guideHeading">Altyazı Çeviri ve FPS Senkronizasyon Rehberi</h3>
+        <h3 id="guideHeading">Subtitle Translation &amp; FPS Sync Guide</h3>
         <p id="guideDesc">
-          Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.
+          Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong>, or <strong>.sub</strong> formats.
         </p>
         <ul class="info-list" id="guideList">
-          <li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ya da <code>.zip</code> dosyalarınızı seçin.</li>
-          <li><strong>2. Dilleri ve FPS Ayarını Belirleyin:</strong> Kaynak ve hedef dili seçin; görüntüyle zaman kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li>
-          <li><strong>3. Çevirip İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonuyla dosyanızı kaydedin.</li>
+          <li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code>, or <code>.zip</code> files.</li>
+          <li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li>
+          <li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>
         </ul>
       </div>
 
       <div class="policy-panel active" id="panel-about">
-        <h3 id="aboutHeading">Hakkımızda</h3>
+        <h3 id="aboutHeading">About Us</h3>
         <p id="aboutP1">
-          <strong>Altyazı Çevirici</strong>, video içerik üreticileri, dil öğrencileri ve medya arşivlerini düzenleyen kullanıcılar için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.
+          <strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.
         </p>
         <p id="aboutP2">
-          Amacımız; karmaşık masaüstü programlarına ihtiyaç duymadan, mobil ve masaüstü tarayıcılardan hızlıca altyazı dosyalarını çevirebileceğiniz sade, erişilebilir ve güvenilir bir yardımcı sunmaktır.
+          Our goal is to provide a clean, accessible, and reliable tool right in your browser without heavy desktop software.
         </p>
       </div>
 
       <div class="policy-panel" id="panel-privacy">
-        <h3 id="privacyHeading">Gizlilik Politikası</h3>
+        <h3 id="privacyHeading">Privacy Policy</h3>
         <p id="privacyP1">
-          Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklediğiniz altyazı dosyaları yalnızca çeviri ve format/FPS dönüştürme işlemini gerçekleştirmek amacıyla işlenir; yetkisiz üçüncü kişilerle satılmaz veya kalıcı veritabanı olarak yayımlanmaz.
+          This website respects user privacy. Uploaded subtitle files are processed to perform translation and format/FPS conversion and are not sold or published as a permanent database.
         </p>
         <p id="privacyP2">
-          Site performansı, güvenlik ve olası reklam gösterimleri (örneğin Google AdSense gibi reklam ağları) kapsamında tarayıcı çerezleri veya yerel depolama kullanılabilir.
+          Browser cookies or local storage may be used for performance, security, and potential ad serving.
         </p>
       </div>
 
       <div class="policy-panel" id="panel-terms">
-        <h3 id="termsHeading">Kullanım Koşulları</h3>
+        <h3 id="termsHeading">Terms of Use</h3>
         <p id="termsP1">
-          Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Kullanıcılar, yükledikleri veya çevirdikleri altyazı dosyalarının yürürlükteki telif hakları ve yerel yasalara uygunluğundan kendileri sorumludur.
+          Subtitle Translator is provided solely as a text and timestamp processing utility. Users are responsible for complying with applicable copyrights and laws.
         </p>
         <p id="termsP2">
-          Otomatik makine çevirilerinde deyim, argo veya teknik terimlerde anlam farklılıkları oluşabilir; çıktı dosyalarının yayın veya kullanım öncesi kontrol edilmesi önerilir.
+          Machine translations may occasionally vary on idioms or technical terms; reviewing output files before use is recommended.
         </p>
       </div>
 
       <div class="policy-panel" id="panel-contact">
-        <h3 id="contactHeading">İletişim</h3>
+        <h3 id="contactHeading">Contact</h3>
         <p id="contactP1">
-          Öneri, hata bildirimi, iş birliği veya yasal talepleriniz için aşağıdaki iletişim kanallarını kullanabilirsiniz:
+          For feedback, bug reports, partnerships, or legal inquiries, reach out via:
         </p>
         <ul class="info-list">
-          <li><strong id="contactEmailLabel">E-posta:</strong> <a href="mailto:nesihparcaci@gmail.com" id="contactEmail">nesihparcaci@gmail.com</a></li>
-          <li><strong id="contactWebLabel">Web Adresi:</strong> <a href="https://altyazicevirici.mywire.org" target="_blank" rel="noopener noreferrer">https://altyazicevirici.mywire.org</a></li>
+          <li><strong id="contactEmailLabel">Email:</strong> <a href="mailto:nesihparcaci@gmail.com" id="contactEmail">nesihparcaci@gmail.com</a></li>
+          <li><strong id="contactWebLabel">Website:</strong> <a href="https://altyazicevirici.mywire.org" target="_blank" rel="noopener noreferrer">https://altyazicevirici.mywire.org</a></li>
         </ul>
       </div>
     </section>
   </div>
 
   <script>
-    // Bayraklı geniş dil listesi (Tüm dillerden tüm dillere çeviri için)
+    // Broad language list with flags for subtitle translation across languages
     const LANGUAGES = [
-      { code: "auto", name: "🌐 Otomatik Algıla (Tüm Diller)" },
-      { code: "tr", name: "🇹🇷 Türkçe" },
+      { code: "auto", name: "🌐 Oto" },
       { code: "en", name: "🇬🇧 İngilizce (English)" },
+      { code: "tr", name: "🇹🇷 Türkçe" },
       { code: "de", name: "🇩🇪 Almanca (Deutsch)" },
       { code: "fr", name: "🇫🇷 Fransızca (Français)" },
       { code: "es", name: "🇪🇸 İspanyolca (Español)" },
@@ -729,62 +729,8 @@
 
     const RTL_LANGS = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
 
-    // Başlıca arayüz dilleri
+    // English is the primary/base UI language; browser/device language is applied automatically when set to Oto
     const UI_I18N = {
-      tr: {
-        htmlLang: "tr",
-        dir: "ltr",
-        appTitle: "Altyazı Çevirici",
-        resetBtn: "Sıfırla",
-        dropzoneTitle: "Altyazı Dosyası Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Birden fazla dosya veya ZIP arşivi seçebilirsiniz",
-        selectFilesBtn: "Dosyaları Seç",
-        fileNotSelected: "Dosya seçilmedi",
-        filesSelectedCount: (n) => `${n} dosya seçildi`,
-        sourceLangLabel: "Kaynak Dil (Tüm Diller)",
-        targetLangLabel: "Hedef Dil (Tüm Diller)",
-        swapLangsBtn: "⇄ Kaynak ve Hedef Dili Değiştir",
-        outputFormatLabel: "Çıktı Formatı",
-        sourceFpsLabel: "Kaynak FPS",
-        targetFpsLabel: "Hedef FPS (Zamanlama)",
-        translateBtn: "Çevir",
-        adSlot: "Reklam Alanı — Onay sonrası reklam birimi kodu buraya yerleştirilebilir.",
-        toggleInfoOpen: "Site Bilgileri ve Yasal Politikalar ▾",
-        toggleInfoClose: "Site Bilgileri ve Yasal Politikalar ▴",
-        infoCenterTitle: "Site Bilgileri ve Yasal Politikalar",
-        tabGuide: "Rehber",
-        tabAbout: "Hakkımızda",
-        tabPrivacy: "Gizlilik Politikası",
-        tabTerms: "Kullanım Koşulları",
-        tabContact: "İletişim",
-        guideHeading: "Altyazı Çeviri ve FPS Senkronizasyon Rehberi",
-        guideDesc: "Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
-        guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ya da <code>.zip</code> dosyalarınızı seçin.</li><li><strong>2. Dilleri ve FPS Ayarını Belirleyin:</strong> Kaynak ve hedef dili seçin; görüntüyle zaman kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirip İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonuyla dosyanızı kaydedin.</li>",
-        aboutHeading: "Hakkımızda",
-        aboutP1: "<strong>Altyazı Çevirici</strong>, video içerik üreticileri, dil öğrencileri ve medya arşivlerini düzenleyen kullanıcılar için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.",
-        aboutP2: "Amacımız; karmaşık masaüstü programlarına ihtiyaç duymadan, mobil ve masaüstü tarayıcılardan hızlıca altyazı dosyalarını çevirebileceğiniz sade, erişilebilir ve güvenilir bir yardımcı sunmaktır.",
-        privacyHeading: "Gizlilik Politikası",
-        privacyP1: "Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklediğiniz altyazı dosyaları yalnızca çeviri ve format/FPS dönüştürme işlemini gerçekleştirmek amacıyla işlenir; yetkisiz üçüncü kişilerle satılmaz veya kalıcı veritabanı olarak yayımlanmaz.",
-        privacyP2: "Site performansı, güvenlik ve olası reklam gösterimleri (örneğin Google AdSense gibi reklam ağları) kapsamında tarayıcı çerezleri veya yerel depolama kullanılabilir.",
-        termsHeading: "Kullanım Koşulları",
-        termsP1: "Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Kullanıcılar, yükledikleri veya çevirdikleri altyazı dosyalarının yürürlükteki telif hakları ve yerel yasalara uygunluğundan kendileri sorumludur.",
-        termsP2: "Otomatik makine çevirilerinde deyim, argo veya teknik terimlerde anlam farklılıkları oluşabilir; çıktı dosyalarının yayın veya kullanım öncesi kontrol edilmesi önerilir.",
-        contactHeading: "İletişim",
-        contactP1: "Öneri, hata bildirimi, iş birliği veya yasal talepleriniz için aşağıdaki iletişim kanallarını kullanabilirsiniz:",
-        contactEmailLabel: "E-posta:",
-        contactWebLabel: "Web Adresi:",
-        copyrightText: (year) => `© ${year} Altyazı Çevirici — Tüm hakları saklıdır.`,
-        alertNoFile: "Lütfen önce en az bir altyazı dosyası seçin.",
-        preparing: "Hazırlanıyor...",
-        readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
-        zipNotice: (name) => `"${name}" arşivi için önce .srt/.vtt/.ass/.ssa/.sub dosyalarını ayıklayıp yükleyebilirsiniz.`,
-        noLines: (name) => `"${name}" içinde çevrilecek altyazı satırı bulunamadı.`,
-        progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} satır çevrildi`,
-        downloadLabel: "⬇ İndir",
-        doneText: "Çeviri tamamlandı! Dosyayı aşağıdan indirebilirsiniz.",
-        errorText: (msg) => `Çeviri sırasında bir hata oluştu: ${msg}`,
-        subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB veya ZIP → Seçilen dilde (${name}) altyazı`
-      },
       en: {
         htmlLang: "en",
         dir: "ltr",
@@ -838,6 +784,60 @@
         doneText: "Translation complete! You can download your file below.",
         errorText: (msg) => `An error occurred during translation: ${msg}`,
         subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle in (${name})`
+      },
+      tr: {
+        htmlLang: "tr",
+        dir: "ltr",
+        appTitle: "Altyazı Çevirici",
+        resetBtn: "Sıfırla",
+        dropzoneTitle: "Altyazı Dosyası Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
+        dropzoneSub: "Birden fazla dosya veya ZIP arşivi seçebilirsiniz",
+        selectFilesBtn: "Dosyaları Seç",
+        fileNotSelected: "Dosya seçilmedi",
+        filesSelectedCount: (n) => `${n} dosya seçildi`,
+        sourceLangLabel: "Kaynak Dil (Tüm Diller)",
+        targetLangLabel: "Hedef Dil (Tüm Diller)",
+        swapLangsBtn: "⇄ Kaynak ve Hedef Dili Değiştir",
+        outputFormatLabel: "Çıktı Formatı",
+        sourceFpsLabel: "Kaynak FPS",
+        targetFpsLabel: "Hedef FPS (Zamanlama)",
+        translateBtn: "Çevir",
+        adSlot: "Reklam Alanı — Onay sonrası reklam birimi kodu buraya yerleştirilebilir.",
+        toggleInfoOpen: "Site Bilgileri ve Yasal Politikalar ▾",
+        toggleInfoClose: "Site Bilgileri ve Yasal Politikalar ▴",
+        infoCenterTitle: "Site Bilgileri ve Yasal Politikalar",
+        tabGuide: "Rehber",
+        tabAbout: "Hakkımızda",
+        tabPrivacy: "Gizlilik Politikası",
+        tabTerms: "Kullanım Koşulları",
+        tabContact: "İletişim",
+        guideHeading: "Altyazı Çeviri ve FPS Senkronizasyon Rehberi",
+        guideDesc: "Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
+        guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ya da <code>.zip</code> dosyalarınızı seçin.</li><li><strong>2. Dilleri ve FPS Ayarını Belirleyin:</strong> Kaynak ve hedef dili seçin; görüntüyle zaman kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirip İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonuyla dosyanızı kaydedin.</li>",
+        aboutHeading: "Hakkımızda",
+        aboutP1: "<strong>Altyazı Çevirici</strong>, video içerik üreticileri, dil öğrencileri ve medya arşivlerini düzenleyen kullanıcılar için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.",
+        aboutP2: "Amacımız; karmaşık masaüstü programlarına ihtiyaç duymadan, mobil ve masaüstü tarayıcılardan hızlıca altyazı dosyalarını çevirebileceğiniz sade, erişilebilir ve güvenilir bir yardımcı sunmaktır.",
+        privacyHeading: "Gizlilik Politikası",
+        privacyP1: "Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklediğiniz altyazı dosyaları yalnızca çeviri ve format/FPS dönüştürme işlemini gerçekleştirmek amacıyla işlenir; yetkisiz üçüncü kişilerle satılmaz veya kalıcı veritabanı olarak yayımlanmaz.",
+        privacyP2: "Site performansı, güvenlik ve olası reklam gösterimleri (örneğin Google AdSense gibi reklam ağları) kapsamında tarayıcı çerezleri veya yerel depolama kullanılabilir.",
+        termsHeading: "Kullanım Koşulları",
+        termsP1: "Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Kullanıcılar, yükledikleri veya çevirdikleri altyazı dosyalarının yürürlükteki telif hakları ve yerel yasalara uygunluğundan kendileri sorumludur.",
+        termsP2: "Otomatik makine çevirilerinde deyim, argo veya teknik terimlerde anlam farklılıkları oluşabilir; çıktı dosyalarının yayın veya kullanım öncesi kontrol edilmesi önerilir.",
+        contactHeading: "İletişim",
+        contactP1: "Öneri, hata bildirimi, iş birliği veya yasal talepleriniz için aşağıdaki iletişim kanallarını kullanabilirsiniz:",
+        contactEmailLabel: "E-posta:",
+        contactWebLabel: "Web Adresi:",
+        copyrightText: (year) => `© ${year} Altyazı Çevirici — Tüm hakları saklıdır.`,
+        alertNoFile: "Lütfen önce en az bir altyazı dosyası seçin.",
+        preparing: "Hazırlanıyor...",
+        readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
+        zipNotice: (name) => `"${name}" arşivi için önce .srt/.vtt/.ass/.ssa/.sub dosyalarını ayıklayıp yükleyebilirsiniz.`,
+        noLines: (name) => `"${name}" içinde çevrilecek altyazı satırı bulunamadı.`,
+        progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} satır çevrildi`,
+        downloadLabel: "⬇ İndir",
+        doneText: "Çeviri tamamlandı! Dosyayı aşağıdan indirebilirsiniz.",
+        errorText: (msg) => `Çeviri sırasında bir hata oluştu: ${msg}`,
+        subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB veya ZIP → Seçilen dilde (${name}) altyazı`
       },
       de: {
         htmlLang: "de",
@@ -1187,31 +1187,31 @@
 
     let selectedFiles = [];
     let selectedUiMode = "auto";
-    let activeUiLang = "tr";
+    let activeUiLang = "en";
 
     function normalizeLangCode(rawCode) {
-      const cleaned = String(rawCode || "tr").trim();
-      if (!cleaned) return "tr";
+      const cleaned = String(rawCode || "en").trim();
+      if (!cleaned) return "en";
       const lower = cleaned.toLowerCase();
       if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-mo") return "zh-TW";
       if (lower.startsWith("zh")) return "zh-CN";
       const base = lower.split("-")[0];
-      return base || "tr";
+      return base || "en";
     }
 
     function detectBrowserUiLang() {
       const candidates = Array.isArray(navigator.languages) && navigator.languages.length
         ? navigator.languages
-        : [navigator.language || "tr"];
+        : [navigator.language || "en"];
       for (const raw of candidates) {
         const code = normalizeLangCode(raw);
         if (code) return code;
       }
-      return "tr";
+      return "en";
     }
 
     function t() {
-      return DYNAMIC_UI_CACHE[activeUiLang] || UI_I18N[activeUiLang] || UI_I18N.tr;
+      return DYNAMIC_UI_CACHE[activeUiLang] || UI_I18N[activeUiLang] || UI_I18N.en;
     }
 
     function refreshFileStatusText() {
@@ -1452,12 +1452,12 @@
 
       activeUiLang = resolvedLang;
 
-      if (UI_I18N[resolvedLang]) {
-        renderUiPack(resolvedLang, UI_I18N[resolvedLang]);
+      if (resolvedLang === "en" || UI_I18N[resolvedLang]) {
+        renderUiPack(resolvedLang, UI_I18N[resolvedLang] || UI_I18N.en);
         return;
       }
 
-      // Önce mevcut metinleri gösterip arka planda tarayıcı/cihaz diline çevir
+      // Render base English first, then translate dynamically into the browser/device language
       renderUiPack(resolvedLang, DYNAMIC_UI_CACHE[resolvedLang] || UI_I18N.en);
       try {
         const dynamicPack = await buildDynamicUiPack(resolvedLang);
@@ -1465,7 +1465,7 @@
           renderUiPack(resolvedLang, dynamicPack);
         }
       } catch (_) {
-        // Ağ hatası durumunda İngilizce arayüz metinleri kalır
+        // Keep base English strings if translation request fails
       }
     }
 
@@ -1572,7 +1572,7 @@
       const currentSrc = sourceLangSelect.value;
       const currentTgt = targetLangSelect.value;
       if (currentSrc === "auto") {
-        targetLangSelect.value = currentTgt === "tr" ? "en" : "tr";
+        targetLangSelect.value = currentTgt === "en" ? "tr" : "en";
       } else {
         sourceLangSelect.value = currentTgt;
         targetLangSelect.value = currentSrc;
@@ -1583,7 +1583,7 @@
     targetLangSelect.addEventListener("change", updateLanguageHeader);
     resetBtn.addEventListener("click", resetAll);
 
-    // Zaman dönüştürme yardımcıları (ms cinsinden)
+    // Time scaling helpers (ms)
     function scaleMs(ms, srcFps, dstFps) {
       const ratio = Number(srcFps) / Number(dstFps);
       if (!isFinite(ratio) || ratio <= 0) return ms;
@@ -1622,7 +1622,7 @@
       return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(2, "0")) * 10;
     }
 
-    // Altyazı ayrıştırıcı (SRT / VTT / ASS / SSA / SUB)
+    // Subtitle parser (SRT / VTT / ASS / SSA / SUB)
     function parseSubtitleEntries(content, fileName, srcFps) {
       const lower = fileName.toLowerCase();
       const entries = [];
@@ -1686,7 +1686,7 @@
       return entries;
     }
 
-    // Çıktı formatlayıcı (SRT / VTT / ASS / SSA / SUB)
+    // Output builder (SRT / VTT / ASS / SSA / SUB)
     function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
       const scaled = entries.map(e => ({
         startMs: scaleMs(e.startMs, srcFps, dstFps),
@@ -1754,11 +1754,11 @@
         }).join("\n") + "\n";
       }
 
-      // Varsayılan SRT
+      // Default SRT
       return scaled.map((e, idx) => `${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}`).join("\n\n") + "\n";
     }
 
-    // Metin çeviri fonksiyonu (Tüm dillerden tüm dillere)
+    // Text translation helper
     async function translateChunk(text, sl, tl) {
       if (!text.trim()) return text;
       if (sl !== "auto" && sl === tl) return text;
@@ -1772,7 +1772,7 @@
           return data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
         }
       } catch (_) {
-        // Yedek uç nokta denemesi
+        // Fallback endpoint attempt
       }
 
       const fallbackSl = sl === "auto" ? "en" : sl;
