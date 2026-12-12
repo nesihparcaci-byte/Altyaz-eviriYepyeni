@@ -7,34 +7,37 @@
   <meta name="description" content="Translate SRT, VTT, ASS/SSA, SUB and ZIP subtitle files across all languages, sync FPS timing, and download in your preferred format." />
   <style>
     :root {
-      --bg: #080d1a;
-      --card: #0f172a;
-      --card-2: #162038;
-      --input-bg: #0b1120;
-      --border: rgba(148, 163, 184, 0.2);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-2: #eab308;
-      --accent-ink: #111827;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --radius: 18px;
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
-    }
-
-    body[data-theme="light"] {
-      --bg: #f1f5f9;
+      --bg: #f0f9ff;
+      --bg-grad: radial-gradient(circle at top left, #e0f2fe 0%, #fefce8 48%, #f8fafc 100%);
       --card: #ffffff;
       --card-2: #f8fafc;
       --input-bg: #ffffff;
-      --border: rgba(15, 23, 42, 0.14);
+      --border: rgba(15, 23, 42, 0.12);
       --text: #0f172a;
       --muted: #475569;
-      --accent: #d97706;
-      --accent-2: #f59e0b;
+      --accent: #0284c7;
+      --accent-2: #0ea5e9;
+      --warm: #f59e0b;
       --accent-ink: #ffffff;
-      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --success: #16a34a;
+      --radius: 20px;
+      --shadow: 0 12px 30px rgba(2, 132, 199, 0.08);
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-grad: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --input-bg: #0f172a;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #0284c7;
+      --warm: #fbbf24;
+      --accent-ink: #082f49;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -43,21 +46,21 @@
       padding: 0;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: radial-gradient(circle at top, #182544 0%, var(--bg) 58%);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 20px 14px 52px;
-      transition: background 0.2s ease, color 0.2s ease;
+    html {
+      scroll-behavior: smooth;
     }
 
-    body[data-theme="light"] {
-      background: radial-gradient(circle at top, #e2e8f0 0%, var(--bg) 62%);
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 14px 56px;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 700px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
@@ -65,7 +68,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 18px;
+      padding: 22px 18px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
@@ -81,32 +84,34 @@
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 14px;
       flex: 1 1 230px;
     }
 
     .badge-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--warm));
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
       font-size: 16px;
-      color: var(--accent-ink);
+      color: #ffffff;
       flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
     }
 
     h1 {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       line-height: 1.25;
+      color: var(--text);
     }
 
     .subtitle {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -120,10 +125,10 @@
 
     .ui-lang-select {
       width: auto;
-      min-width: 136px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-weight: 600;
+      min-width: 142px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
       border-radius: 12px;
       background: var(--card-2);
       color: var(--text);
@@ -133,12 +138,12 @@
 
     .btn {
       border: none;
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 11px 16px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.16s ease, opacity 0.16s ease;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -147,7 +152,7 @@
     }
 
     .btn:active {
-      transform: scale(0.985);
+      transform: scale(0.98);
     }
 
     .btn-secondary {
@@ -157,18 +162,23 @@
     }
 
     .btn-secondary:hover {
-      filter: brightness(1.06);
+      border-color: var(--accent);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 15px 20px;
-      min-height: 52px;
-      font-size: 15.5px;
+      padding: 16px 22px;
+      min-height: 54px;
+      font-size: 16px;
       font-weight: 800;
-      color: var(--accent-ink);
+      color: #ffffff;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       margin-top: 10px;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
     }
 
     .btn-primary:disabled {
@@ -177,31 +187,36 @@
     }
 
     .dropzone {
-      border: 1.5px dashed rgba(245, 158, 11, 0.42);
-      border-radius: 16px;
-      padding: 20px 16px;
+      border: 2px dashed rgba(2, 132, 199, 0.45);
+      border-radius: 18px;
+      padding: 24px 16px;
       text-align: center;
-      background: var(--card-2);
-      margin-bottom: 14px;
-      transition: border-color 0.16s ease, background 0.16s ease;
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.55), var(--card-2));
+      margin-bottom: 16px;
+      transition: all 0.16s ease;
+    }
+
+    body[data-theme="dark"] .dropzone {
+      background: rgba(15, 23, 42, 0.72);
     }
 
     .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(245, 158, 11, 0.12);
+      border-color: var(--warm);
+      background: rgba(245, 158, 11, 0.14);
+      transform: scale(1.01);
     }
 
     .dropzone-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 5px;
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
       text-align: center;
     }
 
     .dropzone-sub {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       text-align: center;
     }
 
@@ -214,22 +229,26 @@
     }
 
     .file-name {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text);
       background: var(--input-bg);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 9px 14px;
+      border-radius: 11px;
       word-break: break-all;
       text-align: center;
+      font-weight: 600;
     }
 
     .file-preview-list {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       text-align: left;
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .file-preview-item {
@@ -239,16 +258,17 @@
       gap: 10px;
       background: var(--input-bg);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-size: 12.5px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      min-height: 44px;
     }
 
     .file-preview-meta {
-      color: var(--muted);
-      font-size: 11.5px;
+      color: var(--accent);
+      font-size: 12px;
       white-space: nowrap;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .grid-2 {
@@ -273,65 +293,97 @@
     .field-box {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 12px;
     }
 
     .field-box label {
       display: block;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
       font-weight: 700;
+      cursor: pointer;
+      min-height: 30px;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn.active,
+    .chip-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
 
     .lang-filter-input {
-      min-height: 38px !important;
-      padding: 7px 11px !important;
-      font-size: 12.5px !important;
+      min-height: 40px !important;
+      padding: 8px 12px !important;
+      font-size: 13px !important;
       margin-bottom: 8px;
     }
 
     select, input[type="text"], textarea {
       width: 100%;
-      min-height: 44px;
+      min-height: 46px;
       background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 10px 12px;
       font-size: 14px;
       outline: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     select:focus, input:focus, textarea:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
     }
 
     .swap-row {
       display: flex;
       justify-content: center;
-      margin-top: -2px;
-      margin-bottom: 10px;
+      margin: 2px 0 12px;
     }
 
     .swap-btn {
-      background: rgba(245, 158, 11, 0.14);
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.14), rgba(245, 158, 11, 0.16));
       color: var(--text);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 10px;
-      padding: 7px 14px;
-      font-size: 12.5px;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      min-height: 38px;
+      min-height: 42px;
+    }
+
+    .swap-btn:hover {
+      border-color: var(--warm);
     }
 
     .collapse-card {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       margin-bottom: 12px;
       overflow: hidden;
     }
@@ -341,20 +393,21 @@
       background: transparent;
       color: var(--text);
       border: none;
-      padding: 12px 14px;
-      font-size: 13px;
+      padding: 13px 15px;
+      font-size: 13.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       cursor: pointer;
-      min-height: 46px;
+      min-height: 48px;
     }
 
     .collapse-summary {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .collapse-body {
@@ -368,8 +421,8 @@
 
     .status-box {
       margin-top: 14px;
-      padding: 14px 15px;
-      border-radius: 14px;
+      padding: 15px;
+      border-radius: 16px;
       background: var(--card-2);
       border: 1px solid var(--border);
       font-size: 13.5px;
@@ -382,8 +435,8 @@
 
     .progress-wrap {
       width: 100%;
-      height: 9px;
-      background: var(--input-bg);
+      height: 10px;
+      background: var(--border);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 10px;
@@ -392,7 +445,7 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: linear-gradient(90deg, var(--accent), var(--warm));
       transition: width 0.2s ease;
     }
 
@@ -408,13 +461,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.38);
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.35);
       color: var(--text);
       padding: 11px 13px;
       border-radius: 12px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       min-width: 0;
     }
 
@@ -428,11 +481,11 @@
 
     .download-btn {
       flex-shrink: 0;
-      background: #22c55e;
-      color: #052e16;
+      background: var(--success);
+      color: #ffffff;
       text-decoration: none;
-      padding: 7px 13px;
-      border-radius: 9px;
+      padding: 8px 14px;
+      border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
       display: inline-flex;
@@ -441,9 +494,9 @@
     }
 
     .ad-slot {
-      background: var(--card-2);
+      background: var(--card);
       border: 1px dashed var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
       text-align: center;
       color: var(--muted);
@@ -452,7 +505,7 @@
     }
 
     h2 {
-      font-size: 17.5px;
+      font-size: 18px;
       margin-bottom: 12px;
       color: var(--text);
       text-align: center;
@@ -502,9 +555,9 @@
     }
 
     .tab-btn.active {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      color: var(--accent-ink);
-      border-color: transparent;
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
       font-weight: 700;
     }
 
@@ -530,15 +583,15 @@
     }
 
     .info-trigger-btn {
-      background: var(--card-2);
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 9px 16px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      min-height: 38px;
+      min-height: 40px;
     }
 
     footer {
@@ -552,11 +605,11 @@
       color: var(--accent);
       text-decoration: none;
       margin: 0 6px;
-      font-weight: 600;
+      font-weight: 700;
     }
   </style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
   <div class="container">
     <!-- Top Header -->
     <header class="card">
@@ -569,7 +622,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" class="btn btn-secondary" id="themeToggleBtn" aria-label="Tema Değiştir">☀️ Açık</button>
+          <button type="button" class="btn btn-secondary" id="themeToggleBtn" aria-label="Tema Değiştir">🌙 Koyu</button>
           <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
             <option value="auto">🌐 Otomatik</option>
             <option value="tr" selected>🇹🇷 Türkçe</option>
@@ -590,7 +643,7 @@
     <main class="card" id="arac">
       <div class="dropzone" id="dropzone">
         <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)</div>
-        <div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyebilir veya seçebilirsiniz</div>
+        <div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz</div>
         <div class="file-row">
           <button type="button" class="btn btn-secondary" id="selectFilesBtn">Dosya Seç</button>
           <span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
@@ -602,14 +655,16 @@
       <div class="grid-2">
         <div class="field-box">
           <label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
+          <div class="quick-chips" id="sourceChips"></div>
           <input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-          <select id="sourceLang"></select>
+          <select id="sourceLang" size="4"></select>
         </div>
 
         <div class="field-box">
           <label for="targetLang" id="targetLangLabel">Hedef Dil</label>
+          <div class="quick-chips" id="targetChips"></div>
           <input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-          <select id="targetLang"></select>
+          <select id="targetLang" size="4"></select>
         </div>
       </div>
 
@@ -860,6 +915,8 @@
       { code: "zu", name: "🇿🇦 isiZulu", trName: "🇿🇦 Zuluca" }
     ];
 
+    const QUICK_CODES = ["auto", "tr", "en", "fr", "de", "es", "it", "ru", "ja", "ar"];
+
     const UI_I18N = {
       tr: {
         pageTitle: "Altyazı Çevirici — SRT, VTT, ASS, SUB ve ZIP Çevirisi",
@@ -870,7 +927,7 @@
         themeDark: "🌙 Koyu",
         resetBtn: "Sıfırla",
         dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Dosyaları buraya sürükleyebilir veya seçebilirsiniz",
+        dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
         selectFilesBtn: "Dosya Seç",
         noFileSelected: "Dosya seçilmedi",
         nFilesSelected: "{n} dosya seçildi",
@@ -933,7 +990,7 @@
         noFileSelected: "No file selected",
         nFilesSelected: "{n} files selected",
         langFilterPlaceholder: "Search language...",
-        sourceLangLabel: "Language",
+        sourceLangLabel: "Source Language",
         targetLangLabel: "Target Language",
         swapLangsBtn: "⇄ Swap Source & Target Language",
         formatFpsTitle: "⚙️ Output Format & FPS Settings",
@@ -1331,6 +1388,8 @@
     const targetLangSelect = document.getElementById("targetLang");
     const sourceLangFilter = document.getElementById("sourceLangFilter");
     const targetLangFilter = document.getElementById("targetLangFilter");
+    const sourceChips = document.getElementById("sourceChips");
+    const targetChips = document.getElementById("targetChips");
     const uiLangSelect = document.getElementById("uiLangSelect");
     const themeToggleBtn = document.getElementById("themeToggleBtn");
     const brandBadge = document.getElementById("brandBadge");
@@ -1381,6 +1440,31 @@
       return langObj.name;
     }
 
+    function renderQuickChips(container, selectEl, allowAuto) {
+      container.innerHTML = "";
+      QUICK_CODES.forEach(code => {
+        if (!allowAuto && code === "auto") return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn" + (selectEl.value === code ? " active" : "");
+        btn.textContent = code === "auto" ? "AUTO" : code.toUpperCase();
+        btn.addEventListener("click", () => {
+          if (selectEl === sourceLangSelect) sourceLangFilter.value = "";
+          if (selectEl === targetLangSelect) targetLangFilter.value = "";
+          buildLanguageOptions(selectEl, "", allowAuto, code);
+          selectEl.value = code;
+          updateLanguageHeader();
+          syncAllChips();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncAllChips() {
+      renderQuickChips(sourceChips, sourceLangSelect, true);
+      renderQuickChips(targetChips, targetLangSelect, false);
+    }
+
     function buildLanguageOptions(selectEl, filterText, allowAuto, keepValue) {
       const query = String(filterText || "").trim().toLowerCase();
       const seen = new Set();
@@ -1412,7 +1496,10 @@
 
       if (Array.from(selectEl.options).some(o => o.value === keepValue)) {
         selectEl.value = keepValue;
+      } else if (selectEl.options.length > 0) {
+        selectEl.selectedIndex = 0;
       }
+      syncAllChips();
     }
 
     function populateLanguages() {
@@ -1461,7 +1548,7 @@
           try {
             const txt = await file.text();
             const count = parseSubtitleEntries(txt, file.name, srcFps).length;
-            metaEl.textContent = `${ext} · ${count} satır`;
+            metaEl.textContent = `${ext} · ${count}`;
           } catch (_) {
             metaEl.textContent = ext;
           }
@@ -1474,8 +1561,8 @@
     }
 
     function applyThemeButtonLabel() {
-      const isLight = document.body.getAttribute("data-theme") === "light";
-      themeToggleBtn.textContent = isLight ? t("themeDark") : t("themeLight");
+      const isDark = document.body.getAttribute("data-theme") === "dark";
+      themeToggleBtn.textContent = isDark ? t("themeLight") : t("themeDark");
     }
 
     function applyUILanguage() {
@@ -1556,6 +1643,7 @@
       const targetCode = targetLangSelect.value || "tr";
       brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
       headerSubtitle.textContent = t("headerSubtitle");
+      syncAllChips();
     }
 
     function setInfoCenterOpen(isOpen) {
@@ -1596,8 +1684,6 @@
       fileInput.value = "";
       sourceLangFilter.value = "";
       targetLangFilter.value = "";
-      sourceLangSelect.value = "auto";
-      targetLangSelect.value = "tr";
       document.getElementById("outputFormat").value = "srt";
       document.getElementById("sourceFps").value = "23.976";
       document.getElementById("targetFps").value = "23.976";
@@ -1605,13 +1691,15 @@
       statusText.textContent = t("preparing");
       progressBar.style.width = "0%";
       downloadList.innerHTML = "";
-      populateLanguages();
+      buildLanguageOptions(sourceLangSelect, "", true, "auto");
+      buildLanguageOptions(targetLangSelect, "", false, "tr");
+      updateLanguageHeader();
       updateFormatFpsSummary();
       renderFilePreviews();
     }
 
     themeToggleBtn.addEventListener("click", () => {
-      const next = document.body.getAttribute("data-theme") === "light" ? "dark" : "light";
+      const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.body.setAttribute("data-theme", next);
       applyThemeButtonLabel();
     });
@@ -1635,6 +1723,9 @@
       buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, targetLangSelect.value);
       updateLanguageHeader();
     });
+
+    sourceLangSelect.addEventListener("change", syncAllChips);
+    targetLangSelect.addEventListener("change", updateLanguageHeader);
 
     selectFilesBtn.addEventListener("click", () => fileInput.click());
 
@@ -1670,16 +1761,18 @@
     swapLangsBtn.addEventListener("click", () => {
       const currentSrc = sourceLangSelect.value;
       const currentTgt = targetLangSelect.value;
+      sourceLangFilter.value = "";
+      targetLangFilter.value = "";
       if (currentSrc === "auto") {
-        targetLangSelect.value = currentTgt === "en" ? "tr" : "en";
+        const nextTgt = currentTgt === "tr" ? "en" : "tr";
+        buildLanguageOptions(targetLangSelect, "", false, nextTgt);
       } else {
-        sourceLangSelect.value = currentTgt;
-        targetLangSelect.value = currentSrc;
+        buildLanguageOptions(sourceLangSelect, "", true, currentTgt);
+        buildLanguageOptions(targetLangSelect, "", false, currentSrc);
       }
       updateLanguageHeader();
     });
 
-    targetLangSelect.addEventListener("change", updateLanguageHeader);
     resetBtn.addEventListener("click", resetAll);
 
     // Time scaling helpers (ms)
