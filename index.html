@@ -257,6 +257,9 @@
           <select id="outputFormatSelect">
             <option value="srt" selected>SRT (.srt)</option>
             <option value="vtt">WebVTT (.vtt)</option>
+            <option value="ass">ASS (.ass)</option>
+            <option value="ssa">SSA (.ssa)</option>
+            <option value="sub">SUB (.sub)</option>
           </select>
         </div>
 
@@ -364,8 +367,24 @@
       return `${hh}:${mm}:${ss}${sep}${ms}`;
     }
 
+    function formatAssTimecode(totalSec) {
+      const clamped = Math.max(0, totalSec);
+      const totalCs = Math.round(clamped * 100);
+      const hours = Math.floor(totalCs / 360000);
+      const remAfterH = totalCs % 360000;
+      const minutes = Math.floor(remAfterH / 6000);
+      const remAfterM = remAfterH % 6000;
+      const seconds = Math.floor(remAfterM / 100);
+      const cs = remAfterM % 100;
+
+      const h = String(hours);
+      const mm = String(minutes).padStart(2, "0");
+      const ss = String(seconds).padStart(2, "0");
+      const cc = String(cs).padStart(2, "0");
+      return `${h}:${mm}:${ss}.${cc}`;
+    }
+
     function parseTimestampToSec(ts) {
-      // HH:MM:SS,mmm veya HH:MM:SS.mmm veya MM:SS.mmm
       const clean = ts.trim().replace(",", ".");
       const parts = clean.split(":");
       if (parts.length === 3) {
@@ -378,6 +397,48 @@
     }
 
     function buildOutputDocument(items, fmt) {
+      if (fmt === "sub") {
+        const dstFps = parseFloat(targetFpsSelect.value) || 23.976;
+        const subLines = items.map((item) => {
+          const startSec = scaleSeconds(item.startSec);
+          const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
+          const startFrame = Math.round(startSec * dstFps);
+          const endFrame = Math.max(startFrame + 1, Math.round(endSec * dstFps));
+          const subText = item.text.replace(/\r?\n/g, "|");
+          return `{${startFrame}}{${endFrame}}${subText}`;
+        });
+        return subLines.join("\n") + (subLines.length ? "\n" : "");
+      }
+
+      if (fmt === "ass" || fmt === "ssa") {
+        const isAss = fmt === "ass";
+        const styleHeader = isAss
+          ? "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,22,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1"
+          : "[V4 Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding\nStyle: Default,Arial,22,&HFFFFFF,&H0000FF,&H000000,&H64000000,0,0,1,2,1,2,10,10,18,0,1";
+
+        const events = items.map((item) => {
+          const startSec = scaleSeconds(item.startSec);
+          const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
+          const startTc = formatAssTimecode(startSec);
+          const endTc = formatAssTimecode(endSec);
+          const assText = item.text.replace(/\r?\n/g, "\\N");
+          return `Dialogue: 0,${startTc},${endTc},Default,,0,0,0,,${assText}`;
+        });
+
+        return [
+          "[Script Info]",
+          "ScriptType: v4.00" + (isAss ? "+" : ""),
+          "Collisions: Normal",
+          "WrapStyle: 0",
+          "",
+          styleHeader,
+          "",
+          "[Events]",
+          "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+          ...events
+        ].join("\n") + "\n";
+      }
+
       const linesOut = [];
       if (fmt === "vtt") {
         linesOut.push("WEBVTT\n");
@@ -388,12 +449,7 @@
         const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
         const startTc = formatTimecode(startSec, fmt);
         const endTc = formatTimecode(endSec, fmt);
-
-        if (fmt === "vtt") {
-          linesOut.push(`${idx + 1}\n${startTc} --> ${endTc}\n${item.text}`);
-        } else {
-          linesOut.push(`${idx + 1}\n${startTc} --> ${endTc}\n${item.text}`);
-        }
+        linesOut.push(`${idx + 1}\n${startTc} --> ${endTc}\n${item.text}`);
       });
 
       return linesOut.join("\n\n") + (items.length ? "\n" : "");
@@ -402,7 +458,7 @@
     function refreshPreviewAndOutput() {
       const fmt = outputFormatSelect.value || "srt";
       translatedContent = buildOutputDocument(translatedItems, fmt);
-      const baseName = outputFileName.replace(/\.(srt|vtt)$/i, "");
+      const baseName = outputFileName.replace(/\.(srt|vtt|ass|ssa|sub)$/i, "");
       outputFileName = `${baseName}.${fmt}`;
       downloadBtn.textContent = `Türkçe .${fmt.toUpperCase()} İndir`;
       previewText.value = translatedContent.slice(-3000);
@@ -470,7 +526,6 @@
       const lower = filename.toLowerCase();
       const text = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
-      // MicroDVD .sub ({120}{240}Metin)
       if (lower.endsWith(".sub")) {
         const srcFps = parseFloat(sourceFpsSelect.value) || 23.976;
         const blocks = [];
@@ -492,7 +547,6 @@
         return blocks;
       }
 
-      // ASS / SSA (Dialogue: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text)
       if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
         const blocks = [];
         for (const line of text.split("\n")) {
@@ -514,7 +568,6 @@
         return blocks;
       }
 
-      // SRT & VTT
       const blocks = [];
       const chunks = text.split(/\n\s*\n/);
       for (const chunk of chunks) {
