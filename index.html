@@ -304,496 +304,557 @@
   </main>
 
   <script>
-    const fileInput = document.getElementById("fileInput");
-    const fileNameLabel = document.getElementById("fileNameLabel");
-    const outputFormatSelect = document.getElementById("outputFormatSelect");
-    const sourceFpsSelect = document.getElementById("sourceFpsSelect");
-    const targetFpsSelect = document.getElementById("targetFpsSelect");
-    const resetBtn = document.getElementById("resetBtn");
-    const translateBtn = document.getElementById("translateBtn");
-    const resumeBtn = document.getElementById("resumeBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const previewStatus = document.getElementById("previewStatus");
-    const previewText = document.getElementById("previewText");
+    (function () {
+      const fileInput = document.getElementById("fileInput");
+      const fileNameLabel = document.getElementById("fileNameLabel");
+      const outputFormatSelect = document.getElementById("outputFormatSelect");
+      const sourceFpsSelect = document.getElementById("sourceFpsSelect");
+      const targetFpsSelect = document.getElementById("targetFpsSelect");
+      const resetBtn = document.getElementById("resetBtn");
+      const translateBtn = document.getElementById("translateBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const previewStatus = document.getElementById("previewStatus");
+      const previewText = document.getElementById("previewText");
 
-    window.addEventListener("error", (ev) => {
-      if (previewStatus) {
-        previewStatus.textContent = "JS Hatası: " + (ev.message || "Bilinmeyen hata");
-      }
-    });
-
-    let selectedFiles = [];
-    let parsedBlocks = [];
-    let translatedItems = [];
-    let nextBlockIndex = 0;
-    let translatedContent = "";
-    let outputFileName = "altyazi_tr.srt";
-    let isTranslating = false;
-    let activeController = null;
-
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-    async function readFileAsUtf8Text(file) {
-      if (typeof file.text === "function") {
-        return await file.text();
-      }
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("Dosya okunamadı"));
-        reader.readAsText(file, "UTF-8");
-      });
-    }
-
-    async function fetchWithTimeout(url, timeoutMs = 4500) {
-      const controller = new AbortController();
-      activeController = controller;
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-        if (activeController === controller) activeController = null;
-      }
-    }
-
-    function getFpsFactor() {
-      const srcFps = parseFloat(sourceFpsSelect.value) || 23.976;
-      const dstFps = parseFloat(targetFpsSelect.value) || 23.976;
-      if (srcFps <= 0 || dstFps <= 0) return 1;
-      return dstFps / srcFps;
-    }
-
-    function scaleSeconds(sec) {
-      return Math.max(0, sec * getFpsFactor());
-    }
-
-    function formatTimecode(totalSec, fmt = "srt") {
-      const clamped = Math.max(0, totalSec);
-      const totalMs = Math.round(clamped * 1000);
-      const hours = Math.floor(totalMs / 3600000);
-      const remAfterH = totalMs % 3600000;
-      const minutes = Math.floor(remAfterH / 60000);
-      const remAfterM = remAfterH % 60000;
-      const seconds = Math.floor(remAfterM / 1000);
-      const millis = remAfterM % 1000;
-
-      const hh = String(hours).padStart(2, "0");
-      const mm = String(minutes).padStart(2, "0");
-      const ss = String(seconds).padStart(2, "0");
-      const ms = String(millis).padStart(3, "0");
-      const sep = fmt === "vtt" ? "." : ",";
-      return `${hh}:${mm}:${ss}${sep}${ms}`;
-    }
-
-    function formatAssTimecode(totalSec) {
-      const clamped = Math.max(0, totalSec);
-      const totalCs = Math.round(clamped * 100);
-      const hours = Math.floor(totalCs / 360000);
-      const remAfterH = totalCs % 360000;
-      const minutes = Math.floor(remAfterH / 6000);
-      const remAfterM = remAfterH % 6000;
-      const seconds = Math.floor(remAfterM / 100);
-      const cs = remAfterM % 100;
-
-      const h = String(hours);
-      const mm = String(minutes).padStart(2, "0");
-      const ss = String(seconds).padStart(2, "0");
-      const cc = String(cs).padStart(2, "0");
-      return `${h}:${mm}:${ss}.${cc}`;
-    }
-
-    function parseTimestampToSec(ts) {
-      const clean = ts.trim().replace(",", ".");
-      const parts = clean.split(":");
-      if (parts.length === 3) {
-        return (parseFloat(parts[0]) || 0) * 3600 + (parseFloat(parts[1]) || 0) * 60 + (parseFloat(parts[2]) || 0);
-      }
-      if (parts.length === 2) {
-        return (parseFloat(parts[0]) || 0) * 60 + (parseFloat(parts[1]) || 0);
-      }
-      return 0;
-    }
-
-    function buildOutputDocument(items, fmt) {
-      if (fmt === "sub") {
-        const dstFps = parseFloat(targetFpsSelect.value) || 23.976;
-        const subLines = items.map((item) => {
-          const startSec = scaleSeconds(item.startSec);
-          const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
-          const startFrame = Math.round(startSec * dstFps);
-          const endFrame = Math.max(startFrame + 1, Math.round(endSec * dstFps));
-          const subText = item.text.replace(/\r?\n/g, "|");
-          return `{${startFrame}}{${endFrame}}${subText}`;
-        });
-        return subLines.join("\n") + (subLines.length ? "\n" : "");
+      function setStatus(msg) {
+        if (previewStatus) previewStatus.textContent = msg;
       }
 
-      if (fmt === "ass" || fmt === "ssa") {
-        const isAss = fmt === "ass";
-        const styleHeader = isAss
-          ? "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,22,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1"
-          : "[V4 Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding\nStyle: Default,Arial,22,&HFFFFFF,&H0000FF,&H000000,&H64000000,0,0,1,2,1,2,10,10,18,0,1";
-
-        const events = items.map((item) => {
-          const startSec = scaleSeconds(item.startSec);
-          const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
-          const startTc = formatAssTimecode(startSec);
-          const endTc = formatAssTimecode(endSec);
-          const assText = item.text.replace(/\r?\n/g, "\\N");
-          return `Dialogue: 0,${startTc},${endTc},Default,,0,0,0,,${assText}`;
-        });
-
-        return [
-          "[Script Info]",
-          "ScriptType: v4.00" + (isAss ? "+" : ""),
-          "Collisions: Normal",
-          "WrapStyle: 0",
-          "",
-          styleHeader,
-          "",
-          "[Events]",
-          "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
-          ...events
-        ].join("\n") + "\n";
-      }
-
-      const linesOut = [];
-      if (fmt === "vtt") {
-        linesOut.push("WEBVTT\n");
-      }
-
-      items.forEach((item, idx) => {
-        const startSec = scaleSeconds(item.startSec);
-        const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
-        const startTc = formatTimecode(startSec, fmt);
-        const endTc = formatTimecode(endSec, fmt);
-        linesOut.push(`${idx + 1}\n${startTc} --> ${endTc}\n${item.text}`);
+      window.addEventListener("error", function (ev) {
+        setStatus("Hata: " + (ev && ev.message ? ev.message : "Script hatası"));
       });
 
-      return linesOut.join("\n\n") + (items.length ? "\n" : "");
-    }
+      let selectedFiles = [];
+      let parsedBlocks = [];
+      let translatedItems = [];
+      let nextBlockIndex = 0;
+      let translatedContent = "";
+      let outputFileName = "altyazi_tr.srt";
+      let isTranslating = false;
+      let activeController = null;
 
-    function refreshPreviewAndOutput() {
-      const fmt = outputFormatSelect.value || "srt";
-      translatedContent = buildOutputDocument(translatedItems, fmt);
-      const baseName = outputFileName.replace(/\.(srt|vtt|ass|ssa|sub)$/i, "");
-      outputFileName = `${baseName}.${fmt}`;
-      downloadBtn.textContent = `Türkçe .${fmt.toUpperCase()} İndir`;
-      previewText.value = translatedContent.slice(-3000);
-      previewText.scrollTop = previewText.scrollHeight;
-    }
-
-    function resetState() {
-      isTranslating = false;
-      if (activeController) {
-        try { activeController.abort(); } catch (_) {}
-        activeController = null;
+      function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
       }
-      parsedBlocks = [];
-      translatedItems = [];
-      nextBlockIndex = 0;
-      translatedContent = "";
-      resumeBtn.style.display = "none";
-      downloadBtn.style.display = "none";
-      translateBtn.disabled = false;
-    }
 
-    function syncFilesFromInput() {
-      const files = fileInput.files && fileInput.files.length ? Array.from(fileInput.files) : [];
-      if (!files.length) return [];
-      resetState();
-      selectedFiles = files;
-      previewText.style.display = "none";
-      previewText.value = "";
-      fileNameLabel.textContent = "Seçilen: " + files.map((f) => f.name).join(", ");
-      previewStatus.textContent = "Çeviriye hazır";
-      return files;
-    }
-
-    fileInput.addEventListener("change", syncFilesFromInput);
-    fileInput.addEventListener("input", syncFilesFromInput);
-
-    outputFormatSelect.addEventListener("change", () => {
-      if (translatedItems.length) refreshPreviewAndOutput();
-    });
-
-    sourceFpsSelect.addEventListener("change", () => {
-      if (translatedItems.length) refreshPreviewAndOutput();
-    });
-
-    targetFpsSelect.addEventListener("change", () => {
-      if (translatedItems.length) refreshPreviewAndOutput();
-    });
-
-    resetBtn.addEventListener("click", () => {
-      resetState();
-      fileInput.value = "";
-      selectedFiles = [];
-      fileNameLabel.textContent = "";
-      previewText.value = "";
-      previewText.style.display = "none";
-      previewStatus.textContent = "Henüz blok yok";
-    });
-
-    function parseSubtitleByName(filename, rawText) {
-      const lower = filename.toLowerCase();
-      const text = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-
-      if (lower.endsWith(".sub")) {
-        const srcFps = parseFloat(sourceFpsSelect.value) || 23.976;
-        const blocks = [];
-        for (const line of text.split("\n")) {
-          const m = line.match(/^\{(\d+)\}\{(\d+)\}(.+)$/);
-          if (m) {
-            const startFrame = parseInt(m[1], 10);
-            const endFrame = parseInt(m[2], 10);
-            const cleanText = m[3].replace(/\|/g, "\n").trim();
-            if (cleanText) {
-              blocks.push({ startSec: startFrame / srcFps, endSec: endFrame / srcFps, text: cleanText });
-            }
-          }
+      async function readFileAsUtf8Text(file) {
+        if (file && typeof file.text === "function") {
+          return await file.text();
         }
-        return blocks;
+        return await new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result || "")); };
+          reader.onerror = function () { reject(new Error("Dosya okunamadı")); };
+          reader.readAsText(file, "UTF-8");
+        });
       }
 
-      if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
-        const blocks = [];
-        for (const line of text.split("\n")) {
-          if (!/^Dialogue:/i.test(line.trim())) continue;
-          const rest = line.trim().replace(/^Dialogue:\s*/i, "");
-          const parts = rest.split(",");
-          if (parts.length >= 10) {
-            const startSec = parseTimestampToSec(parts[1]);
-            const endSec = parseTimestampToSec(parts[2]);
-            const rawDialogue = parts.slice(9).join(",")
-              .replace(/\{[^}]*\}/g, "")
-              .replace(/\\N/gi, "\n")
-              .trim();
-            if (rawDialogue) blocks.push({ startSec, endSec, text: rawDialogue });
-          }
-        }
-        return blocks;
-      }
-
-      const blocks = [];
-      const chunks = text.split(/\n\s*\n/);
-      for (const chunk of chunks) {
-        const lines = chunk.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (!lines.length) continue;
-        if (lines[0] === "WEBVTT" || /^NOTE\b/i.test(lines[0])) continue;
-
-        const tcLineIdx = lines.findIndex((l) => l.includes("-->"));
-        if (tcLineIdx !== -1) {
-          const tcParts = lines[tcLineIdx].split("-->");
-          if (tcParts.length >= 2) {
-            const startToken = tcParts[0].trim().split(/\s+/)[0];
-            const endToken = tcParts[1].trim().split(/\s+/)[0];
-            const startSec = parseTimestampToSec(startToken);
-            const endSec = parseTimestampToSec(endToken);
-            const bodyLines = lines.slice(tcLineIdx + 1)
-              .map((l) => l.replace(/<[^>]+>/g, "").trim())
-              .filter(Boolean);
-            if (bodyLines.length) blocks.push({ startSec, endSec, text: bodyLines.join("\n") });
-          }
+      async function fetchWithTimeout(url, timeoutMs) {
+        const ms = timeoutMs || 4500;
+        const controller = new AbortController();
+        activeController = controller;
+        const timer = setTimeout(function () { controller.abort(); }, ms);
+        try {
+          return await fetch(url, { signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+          if (activeController === controller) activeController = null;
         }
       }
-      return blocks;
-    }
 
-    async function collectAllBlocks(files) {
-      const allBlocks = [];
-      const fmt = outputFormatSelect.value || "srt";
+      function getFpsFactor() {
+        const srcFps = parseFloat(sourceFpsSelect && sourceFpsSelect.value) || 23.976;
+        const dstFps = parseFloat(targetFpsSelect && targetFpsSelect.value) || 23.976;
+        if (srcFps <= 0 || dstFps <= 0) return 1;
+        return dstFps / srcFps;
+      }
 
-      for (const file of files) {
-        const lower = file.name.toLowerCase();
-        if (lower.endsWith(".zip")) {
-          if (typeof JSZip === "undefined") throw new Error("ZIP kütüphanesi yüklenemedi.");
-          const zip = await JSZip.loadAsync(file);
-          const entries = [];
-          zip.forEach((relativePath, entry) => {
-            if (!entry.dir && /\.(srt|vtt|ass|ssa|sub)$/i.test(relativePath)) {
-              entries.push({ name: relativePath, entry });
-            }
+      function scaleSeconds(sec) {
+        return Math.max(0, sec * getFpsFactor());
+      }
+
+      function formatTimecode(totalSec, fmt) {
+        const clamped = Math.max(0, totalSec);
+        const totalMs = Math.round(clamped * 1000);
+        const hours = Math.floor(totalMs / 3600000);
+        const remAfterH = totalMs % 3600000;
+        const minutes = Math.floor(remAfterH / 60000);
+        const remAfterM = remAfterH % 60000;
+        const seconds = Math.floor(remAfterM / 1000);
+        const millis = remAfterM % 1000;
+
+        const hh = String(hours).padStart(2, "0");
+        const mm = String(minutes).padStart(2, "0");
+        const ss = String(seconds).padStart(2, "0");
+        const ms = String(millis).padStart(3, "0");
+        const sep = fmt === "vtt" ? "." : ",";
+        return hh + ":" + mm + ":" + ss + sep + ms;
+      }
+
+      function formatAssTimecode(totalSec) {
+        const clamped = Math.max(0, totalSec);
+        const totalCs = Math.round(clamped * 100);
+        const hours = Math.floor(totalCs / 360000);
+        const remAfterH = totalCs % 360000;
+        const minutes = Math.floor(remAfterH / 6000);
+        const remAfterM = remAfterH % 6000;
+        const seconds = Math.floor(remAfterM / 100);
+        const cs = remAfterM % 100;
+
+        const h = String(hours);
+        const mm = String(minutes).padStart(2, "0");
+        const ss = String(seconds).padStart(2, "0");
+        const cc = String(cs).padStart(2, "0");
+        return h + ":" + mm + ":" + ss + "." + cc;
+      }
+
+      function parseTimestampToSec(ts) {
+        const clean = String(ts || "").trim().replace(",", ".");
+        const parts = clean.split(":");
+        if (parts.length === 3) {
+          return (parseFloat(parts[0]) || 0) * 3600 + (parseFloat(parts[1]) || 0) * 60 + (parseFloat(parts[2]) || 0);
+        }
+        if (parts.length === 2) {
+          return (parseFloat(parts[0]) || 0) * 60 + (parseFloat(parts[1]) || 0);
+        }
+        return 0;
+      }
+
+      function buildOutputDocument(items, fmt) {
+        if (fmt === "sub") {
+          const dstFps = parseFloat(targetFpsSelect && targetFpsSelect.value) || 23.976;
+          const subLines = items.map(function (item) {
+            const startSec = scaleSeconds(item.startSec);
+            const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
+            const startFrame = Math.round(startSec * dstFps);
+            const endFrame = Math.max(startFrame + 1, Math.round(endSec * dstFps));
+            const subText = item.text.replace(/\r?\n/g, "|");
+            return "{" + startFrame + "}{" + endFrame + "}" + subText;
           });
-          entries.sort((a, b) => a.name.localeCompare(b.name));
-          if (!entries.length) throw new Error("ZIP içinde desteklenen altyazı dosyası bulunamadı.");
-          for (const item of entries) {
-            const content = await item.entry.async("string");
-            allBlocks.push(...parseSubtitleByName(item.name, content));
-          }
-          outputFileName = file.name.replace(/\.zip$/i, "") + `_tr.${fmt}`;
-        } else {
-          const content = await readFileAsUtf8Text(file);
-          allBlocks.push(...parseSubtitleByName(file.name, content));
-          const base = files.length === 1
-            ? file.name.replace(/\.(srt|vtt|ass|ssa|sub)$/i, "")
-            : "coklu_altyazi";
-          outputFileName = `${base}_tr.${fmt}`;
+          return subLines.join("\n") + (subLines.length ? "\n" : "");
         }
-      }
 
-      return allBlocks;
-    }
+        if (fmt === "ass" || fmt === "ssa") {
+          const isAss = fmt === "ass";
+          const styleHeader = isAss
+            ? "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,22,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1"
+            : "[V4 Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding\nStyle: Default,Arial,22,&HFFFFFF,&H0000FF,&H000000,&H64000000,0,0,1,2,1,2,10,10,18,0,1";
 
-    function polishTurkishSubtitle(text, rawSourceText) {
-      let out = String(text || "");
-      out = out
-        .replace(/\r\n/g, "\n")
-        .split("\n")
-        .map((line) => {
-          let l = line.replace(/[ \t]+/g, " ").trim();
-          l = l.replace(/^-\s*/, "- ");
-          l = l.replace(/\s+([.,!?;:])/g, "$1");
-          return l;
-        })
-        .join("\n")
-        .trim();
+          const events = items.map(function (item) {
+            const startSec = scaleSeconds(item.startSec);
+            const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
+            const startTc = formatAssTimecode(startSec);
+            const endTc = formatAssTimecode(endSec);
+            const assText = item.text.replace(/\r?\n/g, "\\N");
+            return "Dialogue: 0," + startTc + "," + endTc + ",Default,,0,0,0,," + assText;
+          });
 
-      const srcLower = String(rawSourceText || "").toLowerCase().trim();
-      if (/^(cool|nice|great)[.!]?$/i.test(srcLower) && /serin/i.test(out)) {
-        out = out.replace(/serin/gi, "Güzel");
-      }
-      if (/^i don't care[.!]?$/i.test(srcLower) && /umurumda değil/i.test(out)) {
-        out = out.replace(/umurumda değil/gi, "Fark etmez");
-      }
-      if (/^no worries[.!]?$/i.test(srcLower) && /endişelenme/i.test(out)) {
-        out = out.replace(/endişelenme/gi, "Sorun değil");
-      }
-      if (/^sounds good[.!]?$/i.test(srcLower) && /iyi ses/i.test(out)) {
-        out = out.replace(/iyi ses/gi, "Harika");
-      }
-
-      return out;
-    }
-
-    async function rawTranslateWithGoogle(payload) {
-      const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=" + encodeURIComponent(payload);
-      const res = await fetchWithTimeout(url, 4500);
-      if (!res.ok) throw new Error("Google çeviri yanıt vermedi");
-      const data = await res.json();
-      if (Array.isArray(data) && Array.isArray(data[0])) {
-        const out = data[0].map((part) => (Array.isArray(part) && part[0] ? part[0] : "")).join("");
-        if (out.trim()) return out.trim();
-      }
-      throw new Error("Boş Google çevirisi");
-    }
-
-    async function rawTranslateWithMyMemory(payload) {
-      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(payload) + "&langpair=en|tr";
-      const res = await fetchWithTimeout(url, 4500);
-      if (!res.ok) throw new Error("MyMemory yanıt vermedi");
-      const data = await res.json();
-      const translated = data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
-      if (translated && !translated.toUpperCase().includes("MYMEMORY WARNING")) {
-        return translated.trim();
-      }
-      throw new Error("MyMemory sınır/uyarı döndü");
-    }
-
-    function looksUntranslated(source, translated) {
-      const s = String(source || "").replace(/\s+/g, " ").trim().toLowerCase();
-      const t = String(translated || "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (!t) return true;
-      if (s.length >= 5 && s === t) return true;
-      return false;
-    }
-
-    async function translateSingleSegment(segment) {
-      const clean = String(segment || "").trim();
-      if (!clean) return "";
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const out = await rawTranslateWithGoogle(clean);
-          if (!looksUntranslated(clean, out)) return out;
-        } catch (_) {}
-
-        try {
-          const out = await rawTranslateWithMyMemory(clean);
-          if (!looksUntranslated(clean, out)) return out;
-        } catch (_) {}
-
-        if (attempt < 1) await sleep(120);
-      }
-
-      try {
-        return await rawTranslateWithGoogle(clean);
-      } catch (_) {
-        return clean;
-      }
-    }
-
-    async function translateBlockCleanly(block) {
-      const targetClean = block.text.trim();
-      const fullTranslated = await translateSingleSegment(targetClean);
-
-      if (looksUntranslated(targetClean, fullTranslated) && targetClean.includes("\n")) {
-        const lines = targetClean.split("\n");
-        const translatedLines = [];
-        for (const line of lines) {
-          translatedLines.push(await translateSingleSegment(line));
+          return [
+            "[Script Info]",
+            "ScriptType: v4.00" + (isAss ? "+" : ""),
+            "Collisions: Normal",
+            "WrapStyle: 0",
+            "",
+            styleHeader,
+            "",
+            "[Events]",
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+          ].concat(events).join("\n") + "\n";
         }
-        return polishTurkishSubtitle(translatedLines.join("\n"), targetClean);
+
+        const linesOut = [];
+        if (fmt === "vtt") {
+          linesOut.push("WEBVTT\n");
+        }
+
+        items.forEach(function (item, idx) {
+          const startSec = scaleSeconds(item.startSec);
+          const endSec = Math.max(startSec + 0.25, scaleSeconds(item.endSec));
+          const startTc = formatTimecode(startSec, fmt);
+          const endTc = formatTimecode(endSec, fmt);
+          linesOut.push((idx + 1) + "\n" + startTc + " --> " + endTc + "\n" + item.text);
+        });
+
+        return linesOut.join("\n\n") + (items.length ? "\n" : "");
       }
 
-      return polishTurkishSubtitle(fullTranslated, targetClean);
-    }
-
-    async function runTranslation(startFromCurrent = false) {
-      previewStatus.textContent = "İşlem başlatılıyor...";
-      const currentFiles = selectedFiles.length ? selectedFiles : syncFilesFromInput();
-      if (!currentFiles.length) {
-        previewStatus.textContent = "Önce altyazı dosyası seçin";
-        alert("Lütfen önce bir altyazı dosyası (.srt, .vtt, .ass, .ssa, .sub veya .zip) seçin.");
-        return;
+      function refreshPreviewAndOutput() {
+        const fmt = (outputFormatSelect && outputFormatSelect.value) || "srt";
+        translatedContent = buildOutputDocument(translatedItems, fmt);
+        const baseName = outputFileName.replace(/\.(srt|vtt|ass|ssa|sub)$/i, "");
+        outputFileName = baseName + "." + fmt;
+        downloadBtn.textContent = "Türkçe ." + fmt.toUpperCase() + " İndir";
+        previewText.value = translatedContent.slice(-3000);
+        previewText.scrollTop = previewText.scrollHeight;
       }
 
-      if (isTranslating) {
+      function resetState() {
+        isTranslating = false;
         if (activeController) {
           try { activeController.abort(); } catch (_) {}
+          activeController = null;
         }
-        isTranslating = false;
+        parsedBlocks = [];
+        translatedItems = [];
+        nextBlockIndex = 0;
+        translatedContent = "";
+        resumeBtn.style.display = "none";
+        downloadBtn.style.display = "none";
         translateBtn.disabled = false;
-        resumeBtn.style.display = "block";
-        previewStatus.textContent = `Duraklatıldı (${nextBlockIndex} / ${parsedBlocks.length} blok)`;
-        return;
       }
 
-      isTranslating = true;
-      resumeBtn.style.display = "none";
-      downloadBtn.style.display = "none";
-      previewText.style.display = "block";
+      function syncFilesFromInput() {
+        const files = fileInput && fileInput.files && fileInput.files.length ? Array.from(fileInput.files) : [];
+        if (!files.length) return [];
+        resetState();
+        selectedFiles = files;
+        previewText.style.display = "none";
+        previewText.value = "";
+        fileNameLabel.textContent = "Seçilen: " + files.map(function (f) { return f.name; }).join(", ");
+        setStatus("Çeviriye hazır");
+        return files;
+      }
 
-      try {
-        if (!startFromCurrent || !parsedBlocks.length) {
-          previewStatus.textContent = "Altyazılar ayrıştırılıyor...";
-          parsedBlocks = await collectAllBlocks(currentFiles);
-          if (!parsedBlocks.length) {
-            throw new Error("Geçerli altyazı bloğu bulunamadı.");
-          }
-          translatedItems = [];
-          nextBlockIndex = 0;
+      if (fileInput) {
+        fileInput.addEventListener("change", syncFilesFromInput);
+        fileInput.addEventListener("input", syncFilesFromInput);
+      }
+
+      if (outputFormatSelect) {
+        outputFormatSelect.addEventListener("change", function () {
+          if (translatedItems.length) refreshPreviewAndOutput();
+        });
+      }
+
+      if (sourceFpsSelect) {
+        sourceFpsSelect.addEventListener("change", function () {
+          if (translatedItems.length) refreshPreviewAndOutput();
+        });
+      }
+
+      if (targetFpsSelect) {
+        targetFpsSelect.addEventListener("change", function () {
+          if (translatedItems.length) refreshPreviewAndOutput();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          resetState();
+          if (fileInput) fileInput.value = "";
+          selectedFiles = [];
+          fileNameLabel.textContent = "";
           previewText.value = "";
+          previewText.style.display = "none";
+          setStatus("Henüz blok yok");
+        });
+      }
+
+      function parseSubtitleByName(filename, rawText) {
+        const lower = String(filename || "").toLowerCase();
+        const text = String(rawText || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+        if (lower.endsWith(".sub")) {
+          const srcFps = parseFloat(sourceFpsSelect && sourceFpsSelect.value) || 23.976;
+          const blocks = [];
+          const lines = text.split("\n");
+          for (let i = 0; i < lines.length; i++) {
+            const m = lines[i].match(/^\{(\d+)\}\{(\d+)\}(.+)$/);
+            if (m) {
+              const startFrame = parseInt(m[1], 10);
+              const endFrame = parseInt(m[2], 10);
+              const cleanText = m[3].replace(/\|/g, "\n").trim();
+              if (cleanText) {
+                blocks.push({ startSec: startFrame / srcFps, endSec: endFrame / srcFps, text: cleanText });
+              }
+            }
+          }
+          return blocks;
         }
 
-        const concurrency = 4;
+        if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
+          const blocks = [];
+          const lines = text.split("\n");
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!/^Dialogue:/i.test(line)) continue;
+            const rest = line.replace(/^Dialogue:\s*/i, "");
+            const parts = rest.split(",");
+            if (parts.length >= 10) {
+              const startSec = parseTimestampToSec(parts[1]);
+              const endSec = parseTimestampToSec(parts[2]);
+              const rawDialogue = parts.slice(9).join(",")
+                .replace(/\{[^}]*\}/g, "")
+                .replace(/\\N/gi, "\n")
+                .trim();
+              if (rawDialogue) blocks.push({ startSec: startSec, endSec: endSec, text: rawDialogue });
+            }
+          }
+          return blocks;
+        }
 
-        while (nextBlockIndex < parsedBlocks.length && isTranslating) {
-          const slice = parsedBlocks.slice(nextBlockIndex, nextBlockIndex + concurrency);
-          const targetCount = Math.min(nextBlockIndex + slice.length, parsedBlocks.length);
-          previewStatus.textContent = `Çevriliyor: ${targetCount} / ${parsedBlocks.length} blok`;
+        const blocks = [];
+        const chunks = text.split(/\n\s*\n/);
+        for (let c = 0; c < chunks.length; c++) {
+          const lines = chunks[c].split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+          if (!lines.length) continue;
+          if (lines[0] === "WEBVTT" || /^NOTE\b/i.test(lines[0])) continue;
 
-          const results = await Promise.all(
-            slice.map(async (b) => {
-              const trText = await translateBlockCleanly(b);
-              return { startSec: b.startSec, endSec: b.endSec, text: trText };
-            })
-          );
+          const tcLineIdx = lines.findIndex(function (l) { return l.includes("-->"); });
+          if (tcLineIdx !== -1) {
+            const tcParts = lines[tcLineIdx].split("-->");
+            if (tcParts.length >= 2) {
+              const startToken = tcParts[0].trim().split(/\s+/)[0];
+              const endToken = tcParts[1].trim().split(/\s+/)[0];
+              const startSec = parseTimestampToSec(startToken);
+              const endSec = parseTimestampToSec(endToken);
+              const bodyLines = lines.slice(tcLineIdx + 1)
+                .map(function (l) { return l.replace(/<[^>]+>/g, "").trim(); })
+                .filter(Boolean);
+              if (bodyLines.length) blocks.push({ startSec: startSec, endSec: endSec, text: bodyLines.join("\n") });
+            }
+          }
+        }
+        return blocks;
+      }
 
-          if (!isTranslating) break;
-          translatedItems.push(...results);
-          nextBlockIndex += slice.length;
-          refreshPreviewAndOutput();
+      async function collectAllBlocks(files) {
+        const allBlocks = [];
+        const fmt = (outputFormatSelect && outputFormatSelect.value) || "srt";
 
-          if
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const lower = String(file.name || "").toLowerCase();
+          if (lower.endsWith(".zip")) {
+            if (typeof JSZip === "undefined") throw new Error("ZIP kütüphanesi yüklenemedi.");
+            const zip = await JSZip.loadAsync(file);
+            const entries = [];
+            zip.forEach(function (relativePath, entry) {
+              if (!entry.dir && /\.(srt|vtt|ass|ssa|sub)$/i.test(relativePath)) {
+                entries.push({ name: relativePath, entry: entry });
+              }
+            });
+            entries.sort(function (a, b) { return a.name.localeCompare(b.name); });
+            if (!entries.length) throw new Error("ZIP içinde desteklenen altyazı dosyası bulunamadı.");
+            for (let j = 0; j < entries.length; j++) {
+              const content = await entries[j].entry.async("string");
+              const parsed = parseSubtitleByName(entries[j].name, content);
+              for (let k = 0; k < parsed.length; k++) allBlocks.push(parsed[k]);
+            }
+            outputFileName = file.name.replace(/\.zip$/i, "") + "_tr." + fmt;
+          } else {
+            const content = await readFileAsUtf8Text(file);
+            const parsed = parseSubtitleByName(file.name, content);
+            for (let k = 0; k < parsed.length; k++) allBlocks.push(parsed[k]);
+            const base = files.length === 1
+              ? file.name.replace(/\.(srt|vtt|ass|ssa|sub)$/i, "")
+              : "coklu_altyazi";
+            outputFileName = base + "_tr." + fmt;
+          }
+        }
+
+        return allBlocks;
+      }
+
+      function polishTurkishSubtitle(text, rawSourceText) {
+        let out = String(text || "");
+        out = out
+          .replace(/\r\n/g, "\n")
+          .split("\n")
+          .map(function (line) {
+            let l = line.replace(/[ \t]+/g, " ").trim();
+            l = l.replace(/^-\s*/, "- ");
+            l = l.replace(/\s+([.,!?;:])/g, "$1");
+            return l;
+          })
+          .join("\n")
+          .trim();
+
+        const srcLower = String(rawSourceText || "").toLowerCase().trim();
+        if (/^(cool|nice|great)[.!]?$/i.test(srcLower) && /serin/i.test(out)) {
+          out = out.replace(/serin/gi, "Güzel");
+        }
+        if (/^i don't care[.!]?$/i.test(srcLower) && /umurumda değil/i.test(out)) {
+          out = out.replace(/umurumda değil/gi, "Fark etmez");
+        }
+        if (/^no worries[.!]?$/i.test(srcLower) && /endişelenme/i.test(out)) {
+          out = out.replace(/endişelenme/gi, "Sorun değil");
+        }
+        if (/^sounds good[.!]?$/i.test(srcLower) && /iyi ses/i.test(out)) {
+          out = out.replace(/iyi ses/gi, "Harika");
+        }
+
+        return out;
+      }
+
+      async function rawTranslateWithGoogle(payload) {
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=" + encodeURIComponent(payload);
+        const res = await fetchWithTimeout(url, 4500);
+        if (!res.ok) throw new Error("Google çeviri yanıt vermedi");
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const out = data[0].map(function (part) { return Array.isArray(part) && part[0] ? part[0] : ""; }).join("");
+          if (out.trim()) return out.trim();
+        }
+        throw new Error("Boş Google çevirisi");
+      }
+
+      async function rawTranslateWithMyMemory(payload) {
+        const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(payload) + "&langpair=en|tr";
+        const res = await fetchWithTimeout(url, 4500);
+        if (!res.ok) throw new Error("MyMemory yanıt vermedi");
+        const data = await res.json();
+        const translated = data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
+        if (translated && !translated.toUpperCase().includes("MYMEMORY WARNING")) {
+          return translated.trim();
+        }
+        throw new Error("MyMemory sınır/uyarı döndü");
+      }
+
+      function looksUntranslated(source, translated) {
+        const s = String(source || "").replace(/\s+/g, " ").trim().toLowerCase();
+        const t = String(translated || "").replace(/\s+/g, " ").trim().toLowerCase();
+        if (!t) return true;
+        if (s.length >= 5 && s === t) return true;
+        return false;
+      }
+
+      async function translateSingleSegment(segment) {
+        const clean = String(segment || "").trim();
+        if (!clean) return "";
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const out = await rawTranslateWithGoogle(clean);
+            if (!looksUntranslated(clean, out)) return out;
+          } catch (_) {}
+
+          try {
+            const out = await rawTranslateWithMyMemory(clean);
+            if (!looksUntranslated(clean, out)) return out;
+          } catch (_) {}
+
+          if (attempt < 1) await sleep(120);
+        }
+
+        try {
+          return await rawTranslateWithGoogle(clean);
+        } catch (_) {
+          return clean;
+        }
+      }
+
+      async function translateBlockCleanly(block) {
+        const targetClean = block.text.trim();
+        const fullTranslated = await translateSingleSegment(targetClean);
+
+        if (looksUntranslated(targetClean, fullTranslated) && targetClean.includes("\n")) {
+          const lines = targetClean.split("\n");
+          const translatedLines = [];
+          for (let i = 0; i < lines.length; i++) {
+            translatedLines.push(await translateSingleSegment(lines[i]));
+          }
+          return polishTurkishSubtitle(translatedLines.join("\n"), targetClean);
+        }
+
+        return polishTurkishSubtitle(fullTranslated, targetClean);
+      }
+
+      async function runTranslation(startFromCurrent) {
+        setStatus("Buton tetiklendi...");
+        const currentFiles = selectedFiles.length ? selectedFiles : syncFilesFromInput();
+        if (!currentFiles.length) {
+          setStatus("Önce altyazı dosyası seçin");
+          return;
+        }
+
+        if (isTranslating) {
+          if (activeController) {
+            try { activeController.abort(); } catch (_) {}
+          }
+          isTranslating = false;
+          translateBtn.disabled = false;
+          resumeBtn.style.display = "block";
+          setStatus("Duraklatıldı (" + nextBlockIndex + " / " + parsedBlocks.length + " blok)");
+          return;
+        }
+
+        isTranslating = true;
+        resumeBtn.style.display = "none";
+        downloadBtn.style.display = "none";
+        previewText.style.display = "block";
+
+        try {
+          if (!startFromCurrent || !parsedBlocks.length) {
+            setStatus("Altyazılar ayrıştırılıyor...");
+            parsedBlocks = await collectAllBlocks(currentFiles);
+            if (!parsedBlocks.length) {
+              throw new Error("Geçerli altyazı bloğu bulunamadı.");
+            }
+            translatedItems = [];
+            nextBlockIndex = 0;
+            previewText.value = "";
+          }
+
+          const concurrency = 4;
+
+          while (nextBlockIndex < parsedBlocks.length && isTranslating) {
+            const slice = parsedBlocks.slice(nextBlockIndex, nextBlockIndex + concurrency);
+            const targetCount = Math.min(nextBlockIndex + slice.length, parsedBlocks.length);
+            setStatus("Çevriliyor: " + targetCount + " / " + parsedBlocks.length + " blok");
+
+            const results = await Promise.all(
+              slice.map(async function (b) {
+                const trText = await translateBlockCleanly(b);
+                return { startSec: b.startSec, endSec: b.endSec, text: trText };
+              })
+            );
+
+            if (!isTranslating) break;
+            for (let r = 0; r < results.length; r++) translatedItems.push(results[r]);
+            nextBlockIndex += slice.length;
+            refreshPreviewAndOutput();
+
+            if (nextBlockIndex < parsedBlocks.length) {
+              await sleep(80);
+            }
+          }
+
+          if (nextBlockIndex >= parsedBlocks.length) {
+            setStatus("Tamamlandı (" + translatedItems.length + " blok)");
+            downloadBtn.style.display = "block";
+          }
+        } catch (err) {
+          resumeBtn.style.display = "block";
+          setStatus("Hata (" + nextBlockIndex + "/" + parsedBlocks.length + "): " + (err && err.message ? err.message : "Tekrar dene"));
+        } finally {
+          isTranslating = false;
+          translateBtn.disabled = false;
+        }
+      }
+
+      if (translateBtn) {
+        translateBtn.addEventListener("click", function () { runTranslation(false); });
+      }
+      if (resumeBtn) {
+        resumeBtn.addEventListener("click", function () { runTranslation(true); });
+      }
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", function () {
+          if (!translatedContent) return;
+          const blob = new Blob([translatedContent], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = outputFileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
