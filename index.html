@@ -1053,10 +1053,10 @@
         .trim();
     }
 
-    // Universal & language-aware post-translation cleanup
+    // Multi-language & script-aware post-translation cleanup for natural phrasing
     function cleanTranslatedSubtitle(text, tl) {
       let out = String(text || "")
-        .replace(/\u200B/g, "")
+        .replace(/[\u200B-\u200F\uFEFF]/g, "")
         .replace(/\s+([,.;:!?…])/g, "$1")
         .replace(/([([{«“])\s+/g, "$1")
         .replace(/\s+([)\]}»”])/g, "$1")
@@ -1064,14 +1064,19 @@
         .trim();
 
       const langBase = String(tl || "").toLowerCase().split("-")[0];
+      const cyrillicLangs = new Set(["ru", "uk", "bg", "sr", "be", "mk", "kk", "ky", "tg", "mn"]);
+      const cjkLangs = new Set(["ja", "ko", "zh"]);
+      const rtlLangs = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
+      const romanceGermanicLangs = new Set(["fr", "es", "it", "de", "pt", "nl", "ro", "ca", "gl", "sv", "no", "da", "fi", "pl", "cs", "sk", "hu", "hr", "bs", "sq", "lt", "lv", "et", "sl"]);
 
       if (langBase === "tr") {
-        // Fix broken split-sentence / infinitive endings such as "Ama reddediyorum öldüğüne inanmak."
         out = out
           .replace(/\breddediyorum\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:dığına|diğine|duğuna|düğüne|tığına|tiğine|tuğuna|tüğüne))\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))([.!?…]*)$/iu, "$1 $2mayı reddediyorum$3")
           .replace(/\b([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:dığına|diğine|duğuna|düğüne|tığına|tiğine|tuğuna|tüğüne))\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))([.!?…]*)$/iu, "$1 $2mayı$3")
           .replace(/\breddediyorum\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))([.!?…]*)$/iu, "$1mayı reddediyorum$2")
-          .replace(/\b([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))(?=[.!?…]+$)/iu, "$1mayı");
+          .replace(/\b([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:mak|mek))(?=[.!?…]+$)/iu, "$1mayı")
+          .replace(/\bdaha çok\s+([^.!?…]+?)\s+([a-zçğıöşüA-ZÇĞİÖŞÜ]+(?:siniz|sınız|sunuz|sünüz|ler|lar|ir|ır|ur|ür|ar|er))\s+([^.!?…]+?)\s+daha fazla([.!?…]*)$/iu, "$3 $1 $2 daha çok$4")
+          .replace(/\s+daha fazla([.!?…]*)$/iu, "$1");
       } else if (langBase === "en") {
         out = out
           .replace(/\bi\b/g, "I")
@@ -1079,17 +1084,35 @@
           .replace(/\bdont\b/gi, "don't")
           .replace(/\bcant\b/gi, "can't")
           .replace(/\bwont\b/gi, "won't")
-          .replace(/\bdidnt\b/gi, "didn't");
+          .replace(/\bdidnt\b/gi, "didn't")
+          .replace(/\b([a-zA-Z]+)\s+\1\b/gi, "$1");
+      } else if (langBase === "fr") {
+        out = out
+          .replace(/\b([ldjcmnts]|qu)\s*['’]\s+/gi, "$1'")
+          .replace(/\s+([;:!?])/g, "\u00A0$1")
+          .replace(/\b([a-zàâäéèêëîïôùûüç]+)\s+\1\b/gi, "$1");
+      } else if (romanceGermanicLangs.has(langBase)) {
+        out = out.replace(/\b([a-zà-öø-ÿ]+)\s+\1\b/gi, "$1");
+      } else if (cyrillicLangs.has(langBase)) {
+        out = out.replace(/\b([а-яёіїєґ]+)\s+\1\b/gi, "$1");
+      } else if (cjkLangs.has(langBase)) {
+        out = out
+          .replace(/\s+([。、！？「」『』（）])/g, "$1")
+          .replace(/([「『（])\s+/g, "$1");
+      } else if (rtlLangs.has(langBase)) {
+        out = out
+          .replace(/\s+([،؛؟!.])/g, "$1")
+          .replace(/([(\[])\s+/g, "$1");
       }
 
-      if (out && !/^[a-zçğıöşüà-öø-ÿ]/u.test(out)) {
+      if (out && !rtlLangs.has(langBase) && !/^[a-zçğıöşüà-öø-ÿа-яёіїєґ]/u.test(out)) {
         out = out.charAt(0).toLocaleUpperCase(langBase || undefined) + out.slice(1);
       }
 
       return out;
     }
 
-    // Text translation helper with caching & fallback
+    // Free text translation helper with caching & fallback
     async function translateChunk(text, sl, tl) {
       if (!text.trim()) return text;
       if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
@@ -1134,7 +1157,7 @@
 
     async function translateEntries(entries, sl, tl, onProgress) {
       const DELIM = " ||| ";
-      const batchSize = 12;
+      const batchSize = 10;
 
       for (let i = 0; i < entries.length; i += batchSize) {
         const slice = entries.slice(i, i + batchSize);
@@ -1146,8 +1169,25 @@
 
         if (parts.length !== slice.length) {
           parts = [];
-          for (const flatLine of flattenedSlice) {
-            parts.push(await translateChunk(flatLine, sl, tl));
+          for (let k = 0; k < slice.length; k++) {
+            const prevContext = i + k > 0 ? flattenEntryText(entries[i + k - 1].text) : "";
+            const currentLine = flattenedSlice[k];
+            const needsPrevHint =
+              prevContext &&
+              !/[.!?…]["”']?$/.test(prevContext) &&
+              /^(and|but|or|so|because|that|which|who|where|when|if|than)\b/i.test(currentLine);
+
+            if (needsPrevHint) {
+              const combined = await translateChunk(`${prevContext} ${currentLine}`, sl, tl);
+              const cleanedCombined = cleanTranslatedSubtitle(combined, tl);
+              const prevTranslated = cleanTranslatedSubtitle(await translateChunk(prevContext, sl, tl), tl);
+              const stripped = cleanedCombined.startsWith(prevTranslated)
+                ? cleanedCombined.slice(prevTranslated.length).replace(/^[,;:\-\s]+/, "")
+                : cleanedCombined;
+              parts.push(stripped || (await translateChunk(currentLine, sl, tl)));
+            } else {
+              parts.push(await translateChunk(currentLine, sl, tl));
+            }
           }
         }
 
