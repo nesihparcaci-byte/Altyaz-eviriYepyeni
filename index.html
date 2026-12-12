@@ -97,7 +97,7 @@
 
     .ui-lang-select {
       width: auto;
-      min-width: 112px;
+      min-width: 132px;
       padding: 9px 11px;
       font-size: 13px;
       font-weight: 600;
@@ -450,10 +450,14 @@
         </div>
         <div class="header-actions">
           <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
+            <option value="auto">🌐 Tarayıcı Dili</option>
             <option value="tr">🇹🇷 Türkçe</option>
             <option value="en">🇬🇧 English</option>
             <option value="de">🇩🇪 Deutsch</option>
             <option value="es">🇪🇸 Español</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="it">🇮🇹 Italiano</option>
             <option value="ar">🇸🇦 العربية</option>
           </select>
           <button type="button" class="btn btn-secondary" id="resetBtn">Sıfırla</button>
@@ -495,6 +499,7 @@
           <option value="srt" selected>SRT (.srt)</option>
           <option value="vtt">WebVTT (.vtt)</option>
           <option value="ass">ASS (.ass)</option>
+          <option value="ssa">SSA (.ssa)</option>
           <option value="sub">MicroDVD SUB (.sub)</option>
         </select>
       </div>
@@ -573,7 +578,7 @@
       <div class="policy-panel" id="panel-guide">
         <h3 id="guideHeading">Altyazı Çeviri ve FPS Senkronizasyon Rehberi</h3>
         <p id="guideDesc">
-          Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.
+          Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.
         </p>
         <ul class="info-list" id="guideList">
           <li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ya da <code>.zip</code> dosyalarınızı seçin.</li>
@@ -598,7 +603,7 @@
           Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklediğiniz altyazı dosyaları yalnızca çeviri ve format/FPS dönüştürme işlemini gerçekleştirmek amacıyla işlenir; yetkisiz üçüncü kişilerle satılmaz veya kalıcı veritabanı olarak yayımlanmaz.
         </p>
         <p id="privacyP2">
-          Site performansı, güvenlik ve olası reklam gösterimleri (örneğin Google AdSense gibi reklam ağları) kapsamında tarayıcı çerezleri veya yerel depolama kullanılabilir. Reklam sağlayıcıları, ilgi alanına dayalı veya bağlamsal reklam sunmak için standart çerez teknolojilerinden yararlanabilir.
+          Site performansı, güvenlik ve olası reklam gösterimleri (örneğin Google AdSense gibi reklam ağları) kapsamında tarayıcı çerezleri veya yerel depolama kullanılabilir.
         </p>
       </div>
 
@@ -608,7 +613,7 @@
           Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Kullanıcılar, yükledikleri veya çevirdikleri altyazı dosyalarının yürürlükteki telif hakları ve yerel yasalara uygunluğundan kendileri sorumludur.
         </p>
         <p id="termsP2">
-          Otomatik makine çevirilerinde deyim, argo veya teknik terimlerde anlam farklılıkları oluşabilir; çıktı dosyalarının yayın veya kullanım öncesi kontrol edilmesi önerilir. Hizmet, "olduğu gibi" sunulmakta olup bakım ve güncelleme nedeniyle geçici kesintiler yaşanabilir.
+          Otomatik makine çevirilerinde deyim, argo veya teknik terimlerde anlam farklılıkları oluşabilir; çıktı dosyalarının yayın veya kullanım öncesi kontrol edilmesi önerilir.
         </p>
       </div>
 
@@ -722,6 +727,8 @@
       { code: "zu", name: "🇿🇦 Zuluca" }
     ];
 
+    const RTL_LANGS = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
+
     // Başlıca arayüz dilleri
     const UI_I18N = {
       tr: {
@@ -751,7 +758,7 @@
         tabTerms: "Kullanım Koşulları",
         tabContact: "İletişim",
         guideHeading: "Altyazı Çeviri ve FPS Senkronizasyon Rehberi",
-        guideDesc: "Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
+        guideDesc: "Altyazı Çevirici; farklı dillerdeki altyazı dosyalarını seçtiğiniz hedef dile çevirmenize, zamanlamaları kaynak ve hedef FPS değerlerine göre oranlamanıza ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
         guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ya da <code>.zip</code> dosyalarınızı seçin.</li><li><strong>2. Dilleri ve FPS Ayarını Belirleyin:</strong> Kaynak ve hedef dili seçin; görüntüyle zaman kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirip İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonuyla dosyanızı kaydedin.</li>",
         aboutHeading: "Hakkımızda",
         aboutP1: "<strong>Altyazı Çevirici</strong>, video içerik üreticileri, dil öğrencileri ve medya arşivlerini düzenleyen kullanıcılar için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.",
@@ -770,7 +777,7 @@
         alertNoFile: "Lütfen önce en az bir altyazı dosyası seçin.",
         preparing: "Hazırlanıyor...",
         readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
-        zipNotice: (name) => `"${name}" arşivi için önce .srt/.vtt/.ass/.sub dosyalarını ayıklayıp yükleyebilirsiniz.`,
+        zipNotice: (name) => `"${name}" arşivi için önce .srt/.vtt/.ass/.ssa/.sub dosyalarını ayıklayıp yükleyebilirsiniz.`,
         noLines: (name) => `"${name}" içinde çevrilecek altyazı satırı bulunamadı.`,
         progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} satır çevrildi`,
         downloadLabel: "⬇ İndir",
@@ -805,7 +812,7 @@
         tabTerms: "Terms of Use",
         tabContact: "Contact",
         guideHeading: "Subtitle Translation & FPS Sync Guide",
-        guideDesc: "Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, or <strong>.sub</strong> formats.",
+        guideDesc: "Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong>, or <strong>.sub</strong> formats.",
         guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code>, or <code>.zip</code> files.</li><li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
         aboutHeading: "About Us",
         aboutP1: "<strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.",
@@ -824,7 +831,7 @@
         alertNoFile: "Please select at least one subtitle file first.",
         preparing: "Preparing...",
         readingFiles: "Reading files and starting translation...",
-        zipNotice: (name) => `For "${name}", please extract and upload .srt/.vtt/.ass/.sub files first.`,
+        zipNotice: (name) => `For "${name}", please extract and upload .srt/.vtt/.ass/.ssa/.sub files first.`,
         noLines: (name) => `No translatable subtitle lines found in "${name}".`,
         progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} lines translated`,
         downloadLabel: "⬇ Download",
@@ -859,7 +866,7 @@
         tabTerms: "Nutzungsbedingungen",
         tabContact: "Kontakt",
         guideHeading: "Anleitung zu Übersetzung & FPS-Synchronisation",
-        guideDesc: "Der Untertitel-Übersetzer hilft dabei, Untertitel zu übersetzen, FPS-Zeitstempel anzupassen und als <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong> oder <strong>.sub</strong> herunterzuladen.",
+        guideDesc: "Der Untertitel-Übersetzer hilft dabei, Untertitel zu übersetzen, FPS-Zeitstempel anzupassen und als <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> oder <strong>.sub</strong> herunterzuladen.",
         guideList: "<li><strong>1. Dateien wählen:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> oder <code>.zip</code> auswählen.</li><li><strong>2. Sprachen &amp; FPS festlegen:</strong> Quell-/Zielsprache und bei Versatz Quell-/Ziel-FPS einstellen.</li><li><strong>3. Übersetzen &amp; Laden:</strong> Auf <strong>Übersetzen</strong> klicken und im grünen Bereich <strong>Herunterladen</strong> nutzen.</li>",
         aboutHeading: "Über uns",
         aboutP1: "<strong>Untertitel-Übersetzer</strong> ist ein praktisches Browser-Werkzeug für Untertitelübersetzung sowie Format- und FPS-Anpassung.",
@@ -878,7 +885,7 @@
         alertNoFile: "Bitte wählen Sie zuerst mindestens eine Untertiteldatei aus.",
         preparing: "Wird vorbereitet...",
         readingFiles: "Dateien werden gelesen und Übersetzung gestartet...",
-        zipNotice: (name) => `Bitte entpacken Sie "${name}" und laden Sie .srt/.vtt/.ass/.sub Dateien hoch.`,
+        zipNotice: (name) => `Bitte entpacken Sie "${name}" und laden Sie .srt/.vtt/.ass/.ssa/.sub Dateien hoch.`,
         noLines: (name) => `Keine übersetzbaren Zeilen in "${name}" gefunden.`,
         progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} Zeilen übersetzt`,
         downloadLabel: "⬇ Laden",
@@ -913,7 +920,7 @@
         tabTerms: "Términos",
         tabContact: "Contacto",
         guideHeading: "Guía de Traducción y Sincronización FPS",
-        guideDesc: "Traductor de Subtítulos permite traducir subtítulos, ajustar FPS y descargar en <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong> o <strong>.sub</strong>.",
+        guideDesc: "Traductor de Subtítulos permite traducir subtítulos, ajustar FPS y descargar en <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> o <strong>.sub</strong>.",
         guideList: "<li><strong>1. Elige archivos:</strong> Selecciona <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> o <code>.zip</code>.</li><li><strong>2. Configura idiomas y FPS:</strong> Elige idiomas y ajusta FPS de origen y destino si hay desfase.</li><li><strong>3. Traduce y descarga:</strong> Pulsa <strong>Traducir</strong> y descarga desde el recuadro verde.</li>",
         aboutHeading: "Acerca de",
         aboutP1: "<strong>Traductor de Subtítulos</strong> es una herramienta web práctica para traducir y convertir subtítulos.",
@@ -932,13 +939,175 @@
         alertNoFile: "Selecciona al menos un archivo de subtítulos primero.",
         preparing: "Preparando...",
         readingFiles: "Leyendo archivos e iniciando traducción...",
-        zipNotice: (name) => `Para "${name}", extrae y sube primero archivos .srt/.vtt/.ass/.sub.`,
+        zipNotice: (name) => `Para "${name}", extrae y sube primero archivos .srt/.vtt/.ass/.ssa/.sub.`,
         noLines: (name) => `No se encontraron líneas traducibles en "${name}".`,
         progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} líneas traducidas`,
         downloadLabel: "⬇ Bajar",
         doneText: "¡Traducción completada! Descarga tu archivo abajo.",
         errorText: (msg) => `Ocurrió un error al traducir: ${msg}`,
         subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB o ZIP → Subtítulo en (${name})`
+      },
+      fr: {
+        htmlLang: "fr",
+        dir: "ltr",
+        appTitle: "Traducteur de Sous-titres",
+        resetBtn: "Réinitialiser",
+        dropzoneTitle: "Sélectionner des Sous-titres (.srt, .vtt, .ass, .ssa, .sub, .zip)",
+        dropzoneSub: "Vous pouvez sélectionner plusieurs fichiers ou une archive ZIP",
+        selectFilesBtn: "Choisir des Fichiers",
+        fileNotSelected: "Aucun fichier sélectionné",
+        filesSelectedCount: (n) => `${n} fichiers sélectionnés`,
+        sourceLangLabel: "Langue Source (Toutes les langues)",
+        targetLangLabel: "Langue Cible (Toutes les langues)",
+        swapLangsBtn: "⇄ Inverser Langue Source et Cible",
+        outputFormatLabel: "Format de Sortie",
+        sourceFpsLabel: "FPS Source",
+        targetFpsLabel: "FPS Cible (Synchro)",
+        translateBtn: "Traduire",
+        adSlot: "Emplacement Pub — Le code publicitaire peut être placé ici après validation.",
+        toggleInfoOpen: "Infos du Site & Mentions Légales ▾",
+        toggleInfoClose: "Infos du Site & Mentions Légales ▴",
+        infoCenterTitle: "Infos du Site & Mentions Légales",
+        tabGuide: "Guide",
+        tabAbout: "À propos",
+        tabPrivacy: "Confidentialité",
+        tabTerms: "Conditions",
+        tabContact: "Contact",
+        guideHeading: "Guide de Traduction et Synchronisation FPS",
+        guideDesc: "Traducteur de Sous-titres permet de traduire des sous-titres, d'ajuster les FPS et de télécharger aux formats <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> ou <strong>.sub</strong>.",
+        guideList: "<li><strong>1. Choisir des fichiers :</strong> Sélectionnez <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ou <code>.zip</code>.</li><li><strong>2. Définir langues et FPS :</strong> Choisissez les langues et ajustez les FPS source/cible en cas de décalage.</li><li><strong>3. Traduire et télécharger :</strong> Cliquez sur <strong>Traduire</strong> puis utilisez le bouton <strong>Télécharger</strong> dans le cadre vert.</li>",
+        aboutHeading: "À propos",
+        aboutP1: "<strong>Traducteur de Sous-titres</strong> est un outil web pratique pour traduire et convertir des sous-titres.",
+        aboutP2: "Conçu pour fonctionner rapidement sur mobile et ordinateur sans logiciel lourd.",
+        privacyHeading: "Politique de Confidentialité",
+        privacyP1: "Les fichiers envoyés sont traités pour la traduction et la conversion et ne sont pas publiés comme base permanente.",
+        privacyP2: "Des cookies ou le stockage local peuvent être utilisés pour la performance, la sécurité et la publicité.",
+        termsHeading: "Conditions d'Utilisation",
+        termsP1: "Chaque utilisateur est responsable du respect des droits d'auteur et des lois applicables.",
+        termsP2: "Il est conseillé de relire les traductions automatiques avant publication.",
+        contactHeading: "Contact",
+        contactP1: "Pour toute suggestion, signalement ou demande, contactez-nous :",
+        contactEmailLabel: "E-mail :",
+        contactWebLabel: "Site web :",
+        copyrightText: (year) => `© ${year} Traducteur de Sous-titres — Tous droits réservés.`,
+        alertNoFile: "Veuillez d'abord sélectionner au moins un fichier de sous-titres.",
+        preparing: "Préparation...",
+        readingFiles: "Lecture des fichiers et démarrage de la traduction...",
+        zipNotice: (name) => `Pour "${name}", veuillez extraire et envoyer d'abord les fichiers .srt/.vtt/.ass/.ssa/.sub.`,
+        noLines: (name) => `Aucune ligne traduisible trouvée dans "${name}".`,
+        progressLine: (name, cur, tot) => `${name} : ${cur} / ${tot} lignes traduites`,
+        downloadLabel: "⬇ Télécharger",
+        doneText: "Traduction terminée ! Vous pouvez télécharger votre fichier ci-dessous.",
+        errorText: (msg) => `Une erreur est survenue lors de la traduction : ${msg}`,
+        subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB ou ZIP → Sous-titre en (${name})`
+      },
+      ru: {
+        htmlLang: "ru",
+        dir: "ltr",
+        appTitle: "Переводчик Субтитров",
+        resetBtn: "Сбросить",
+        dropzoneTitle: "Выберите файлы субтитров (.srt, .vtt, .ass, .ssa, .sub, .zip)",
+        dropzoneSub: "Можно выбрать несколько файлов или ZIP-архив",
+        selectFilesBtn: "Выбрать файлы",
+        fileNotSelected: "Файл не выбран",
+        filesSelectedCount: (n) => `Выбрано файлов: ${n}`,
+        sourceLangLabel: "Исходный язык (Все языки)",
+        targetLangLabel: "Язык перевода (Все языки)",
+        swapLangsBtn: "⇄ Поменять исходный и целевой язык",
+        outputFormatLabel: "Формат вывода",
+        sourceFpsLabel: "Исходный FPS",
+        targetFpsLabel: "Целевой FPS (Тайминг)",
+        translateBtn: "Перевести",
+        adSlot: "Рекламный блок — Код объявления можно разместить здесь после одобрения.",
+        toggleInfoOpen: "Информация о сайте и правила ▾",
+        toggleInfoClose: "Информация о сайте и правила ▴",
+        infoCenterTitle: "Информация о сайте и правила",
+        tabGuide: "Инструкция",
+        tabAbout: "О сайте",
+        tabPrivacy: "Конфиденциальность",
+        tabTerms: "Условия",
+        tabContact: "Контакты",
+        guideHeading: "Инструкция по переводу и синхронизации FPS",
+        guideDesc: "Переводчик субтитров помогает переводить субтитры, пересчитывать тайминги по FPS и скачивать в форматах <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> или <strong>.sub</strong>.",
+        guideList: "<li><strong>1. Выберите файлы:</strong> Откройте <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> или <code>.zip</code>.</li><li><strong>2. Настройте языки и FPS:</strong> Выберите языки и при рассинхроне укажите исходный и целевой FPS.</li><li><strong>3. Переведите и скачайте:</strong> Нажмите <strong>Перевести</strong> и скачайте файл кнопкой в зелёном блоке.</li>",
+        aboutHeading: "О сайте",
+        aboutP1: "<strong>Переводчик субтитров</strong> — удобный веб-инструмент для перевода и конвертации файлов субтитров.",
+        aboutP2: "Работает быстро в браузере на телефоне и ПК без установки тяжёлых программ.",
+        privacyHeading: "Политика конфиденциальности",
+        privacyP1: "Загруженные файлы обрабатываются для перевода и конвертации и не публикуются как постоянная база данных.",
+        privacyP2: "Файлы cookie или локальное хранилище могут использоваться для работы сайта, безопасности и рекламы.",
+        termsHeading: "Условия использования",
+        termsP1: "Пользователь самостоятельно несёт ответственность за соблюдение авторских прав и законов.",
+        termsP2: "Автоматический перевод рекомендуется проверять перед публикацией.",
+        contactHeading: "Контакты",
+        contactP1: "По вопросам, предложениям или ошибкам пишите нам:",
+        contactEmailLabel: "Эл. почта:",
+        contactWebLabel: "Сайт:",
+        copyrightText: (year) => `© ${year} Переводчик субтитров — Все права защищены.`,
+        alertNoFile: "Сначала выберите хотя бы один файл субтитров.",
+        preparing: "Подготовка...",
+        readingFiles: "Чтение файлов и запуск перевода...",
+        zipNotice: (name) => `Для архива "${name}" сначала распакуйте и загрузите файлы .srt/.vtt/.ass/.ssa/.sub.`,
+        noLines: (name) => `В файле "${name}" не найдено строк для перевода.`,
+        progressLine: (name, cur, tot) => `${name}: переведено ${cur} / ${tot} строк`,
+        downloadLabel: "⬇ Скачать",
+        doneText: "Перевод завершён! Файл можно скачать ниже.",
+        errorText: (msg) => `Ошибка при переводе: ${msg}`,
+        subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB или ZIP → Субтитры (${name})`
+      },
+      it: {
+        htmlLang: "it",
+        dir: "ltr",
+        appTitle: "Traduttore Sottotitoli",
+        resetBtn: "Reimposta",
+        dropzoneTitle: "Seleziona file sottotitoli (.srt, .vtt, .ass, .ssa, .sub, .zip)",
+        dropzoneSub: "Puoi selezionare più file o un archivio ZIP",
+        selectFilesBtn: "Scegli file",
+        fileNotSelected: "Nessun file selezionato",
+        filesSelectedCount: (n) => `${n} file selezionati`,
+        sourceLangLabel: "Lingua di origine (Tutte)",
+        targetLangLabel: "Lingua di destinazione (Tutte)",
+        swapLangsBtn: "⇄ Scambia lingua origine e destinazione",
+        outputFormatLabel: "Formato di uscita",
+        sourceFpsLabel: "FPS origine",
+        targetFpsLabel: "FPS destinazione (Sincronia)",
+        translateBtn: "Traduci",
+        adSlot: "Spazio pubblicitario — Il codice annuncio può essere inserito qui dopo l'approvazione.",
+        toggleInfoOpen: "Info sito e note legali ▾",
+        toggleInfoClose: "Info sito e note legali ▴",
+        infoCenterTitle: "Info sito e note legali",
+        tabGuide: "Guida",
+        tabAbout: "Chi siamo",
+        tabPrivacy: "Privacy",
+        tabTerms: "Termini",
+        tabContact: "Contatti",
+        guideHeading: "Guida a traduzione e sincronizzazione FPS",
+        guideDesc: "Traduttore Sottotitoli consente di tradurre sottotitoli, adattare i timestamp agli FPS e scaricare in formato <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> o <strong>.sub</strong>.",
+        guideList: "<li><strong>1. Scegli file:</strong> Seleziona file <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> o <code>.zip</code>.</li><li><strong>2. Imposta lingue e FPS:</strong> Scegli le lingue e allinea FPS origine/destinazione se c'è sfasamento.</li><li><strong>3. Traduci e scarica:</strong> Premi <strong>Traduci</strong> e scarica dal riquadro verde.</li>",
+        aboutHeading: "Chi siamo",
+        aboutP1: "<strong>Traduttore Sottotitoli</strong> è uno strumento web pratico per tradurre e convertire sottotitoli.",
+        aboutP2: "Pensato per funzionare velocemente da smartphone e computer senza programmi pesanti.",
+        privacyHeading: "Informativa sulla privacy",
+        privacyP1: "I file caricati vengono elaborati per traduzione e conversione e non vengono pubblicati come archivio permanente.",
+        privacyP2: "Cookie o archiviazione locale possono essere usati per prestazioni, sicurezza e annunci.",
+        termsHeading: "Termini di utilizzo",
+        termsP1: "L'utente è responsabile del rispetto del diritto d'autore e delle leggi vigenti sui file utilizzati.",
+        termsP2: "È consigliabile rivedere le traduzioni automatiche prima dell'uso o della pubblicazione.",
+        contactHeading: "Contatti",
+        contactP1: "Per suggerimenti, segnalazioni o richieste puoi scriverci a:",
+        contactEmailLabel: "Email:",
+        contactWebLabel: "Sito web:",
+        copyrightText: (year) => `© ${year} Traduttore Sottotitoli — Tutti i diritti riservati.`,
+        alertNoFile: "Seleziona prima almeno un file di sottotitoli.",
+        preparing: "Preparazione...",
+        readingFiles: "Lettura file e avvio traduzione...",
+        zipNotice: (name) => `Per "${name}", estrai e carica prima i file .srt/.vtt/.ass/.ssa/.sub.`,
+        noLines: (name) => `Nessuna riga traducibile trovata in "${name}".`,
+        progressLine: (name, cur, tot) => `${name}: ${cur} / ${tot} righe tradotte`,
+        downloadLabel: "⬇ Scarica",
+        doneText: "Traduzione completata! Puoi scaricare il file qui sotto.",
+        errorText: (msg) => `Errore durante la traduzione: ${msg}`,
+        subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB o ZIP → Sottotitoli in (${name})`
       },
       ar: {
         htmlLang: "ar",
@@ -967,7 +1136,7 @@
         tabTerms: "الشروط",
         tabContact: "تواصل معنا",
         guideHeading: "دليل ترجمة الترجمة ومزامنة FPS",
-        guideDesc: "مترجم الترجمة أداة تعمل عبر المتصفح لترجمة ملفات الترجمة وضبط التوقيت حسب FPS وتنزيلها بصيغ <strong>.srt</strong> أو <strong>.vtt</strong> أو <strong>.ass</strong> أو <strong>.sub</strong>.",
+        guideDesc: "مترجم الترجمة أداة تعمل عبر المتصفح لترجمة ملفات الترجمة وضبط التوقيت حسب FPS وتنزيلها بصيغ <strong>.srt</strong> أو <strong>.vtt</strong> أو <strong>.ass</strong> أو <strong>.ssa</strong> أو <strong>.sub</strong>.",
         guideList: "<li><strong>1. اختر الملفات:</strong> حدد ملفات <code>.srt</code> أو <code>.vtt</code> أو <code>.ass</code> أو <code>.ssa</code> أو <code>.sub</code> أو <code>.zip</code>.</li><li><strong>2. حدد اللغات و FPS:</strong> اختر لغتي المصدر والهدف واضبط FPS عند وجود فرق توقيت.</li><li><strong>3. ترجم وحمّل:</strong> اضغط <strong>ترجمة</strong> ثم استخدم زر <strong>تنزيل</strong> داخل المربع الأخضر.</li>",
         aboutHeading: "من نحن",
         aboutP1: "<strong>مترجم الترجمة</strong> أداة عملية لترجمة ملفات الترجمة وتحويل الصيغ ومعدلات الإطارات.",
@@ -986,7 +1155,7 @@
         alertNoFile: "يرجى اختيار ملف ترجمة واحد على الأقل أولاً.",
         preparing: "جاري التحضير...",
         readingFiles: "جاري قراءة الملفات وبدء الترجمة...",
-        zipNotice: (name) => `بالنسبة للملف "${name}"، يرجى فك الضغط ورفع ملفات .srt/.vtt/.ass/.sub أولاً.`,
+        zipNotice: (name) => `بالنسبة للملف "${name}"، يرجى فك الضغط ورفع ملفات .srt/.vtt/.ass/.ssa/.sub أولاً.`,
         noLines: (name) => `لم يتم العثور على أسطر قابلة للترجمة في "${name}".`,
         progressLine: (name, cur, tot) => `${name}: تمت ترجمة ${cur} / ${tot} سطر`,
         downloadLabel: "⬇ تنزيل",
@@ -995,6 +1164,8 @@
         subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB أو ZIP ← ترجمة (${name})`
       }
     };
+
+    const DYNAMIC_UI_CACHE = {};
 
     const sourceLangSelect = document.getElementById("sourceLang");
     const targetLangSelect = document.getElementById("targetLang");
@@ -1015,10 +1186,17 @@
     const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
 
     let selectedFiles = [];
-    let currentUiLang = "tr";
+    let selectedUiMode = "auto";
+    let activeUiLang = "tr";
 
-    function t() {
-      return UI_I18N[currentUiLang] || UI_I18N.tr;
+    function normalizeLangCode(rawCode) {
+      const cleaned = String(rawCode || "tr").trim();
+      if (!cleaned) return "tr";
+      const lower = cleaned.toLowerCase();
+      if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-mo") return "zh-TW";
+      if (lower.startsWith("zh")) return "zh-CN";
+      const base = lower.split("-")[0];
+      return base || "tr";
     }
 
     function detectBrowserUiLang() {
@@ -1026,10 +1204,14 @@
         ? navigator.languages
         : [navigator.language || "tr"];
       for (const raw of candidates) {
-        const base = String(raw || "").toLowerCase().split("-")[0];
-        if (UI_I18N[base]) return base;
+        const code = normalizeLangCode(raw);
+        if (code) return code;
       }
       return "tr";
+    }
+
+    function t() {
+      return DYNAMIC_UI_CACHE[activeUiLang] || UI_I18N[activeUiLang] || UI_I18N.tr;
     }
 
     function refreshFileStatusText() {
@@ -1043,12 +1225,9 @@
       }
     }
 
-    function applyUiLanguage(langCode) {
-      currentUiLang = UI_I18N[langCode] ? langCode : "tr";
-      const pack = t();
-      document.documentElement.lang = pack.htmlLang;
-      document.documentElement.dir = pack.dir;
-      uiLangSelect.value = currentUiLang;
+    function renderUiPack(langCode, pack) {
+      document.documentElement.lang = pack.htmlLang || langCode;
+      document.documentElement.dir = pack.dir || (RTL_LANGS.has(langCode.split("-")[0].toLowerCase()) ? "rtl" : "ltr");
 
       document.getElementById("appTitle").textContent = pack.appTitle;
       resetBtn.textContent = pack.resetBtn;
@@ -1110,6 +1289,184 @@
 
       refreshFileStatusText();
       updateLanguageHeader();
+    }
+
+    async function buildDynamicUiPack(targetCode) {
+      if (DYNAMIC_UI_CACHE[targetCode]) {
+        return DYNAMIC_UI_CACHE[targetCode];
+      }
+
+      const base = UI_I18N.en;
+      const staticKeys = [
+        "appTitle",
+        "resetBtn",
+        "dropzoneTitle",
+        "dropzoneSub",
+        "selectFilesBtn",
+        "fileNotSelected",
+        "sourceLangLabel",
+        "targetLangLabel",
+        "swapLangsBtn",
+        "outputFormatLabel",
+        "sourceFpsLabel",
+        "targetFpsLabel",
+        "translateBtn",
+        "adSlot",
+        "toggleInfoOpen",
+        "toggleInfoClose",
+        "infoCenterTitle",
+        "tabGuide",
+        "tabAbout",
+        "tabPrivacy",
+        "tabTerms",
+        "tabContact",
+        "guideHeading",
+        "guideDesc",
+        "guideList",
+        "aboutHeading",
+        "aboutP1",
+        "aboutP2",
+        "privacyHeading",
+        "privacyP1",
+        "privacyP2",
+        "termsHeading",
+        "termsP1",
+        "termsP2",
+        "contactHeading",
+        "contactP1",
+        "contactEmailLabel",
+        "contactWebLabel",
+        "alertNoFile",
+        "preparing",
+        "readingFiles",
+        "doneText"
+      ];
+
+      const rawValues = staticKeys.map(k => base[k]);
+      const DELIM = "\n<<<UISEP>>>\n";
+      const translatedBlob = await translateChunk(rawValues.join(DELIM), "en", targetCode);
+      const translatedParts = translatedBlob.split(/\n?\s*<<<\s*UISEP\s*>>>\s*\n?/i);
+
+      const map = {};
+      staticKeys.forEach((key, idx) => {
+        map[key] = (translatedParts[idx] || base[key]).trim();
+      });
+
+      const templateFilesCount = await translateChunk("__N__ files selected", "en", targetCode);
+      const templateZipNotice = await translateChunk('For "__NAME__", please extract and upload .srt/.vtt/.ass/.ssa/.sub files first.', "en", targetCode);
+      const templateNoLines = await translateChunk('No translatable subtitle lines found in "__NAME__".', "en", targetCode);
+      const templateProgress = await translateChunk("__NAME__: __CUR__ / __TOT__ lines translated", "en", targetCode);
+      const templateDownload = await translateChunk("Download", "en", targetCode);
+      const templateError = await translateChunk("An error occurred during translation: __MSG__", "en", targetCode);
+      const templateSubtitleFmt = await translateChunk("SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle in (__NAME__)", "en", targetCode);
+      const templateCopyright = await translateChunk("© __YEAR__ Subtitle Translator — All rights reserved.", "en", targetCode);
+
+      const pack = {
+        htmlLang: targetCode,
+        dir: RTL_LANGS.has(targetCode.split("-")[0].toLowerCase()) ? "rtl" : "ltr",
+        appTitle: map.appTitle,
+        resetBtn: map.resetBtn,
+        dropzoneTitle: map.dropzoneTitle,
+        dropzoneSub: map.dropzoneSub,
+        selectFilesBtn: map.selectFilesBtn,
+        fileNotSelected: map.fileNotSelected,
+        filesSelectedCount: (n) => templateFilesCount.replace("__N__", String(n)),
+        sourceLangLabel: map.sourceLangLabel,
+        targetLangLabel: map.targetLangLabel,
+        swapLangsBtn: map.swapLangsBtn,
+        outputFormatLabel: map.outputFormatLabel,
+        sourceFpsLabel: map.sourceFpsLabel,
+        targetFpsLabel: map.targetFpsLabel,
+        translateBtn: map.translateBtn,
+        adSlot: map.adSlot,
+        toggleInfoOpen: map.toggleInfoOpen,
+        toggleInfoClose: map.toggleInfoClose,
+        infoCenterTitle: map.infoCenterTitle,
+        tabGuide: map.tabGuide,
+        tabAbout: map.tabAbout,
+        tabPrivacy: map.tabPrivacy,
+        tabTerms: map.tabTerms,
+        tabContact: map.tabContact,
+        guideHeading: map.guideHeading,
+        guideDesc: map.guideDesc,
+        guideList: map.guideList,
+        aboutHeading: map.aboutHeading,
+        aboutP1: map.aboutP1,
+        aboutP2: map.aboutP2,
+        privacyHeading: map.privacyHeading,
+        privacyP1: map.privacyP1,
+        privacyP2: map.privacyP2,
+        termsHeading: map.termsHeading,
+        termsP1: map.termsP1,
+        termsP2: map.termsP2,
+        contactHeading: map.contactHeading,
+        contactP1: map.contactP1,
+        contactEmailLabel: map.contactEmailLabel,
+        contactWebLabel: map.contactWebLabel,
+        copyrightText: (year) => templateCopyright.replace("__YEAR__", String(year)),
+        alertNoFile: map.alertNoFile,
+        preparing: map.preparing,
+        readingFiles: map.readingFiles,
+        zipNotice: (name) => templateZipNotice.replace("__NAME__", name),
+        noLines: (name) => templateNoLines.replace("__NAME__", name),
+        progressLine: (name, cur, tot) => templateProgress
+          .replace("__NAME__", name)
+          .replace("__CUR__", String(cur))
+          .replace("__TOT__", String(tot)),
+        downloadLabel: `⬇ ${templateDownload.replace(/^⬇\s*/, "").trim()}`,
+        doneText: map.doneText,
+        errorText: (msg) => templateError.replace("__MSG__", String(msg)),
+        subtitleFmt: (name) => templateSubtitleFmt.replace("__NAME__", name)
+      };
+
+      DYNAMIC_UI_CACHE[targetCode] = pack;
+      return pack;
+    }
+
+    function ensureUiSelectOption(code) {
+      if (!code || code === "auto") return;
+      const exists = Array.from(uiLangSelect.options).some(opt => opt.value === code);
+      if (!exists) {
+        const match = LANGUAGES.find(l => l.code.toLowerCase() === code.toLowerCase());
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = match ? match.name : `🌐 ${code.toUpperCase()}`;
+        uiLangSelect.appendChild(opt);
+      }
+    }
+
+    async function applyUiLanguage(modeOrCode) {
+      selectedUiMode = modeOrCode || "auto";
+      try {
+        localStorage.setItem("subtitle_ui_lang_mode", selectedUiMode);
+      } catch (_) {}
+
+      const resolvedLang = selectedUiMode === "auto"
+        ? detectBrowserUiLang()
+        : normalizeLangCode(selectedUiMode);
+
+      ensureUiSelectOption(resolvedLang);
+      uiLangSelect.value = UI_I18N[selectedUiMode] || selectedUiMode === "auto"
+        ? selectedUiMode
+        : resolvedLang;
+
+      activeUiLang = resolvedLang;
+
+      if (UI_I18N[resolvedLang]) {
+        renderUiPack(resolvedLang, UI_I18N[resolvedLang]);
+        return;
+      }
+
+      // Önce mevcut metinleri gösterip arka planda tarayıcı/cihaz diline çevir
+      renderUiPack(resolvedLang, DYNAMIC_UI_CACHE[resolvedLang] || UI_I18N.en);
+      try {
+        const dynamicPack = await buildDynamicUiPack(resolvedLang);
+        if (activeUiLang === resolvedLang) {
+          renderUiPack(resolvedLang, dynamicPack);
+        }
+      } catch (_) {
+        // Ağ hatası durumunda İngilizce arayüz metinleri kalır
+      }
     }
 
     function populateLanguages() {
@@ -1329,7 +1686,7 @@
       return entries;
     }
 
-    // Çıktı formatlayıcı (SRT / VTT / ASS / SUB)
+    // Çıktı formatlayıcı (SRT / VTT / ASS / SSA / SUB)
     function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
       const scaled = entries.map(e => ({
         startMs: scaleMs(e.startMs, srcFps, dstFps),
@@ -1360,6 +1717,28 @@
         const events = scaled.map(e => {
           const assText = e.text.replace(/\n/g, "\\N");
           return `Dialogue: 0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0,0,0,,${assText}`;
+        }).join("\n");
+
+        return `${header}\n${events}\n`;
+      }
+
+      if (outFormat === "ssa") {
+        const header = [
+          "[Script Info]",
+          "ScriptType: v4.00",
+          "Collisions: Normal",
+          "",
+          "[V4 Styles]",
+          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding",
+          "Style: Default,Arial,20,16777215,65535,65535,-2147483648,0,0,1,2,1,2,10,10,18,0,1",
+          "",
+          "[Events]",
+          "Format: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        ].join("\n");
+
+        const events = scaled.map(e => {
+          const ssaText = e.text.replace(/\n/g, "\\N");
+          return `Dialogue: Marked=0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0000,0000,0000,,${ssaText}`;
         }).join("\n");
 
         return `${header}\n${events}\n`;
@@ -1507,7 +1886,12 @@
     });
 
     populateLanguages();
-    applyUiLanguage(detectBrowserUiLang());
+    let initialMode = "auto";
+    try {
+      const savedMode = localStorage.getItem("subtitle_ui_lang_mode");
+      if (savedMode) initialMode = savedMode;
+    } catch (_) {}
+    applyUiLanguage(initialMode);
   </script>
 </body>
 </html>
