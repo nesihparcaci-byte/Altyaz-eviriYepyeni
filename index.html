@@ -50,7 +50,7 @@
 
     .header-card {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
@@ -60,8 +60,6 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      flex: 1 1 220px;
-      min-width: 0;
     }
 
     .badge-icon {
@@ -93,15 +91,13 @@
     .header-actions {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
       gap: 8px;
-      margin-left: auto;
-      flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .ui-lang-select {
       width: auto;
-      min-width: 104px;
+      min-width: 132px;
       padding: 9px 11px;
       font-size: 13px;
       font-weight: 600;
@@ -453,8 +449,8 @@
           </div>
         </div>
         <div class="header-actions">
-          <select id="uiLangSelect" class="ui-lang-select" aria-label="Dil">
-            <option value="auto" id="uiLangAutoOpt">🌐 Dil</option>
+          <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
+            <option value="auto">🌐 Tarayıcı Dili</option>
             <option value="tr">🇹🇷 Türkçe</option>
             <option value="en">🇬🇧 English</option>
             <option value="de">🇩🇪 Deutsch</option>
@@ -738,7 +734,6 @@
       tr: {
         htmlLang: "tr",
         dir: "ltr",
-        autoOptionText: "🌐 Dil",
         appTitle: "Altyazı Çevirici",
         resetBtn: "Sıfırla",
         dropzoneTitle: "Altyazı Dosyası Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -793,7 +788,6 @@
       en: {
         htmlLang: "en",
         dir: "ltr",
-        autoOptionText: "🌐 Language",
         appTitle: "Subtitle Translator",
         resetBtn: "Reset",
         dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -848,7 +842,6 @@
       de: {
         htmlLang: "de",
         dir: "ltr",
-        autoOptionText: "🌐 Sprache",
         appTitle: "Untertitel-Übersetzer",
         resetBtn: "Zurücksetzen",
         dropzoneTitle: "Untertiteldateien wählen (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -903,7 +896,6 @@
       es: {
         htmlLang: "es",
         dir: "ltr",
-        autoOptionText: "🌐 Idioma",
         appTitle: "Traductor de Subtítulos",
         resetBtn: "Reiniciar",
         dropzoneTitle: "Seleccionar Subtítulos (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -958,7 +950,6 @@
       fr: {
         htmlLang: "fr",
         dir: "ltr",
-        autoOptionText: "🌐 Langue",
         appTitle: "Traducteur de Sous-titres",
         resetBtn: "Réinitialiser",
         dropzoneTitle: "Sélectionner des Sous-titres (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -1013,7 +1004,6 @@
       ru: {
         htmlLang: "ru",
         dir: "ltr",
-        autoOptionText: "🌐 Язык",
         appTitle: "Переводчик Субтитров",
         resetBtn: "Сбросить",
         dropzoneTitle: "Выберите файлы субтитров (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -1068,7 +1058,6 @@
       it: {
         htmlLang: "it",
         dir: "ltr",
-        autoOptionText: "🌐 Lingua",
         appTitle: "Traduttore Sottotitoli",
         resetBtn: "Reimposta",
         dropzoneTitle: "Seleziona file sottotitoli (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -1123,7 +1112,6 @@
       ar: {
         htmlLang: "ar",
         dir: "rtl",
-        autoOptionText: "🌐 اللغة",
         appTitle: "مترجم الترجمة",
         resetBtn: "إعادة ضبط",
         dropzoneTitle: "اختر ملفات الترجمة (.srt, .vtt, .ass, .ssa, .sub, .zip)",
@@ -1182,7 +1170,6 @@
     const sourceLangSelect = document.getElementById("sourceLang");
     const targetLangSelect = document.getElementById("targetLang");
     const uiLangSelect = document.getElementById("uiLangSelect");
-    const uiLangAutoOpt = document.getElementById("uiLangAutoOpt");
     const brandBadge = document.getElementById("brandBadge");
     const headerSubtitle = document.getElementById("headerSubtitle");
     const fileInput = document.getElementById("fileInput");
@@ -1241,9 +1228,6 @@
     function renderUiPack(langCode, pack) {
       document.documentElement.lang = pack.htmlLang || langCode;
       document.documentElement.dir = pack.dir || (RTL_LANGS.has(langCode.split("-")[0].toLowerCase()) ? "rtl" : "ltr");
-      if (uiLangAutoOpt) {
-        uiLangAutoOpt.textContent = pack.autoOptionText || "🌐 Dil";
-      }
 
       document.getElementById("appTitle").textContent = pack.appTitle;
       resetBtn.textContent = pack.resetBtn;
@@ -1314,7 +1298,6 @@
 
       const base = UI_I18N.en;
       const staticKeys = [
-        "autoOptionText",
         "appTitle",
         "resetBtn",
         "dropzoneTitle",
@@ -1381,7 +1364,6 @@
       const pack = {
         htmlLang: targetCode,
         dir: RTL_LANGS.has(targetCode.split("-")[0].toLowerCase()) ? "rtl" : "ltr",
-        autoOptionText: map.autoOptionText ? `🌐 ${map.autoOptionText.replace(/^🌐\s*/, "").trim()}` : "🌐 Dil",
         appTitle: map.appTitle,
         resetBtn: map.resetBtn,
         dropzoneTitle: map.dropzoneTitle,
@@ -1648,3 +1630,268 @@
 
       if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
         const lines = cleanText.split("\n");
+        for (const line of lines) {
+          if (line.startsWith("Dialogue:")) {
+            const parts = line.slice(9).split(",");
+            if (parts.length >= 10) {
+              const startMs = parseAssTime(parts[1]);
+              const endMs = parseAssTime(parts[2]);
+              const rawText = parts.slice(9).join(",").replace(/\{[^}]*\}/g, "").replace(/\\N/g, "\n").trim();
+              if (rawText) {
+                entries.push({ startMs, endMs, text: rawText });
+              }
+            }
+          }
+        }
+        return entries;
+      }
+
+      if (lower.endsWith(".sub")) {
+        const fps = Number(srcFps) || 23.976;
+        const lines = cleanText.split("\n");
+        for (const line of lines) {
+          const m = line.trim().match(/^\{(\d+)\}\{(\d+)\}(.+)$/);
+          if (m) {
+            const startMs = Math.round(((+m[1]) / fps) * 1000);
+            const endMs = Math.round(((+m[2]) / fps) * 1000);
+            const rawText = m[3].replace(/\|/g, "\n").trim();
+            if (rawText) {
+              entries.push({ startMs, endMs, text: rawText });
+            }
+          }
+        }
+        return entries;
+      }
+
+      // SRT & VTT
+      const blocks = cleanText.split(/\n\s*\n/);
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trimEnd()).filter(l => l.trim() !== "");
+        if (!lines.length || lines[0].startsWith("WEBVTT") || lines[0].startsWith("NOTE")) continue;
+
+        let timeLineIdx = lines.findIndex(l => l.includes("-->"));
+        if (timeLineIdx === -1) continue;
+
+        const timeMatch = lines[timeLineIdx].match(/(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})/);
+        if (!timeMatch) continue;
+
+        const startMs = parseSrtTime(timeMatch[1]);
+        const endMs = parseSrtTime(timeMatch[2]);
+        const text = lines.slice(timeLineIdx + 1).join("\n").replace(/<[^>]+>/g, "").trim();
+        if (text) {
+          entries.push({ startMs, endMs, text });
+        }
+      }
+
+      return entries;
+    }
+
+    // Çıktı formatlayıcı (SRT / VTT / ASS / SSA / SUB)
+    function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
+      const scaled = entries.map(e => ({
+        startMs: scaleMs(e.startMs, srcFps, dstFps),
+        endMs: scaleMs(e.endMs, srcFps, dstFps),
+        text: e.translatedText || e.text
+      }));
+
+      if (outFormat === "vtt") {
+        const body = scaled.map(e => `${formatVttTime(e.startMs)} --> ${formatVttTime(e.endMs)}\n${e.text}`).join("\n\n");
+        return `WEBVTT\n\n${body}\n`;
+      }
+
+      if (outFormat === "ass") {
+        const header = [
+          "[Script Info]",
+          "ScriptType: v4.00+",
+          "Collisions: Normal",
+          "WrapStyle: 0",
+          "",
+          "[V4+ Styles]",
+          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+          "Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1",
+          "",
+          "[Events]",
+          "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        ].join("\n");
+
+        const events = scaled.map(e => {
+          const assText = e.text.replace(/\n/g, "\\N");
+          return `Dialogue: 0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0,0,0,,${assText}`;
+        }).join("\n");
+
+        return `${header}\n${events}\n`;
+      }
+
+      if (outFormat === "ssa") {
+        const header = [
+          "[Script Info]",
+          "ScriptType: v4.00",
+          "Collisions: Normal",
+          "",
+          "[V4 Styles]",
+          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding",
+          "Style: Default,Arial,20,16777215,65535,65535,-2147483648,0,0,1,2,1,2,10,10,18,0,1",
+          "",
+          "[Events]",
+          "Format: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        ].join("\n");
+
+        const events = scaled.map(e => {
+          const ssaText = e.text.replace(/\n/g, "\\N");
+          return `Dialogue: Marked=0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0000,0000,0000,,${ssaText}`;
+        }).join("\n");
+
+        return `${header}\n${events}\n`;
+      }
+
+      if (outFormat === "sub") {
+        const fps = Number(dstFps) || 23.976;
+        return scaled.map(e => {
+          const fStart = Math.round((e.startMs / 1000) * fps);
+          const fEnd = Math.round((e.endMs / 1000) * fps);
+          const subText = e.text.replace(/\n/g, "|");
+          return `{${fStart}}{${fEnd}}${subText}`;
+        }).join("\n") + "\n";
+      }
+
+      // Varsayılan SRT
+      return scaled.map((e, idx) => `${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}`).join("\n\n") + "\n";
+    }
+
+    // Metin çeviri fonksiyonu (Tüm dillerden tüm dillere)
+    async function translateChunk(text, sl, tl) {
+      if (!text.trim()) return text;
+      if (sl !== "auto" && sl === tl) return text;
+
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          return data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
+        }
+      } catch (_) {
+        // Yedek uç nokta denemesi
+      }
+
+      const fallbackSl = sl === "auto" ? "en" : sl;
+      const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
+      const fbRes = await fetch(fallbackUrl);
+      const fbData = await fbRes.json();
+      if (fbData && fbData.responseData && fbData.responseData.translatedText) {
+        return fbData.responseData.translatedText;
+      }
+      return text;
+    }
+
+    async function translateEntries(entries, sl, tl, onProgress) {
+      const DELIM = "\n<<<SEP>>>\n";
+      const batchSize = 18;
+      for (let i = 0; i < entries.length; i += batchSize) {
+        const slice = entries.slice(i, i + batchSize);
+        const joined = slice.map(item => item.text).join(DELIM);
+        let translatedJoined = await translateChunk(joined, sl, tl);
+        let parts = translatedJoined.split(/\n?\s*<<<\s*SEP\s*>>>\s*\n?/i);
+
+        if (parts.length !== slice.length) {
+          parts = [];
+          for (const item of slice) {
+            parts.push(await translateChunk(item.text, sl, tl));
+          }
+        }
+
+        for (let j = 0; j < slice.length; j++) {
+          entries[i + j].translatedText = (parts[j] || slice[j].text).trim();
+        }
+
+        const pct = Math.min(100, Math.round(((i + slice.length) / entries.length) * 100));
+        onProgress(pct, i + slice.length, entries.length);
+      }
+    }
+
+    translateBtn.addEventListener("click", async () => {
+      const pack = t();
+      if (!selectedFiles.length) {
+        alert(pack.alertNoFile);
+        return;
+      }
+
+      const sl = sourceLangSelect.value;
+      const tl = targetLangSelect.value;
+      const outFormat = document.getElementById("outputFormat").value;
+      const srcFps = document.getElementById("sourceFps").value;
+      const dstFps = document.getElementById("targetFps").value;
+
+      translateBtn.disabled = true;
+      statusBox.classList.add("show");
+      downloadList.innerHTML = "";
+      progressBar.style.width = "5%";
+      statusText.textContent = pack.readingFiles;
+
+      try {
+        for (const file of selectedFiles) {
+          if (file.name.toLowerCase().endsWith(".zip")) {
+            statusText.textContent = pack.zipNotice(file.name);
+            continue;
+          }
+
+          const rawText = await file.text();
+          const entries = parseSubtitleEntries(rawText, file.name, srcFps);
+
+          if (!entries.length) {
+            statusText.textContent = pack.noLines(file.name);
+            continue;
+          }
+
+          await translateEntries(entries, sl, tl, (pct, cur, tot) => {
+            progressBar.style.width = `${pct}%`;
+            statusText.textContent = t().progressLine(file.name, cur, tot);
+          });
+
+          const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          const outFileName = `${baseName}.${tl}.${outFormat}`;
+          const blob = new Blob([outputContent], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+
+          const row = document.createElement("div");
+          row.className = "download-item";
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "download-file-label";
+          labelSpan.title = outFileName;
+          labelSpan.textContent = outFileName;
+
+          const dlBtn = document.createElement("a");
+          dlBtn.href = url;
+          dlBtn.download = outFileName;
+          dlBtn.className = "download-btn";
+          dlBtn.textContent = t().downloadLabel;
+
+          row.appendChild(labelSpan);
+          row.appendChild(dlBtn);
+          downloadList.appendChild(row);
+        }
+
+        progressBar.style.width = "100%";
+        if (downloadList.children.length > 0) {
+          statusText.textContent = t().doneText;
+        }
+      } catch (err) {
+        statusText.textContent = t().errorText(err.message || err);
+      } finally {
+        translateBtn.disabled = false;
+      }
+    });
+
+    populateLanguages();
+    let initialMode = "auto";
+    try {
+      const savedMode = localStorage.getItem("subtitle_ui_lang_mode");
+      if (savedMode) initialMode = savedMode;
+    } catch (_) {}
+    applyUiLanguage(initialMode);
+  </script>
+</body>
+</html>
