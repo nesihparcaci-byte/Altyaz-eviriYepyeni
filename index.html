@@ -76,11 +76,21 @@
       box-shadow: var(--shadow);
     }
 
+    .header-card-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
     .brand-row {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      gap: 10px;
       margin-bottom: 14px;
+      width: 100%;
     }
 
     .badge-icon {
@@ -102,6 +112,7 @@
       font-weight: 800;
       line-height: 1.25;
       color: var(--text);
+      text-align: center;
     }
 
     .subtitle {
@@ -109,14 +120,17 @@
       color: var(--muted);
       margin-top: 3px;
       font-weight: 500;
+      text-align: center;
     }
 
     .toolbar-row {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 10px;
+      width: 100%;
     }
 
     .btn {
@@ -162,6 +176,7 @@
       color: var(--text);
       border: 1px solid #dbeafe;
       cursor: pointer;
+      text-align: center;
     }
 
     .btn-primary {
@@ -325,37 +340,6 @@
       font-size: 14.5px;
       color: var(--text);
       font-weight: 800;
-    }
-
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .chip-btn {
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      min-height: 26px;
-      transition: all 0.12s ease;
-    }
-
-    body[data-theme="dark"] .chip-btn {
-      background: var(--input-bg);
-      border-color: var(--border);
-    }
-
-    .chip-btn.active,
-    .chip-btn:hover {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
     }
 
     .lang-filter-input {
@@ -726,7 +710,7 @@
 <body data-theme="light">
   <div class="container">
     <!-- Top Header Card -->
-    <header class="card">
+    <header class="card header-card-inner">
       <div class="brand-row">
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
@@ -771,7 +755,6 @@
       <div class="lang-card">
         <div class="lang-card-header">
           <label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
-          <div class="quick-chips" id="sourceChips"></div>
         </div>
         <input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
         <select id="sourceLang" class="lang-list-box" size="5"></select>
@@ -780,7 +763,6 @@
       <div class="lang-card">
         <div class="lang-card-header">
           <label for="targetLang" id="targetLangLabel">Hedef Dil</label>
-          <div class="quick-chips" id="targetChips"></div>
         </div>
         <input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
         <select id="targetLang" class="lang-list-box" size="5"></select>
@@ -1032,8 +1014,6 @@
       { code: "yo", name: "🇳🇬 Yorùbá", trName: "🇳🇬 Yorubaca" },
       { code: "zu", name: "🇿🇦 isiZulu", trName: "🇿🇦 Zuluca" }
     ];
-
-    const QUICK_CODES = ["auto", "tr", "en", "fr", "de", "es", "it", "ru", "ja", "ar"];
 
     const UI_I18N = {
       tr: {
@@ -1506,8 +1486,6 @@
     const targetLangSelect = document.getElementById("targetLang");
     const sourceLangFilter = document.getElementById("sourceLangFilter");
     const targetLangFilter = document.getElementById("targetLangFilter");
-    const sourceChips = document.getElementById("sourceChips");
-    const targetChips = document.getElementById("targetChips");
     const uiLangSelect = document.getElementById("uiLangSelect");
     const themeToggleBtn = document.getElementById("themeToggleBtn");
     const brandBadge = document.getElementById("brandBadge");
@@ -1565,31 +1543,6 @@
         .trim();
     }
 
-    function renderQuickChips(container, selectEl, allowAuto) {
-      container.innerHTML = "";
-      QUICK_CODES.forEach(code => {
-        if (!allowAuto && code === "auto") return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip-btn" + (selectEl.value === code ? " active" : "");
-        btn.textContent = code === "auto" ? "AUTO" : code.toUpperCase();
-        btn.addEventListener("click", () => {
-          if (selectEl === sourceLangSelect) sourceLangFilter.value = "";
-          if (selectEl === targetLangSelect) targetLangFilter.value = "";
-          buildLanguageOptions(selectEl, "", allowAuto, code);
-          selectEl.value = code;
-          updateLanguageHeader();
-          syncAllChips();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function syncAllChips() {
-      renderQuickChips(sourceChips, sourceLangSelect, true);
-      renderQuickChips(targetChips, targetLangSelect, false);
-    }
-
     function buildLanguageOptions(selectEl, filterText, allowAuto, keepValue) {
       const query = String(filterText || "").trim().toLowerCase();
       const seen = new Set();
@@ -1635,7 +1588,6 @@
       } else if (selectEl.options.length > 0) {
         selectEl.selectedIndex = 0;
       }
-      syncAllChips();
     }
 
     function populateLanguages() {
@@ -1779,7 +1731,6 @@
       const targetCode = targetLangSelect.value || "tr";
       brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
       headerSubtitle.textContent = t("headerSubtitle");
-      syncAllChips();
     }
 
     function setInfoCenterOpen(isOpen) {
@@ -1860,7 +1811,6 @@
       updateLanguageHeader();
     });
 
-    sourceLangSelect.addEventListener("change", syncAllChips);
     targetLangSelect.addEventListener("change", updateLanguageHeader);
 
     selectFilesBtn.addEventListener("click", () => fileInput.click());
