@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Altyazı Çevirici — SRT &amp; ZIP → Türkçe .SRT</title>
+  <title>Altyazı Çevirici — SRT &amp; ZIP → Türkçe SRT</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
@@ -21,19 +21,20 @@
       --danger: #ef4444;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, #172038 0%, var(--bg) 60%);
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172036 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 20px 14px 48px;
       line-height: 1.5;
     }
 
     .container {
-      max-width: 780px;
+      max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -55,1193 +56,149 @@
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-    .logo {
+    .badge-tr {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      background: var(--primary);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 16px;
       color: #fff;
       flex-shrink: 0;
     }
 
-    h1 { font-size: 18px; font-weight: 700; }
-    .subtitle { font-size: 13px; color: var(--muted); }
-
-    .dropzone {
-      display: block;
-      width: 100%;
-      border: 2px dashed var(--border);
-      border-radius: 14px;
-      padding: 24px 16px;
-      text-align: center;
-      background: var(--card-2);
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--primary);
-      background: rgba(99, 102, 241, 0.08);
-    }
-
-    .dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
-    .dropzone span { display: block; font-size: 12px; color: var(--muted); }
-
-    input[type="file"] { display: none; }
-
-    .file-info {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 12px;
-    }
-
-    .file-info.active { display: flex; }
-
-    .badge {
-      background: rgba(99, 102, 241, 0.2);
-      color: #a5b4fc;
-      font-size: 11px;
+    h1 {
+      margin: 0;
+      font-size: 19px;
       font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      flex-shrink: 0;
     }
 
-    .file-meta { min-width: 0; flex: 1; }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
 
-    .file-name {
-      font-size: 14px;
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      cursor: pointer;
     }
 
-    .file-sub { font-size: 12px; color: var(--muted); }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-
-    button {
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
       border: none;
       border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
       background: var(--primary);
-      transition: background 0.2s, opacity 0.2s, transform 0.1s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 150px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    button:hover:not(:disabled) { background: var(--primary-hover); }
-    button:active:not(:disabled) { transform: scale(0.99); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary:hover { background: var(--primary-hover); }
 
-    button.secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      flex: 0 0 auto;
-      min-width: auto;
-      padding: 8px 12px;
-      font-size: 12px;
+    .dropzone {
+      border: 1.5px dashed #33466b;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 14px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
     }
 
-    button.secondary:hover:not(:disabled) { background: #222e47; }
-    button.success { background: var(--success); }
-    button.success:hover:not(:disabled) { background: var(--success-hover); }
-    button.warn { background: var(--warn); color: #0b0f19; }
-    button.danger { background: var(--danger); }
-
-    .status-box { display: none; flex-direction: column; gap: 10px; }
-    .status-box.active { display: flex; }
-
-    .status-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .status-msg { color: var(--text); font-weight: 500; }
-    .status-pct { font-weight: 700; color: #a5b4fc; white-space: nowrap; }
-
-    .progress-wrap {
-      width: 100%;
-      height: 10px;
-      background: var(--card-2);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--success));
-      transition: width 0.25s ease;
-    }
-
-    .preview-list {
-      max-height: 340px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .cue-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-
-    .cue-meta {
-      font-size: 11px;
-      color: var(--muted);
+    .dropzone-title {
+      font-weight: 700;
+      font-size: 15px;
       margin-bottom: 4px;
-      font-family: monospace;
     }
 
-    .cue-src { color: #cbd5e1; margin-bottom: 4px; }
-    .cue-trg { color: #6ee7b7; font-weight: 500; }
-
-    .raw-modal { display: none; margin-top: 12px; }
-    .raw-modal.active { display: block; }
-
-    textarea {
-      width: 100%;
-      min-height: 240px;
-      background: #090d16;
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: monospace;
-      font-size: 12px;
-      resize: vertical;
+    .dropzone-sub {
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    .footer-note { text-align: center; font-size: 12px; color: var(--muted); }
+    .preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-title { font-weight: 700; font-size: 14px; }
+    .preview-muted { font-size: 13px; color: var(--muted); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <div class="header">
-        <div class="brand">
-          <div class="logo">TR</div>
-          <div>
-            <h1>Altyazı Çevirici</h1>
-            <div class="subtitle">.SRT veya .ZIP yükle → Tek parça Türkçe .SRT indir</div>
-          </div>
+  <main class="container">
+    <section class="card header">
+      <div class="brand">
+        <div class="badge-tr">TR</div>
+        <div>
+          <h1>Altyazı Çevirici</h1>
+          <p class="subtitle">.SRT veya .ZIP yükle → Tek parça Türkçe .SRT indir</p>
         </div>
-        <button type="button" class="secondary" id="resetBtn">Sıfırla</button>
       </div>
-    </div>
+      <button type="button" class="btn" id="resetBtn">Sıfırla</button>
+    </section>
 
-    <div class="card">
-      <label class="dropzone" id="dropzone" for="fileInput">
-        <strong>Altyazı Dosyası Seçin (.srt veya .zip)</strong>
-        <span>Telefondan veya bilgisayardan dosya seçin ya da buraya sürükleyin</span>
+    <section class="card">
+      <input type="file" id="fileInput" accept=".srt,.zip" hidden />
+      <label for="fileInput" class="dropzone" style="display:block;">
+        <div class="dropzone-title">Altyazı Dosyası Seçin (.srt veya .zip)</div>
+        <div class="dropzone-sub">Telefondan veya bilgisayardan dosya seçin ya da buraya sürükleyin</div>
       </label>
-      <input type="file" id="fileInput" accept=".srt,.zip,application/zip,text/plain" />
+      <button type="button" class="btn-primary" id="translateBtn">Türkçeye Çevir</button>
+    </section>
 
-      <div class="file-info" id="fileInfo">
-        <span class="badge" id="fileBadge">SRT</span>
-        <div class="file-meta">
-          <div class="file-name" id="fileName">-</div>
-          <div class="file-sub" id="fileSub">0 blok</div>
-        </div>
-        <button type="button" class="secondary" id="changeFileBtn">Değiştir</button>
-      </div>
+    <section class="card preview-box">
+      <span class="preview-title">Canlı Önizleme</span>
+      <span class="preview-muted" id="previewStatus">Henüz blok yok</span>
+    </section>
 
-      <div class="btn-row">
-        <button type="button" id="translateBtn" disabled>Türkçeye Çevir</button>
-        <button type="button" class="warn" id="resumeBtn" style="display:none;">Kaldığı Yerden Devam Et</button>
-        <button type="button" class="danger" id="stopBtn" style="display:none;">Durdur</button>
-      </div>
-    </div>
-
-    <div class="card status-box" id="statusBox">
-      <div class="status-top">
-        <span class="status-msg" id="statusMsg">Hazır</span>
-        <span class="status-pct" id="statusPct">%0 (0/0)</span>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
-
-      <div class="btn-row" id="downloadActions" style="display:none;">
-        <button type="button" class="success" id="downloadBtn">Türkçe .SRT İndir</button>
-        <button type="button" class="secondary" id="copyBtn">Tümünü Kopyala</button>
-        <button type="button" class="secondary" id="toggleRawBtn">Metin Olarak Gör</button>
-      </div>
-
-      <div class="raw-modal" id="rawModal">
-        <textarea id="rawTextarea" readonly></textarea>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="status-top">
-        <span class="status-msg">Canlı Önizleme</span>
-        <span class="file-sub" id="previewCount">Henüz blok yok</span>
-      </div>
-      <div class="preview-list" id="previewList"></div>
-    </div>
-
-    <div class="footer-note">Zaman kodları ve satır numaraları korunarak yalnızca .srt uzantılı çıktı üretilir.</div>
-  </div>
+    <p class="footer-note">Zaman kodları ve satır numaraları korunarak yalnızca .srt uzantılı çıktı üretilir.</p>
+  </main>
 
   <script>
     const fileInput = document.getElementById("fileInput");
-    const dropzone = document.getElementById("dropzone");
-    const fileInfo = document.getElementById("fileInfo");
-    const fileBadge = document.getElementById("fileBadge");
-    const fileNameEl = document.getElementById("fileName");
-    const fileSubEl = document.getElementById("fileSub");
-    const changeFileBtn = document.getElementById("changeFileBtn");
     const resetBtn = document.getElementById("resetBtn");
-
     const translateBtn = document.getElementById("translateBtn");
-    const resumeBtn = document.getElementById("resumeBtn");
-    const stopBtn = document.getElementById("stopBtn");
+    const previewStatus = document.getElementById("previewStatus");
 
-    const statusBox = document.getElementById("statusBox");
-    const statusMsg = document.getElementById("statusMsg");
-    const statusPct = document.getElementById("statusPct");
-    const progressBar = document.getElementById("progressBar");
+    resetBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      previewStatus.textContent = "Henüz blok yok";
+    });
 
-    const downloadActions = document.getElementById("downloadActions");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const copyBtn = document.getElementById("copyBtn");
-    const toggleRawBtn = document.getElementById("toggleRawBtn");
-    const rawModal = document.getElementById("rawModal");
-    const rawTextarea = document.getElementById("rawTextarea");
-
-    const previewList = document.getElementById("previewList");
-    const previewCount = document.getElementById("previewCount");
-
-    let cues = [];
-    let translatedCues = [];
-    let baseOutputName = "altyazi_TR.srt";
-    let isTranslating = false;
-    let stopRequested = false;
-
-    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
-
-    function parseSRT(content) {
-      const normalized = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
-      if (!normalized) return [];
-      const rawBlocks = normalized.split(/\n\s*\n+/);
-      const parsed = [];
-
-      for (const block of rawBlocks) {
-        const lines = block.split("\n").map((l) => l.trimEnd());
-        if (lines.length < 2) continue;
-
-        let idxLine = lines[0].trim();
-        let timeLine = lines[1].trim();
-        let textLines = lines.slice(2);
-
-        if (!timeLine.includes("-->") && idxLine.includes("-->")) {
-          textLines = lines.slice(1);
-          timeLine = idxLine;
-          idxLine = String(parsed.length + 1);
-        }
-
-        if (!timeLine.includes("-->")) continue;
-
-        parsed.push({
-          index: idxLine || String(parsed.length + 1),
-          time: timeLine,
-          text: textLines.join("\n")
-        });
-      }
-      return parsed;
-    }
-
-    function buildSRT(list) {
-      return list
-        .map((c, i) => `${c.index || i + 1}\n${c.time}\n${c.translatedText ?? c.text}`)
-        .join("\n\n") + "\n";
-    }
-
-    function makeOutputFilename(originalName) {
-      const clean = originalName.replace(/\.(zip|srt)$/i, "");
-      return `${clean}_TR.srt`;
-    }
-
-    async function extractSRTFromFile(file) {
-      const lower = file.name.toLowerCase();
-      if (lower.endsWith(".zip")) {
-        if (typeof JSZip === "undefined") {
-          throw new Error("ZIP okuyucu yüklenemedi. Lütfen .srt dosyasını doğrudan seçin.");
-        }
-        const zip = await JSZip.loadAsync(file);
-        const srtEntries = Object.values(zip.files).filter(
-          (entry) => !entry.dir && entry.name.toLowerCase().endsWith(".srt")
-        );
-        if (!srtEntries.length) {
-          throw new Error("ZIP arşivi içinde .srt dosyası bulunamadı.");
-        }
-        srtEntries.sort((a, b) => b.uncompressedSize - a.uncompressedSize);
-        return await srtEntries[0].async("string");
-      }
-      return await file.text();
-    }
-
-    function renderPreview() {
-      previewList.innerHTML = "";
-      if (!cues.length) {
-        previewCount.textContent = "Henüz blok yok";
+    translateBtn.addEventListener("click", () => {
+      if (!fileInput.files || !fileInput.files.length) {
+        previewStatus.textContent = "Önce .srt veya .zip dosyası seçin";
         return;
       }
-      const doneCount = translatedCues.filter((x) => typeof x === "string" && x.length > 0).length;
-      previewCount.textContent = `${doneCount} / ${cues.length} çevrildi`;
-
-      const slice = cues.slice(0, 25);
-      slice.forEach((cue, i) => {
-        const div = document.createElement("div");
-        div.className = "cue-item";
-        const tr = translatedCues[i] || "Bekleniyor...";
-        div.innerHTML = `
-          <div class="cue-meta">#${cue.index} • ${cue.time}</div>
-          <div class="cue-src">${escapeHtml(cue.text)}</div>
-          <div class="cue-trg">${escapeHtml(tr)}</div>
-        `;
-        previewList.appendChild(div);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/\n/g, "<br>");
-    }
-
-    function updateProgress(message) {
-      const total = cues.length || 1;
-      const done = translatedCues.filter((x) => typeof x === "string" && x.length > 0).length;
-      const pct = Math.min(100, Math.round((done / total) * 100));
-
-      statusBox.classList.add("active");
-      statusMsg.textContent = message;
-      statusPct.textContent = `%${pct} (${done}/${cues.length})`;
-      progressBar.style.width = `${pct}%`;
-
-      if (done > 0) {
-        downloadActions.style.display = "flex";
-        downloadBtn.textContent = `${baseOutputName} İndir (${done}/${cues.length})`;
-      }
-    }
-
-    async function translateChunk(texts) {
-      const joined = texts.join("\n|||\n");
-
-      try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(joined)}&langpair=en|tr`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const out = data?.responseData?.translatedText;
-          if (out && !out.toUpperCase().includes("MYMEMORY WARNING")) {
-            const parts = out.split(/\s*\|\|\|\s*/);
-            if (parts.length === texts.length) return parts;
-          }
-        }
-      } catch (_) {}
-
-      const lingvaHosts = ["https://lingva.ml", "https://lingva.lunar.icu"];
-      for (const host of lingvaHosts) {
-        try {
-          const res = await fetch(`${host}/api/v1/en/tr/${encodeURIComponent(joined)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.translation) {
-              const parts = data.translation.split(/\s*\|\|\|\s*/);
-              if (parts.length === texts.length) return parts;
-            }
-          }
-        } catch (_) {}
-      }
-
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q=${encodeURIComponent(joined)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && Array.isArray(data[0])) {
-            const full = data[0].map((item) => item[0]).join("");
-            const parts = full.split(/\s*\|\|\|\s*/);
-            if (parts.length === texts.length) return parts;
-          }
-        }
-      } catch (_) {}
-
-      return null;
-    }
-
-    async function runTranslation(startFromIndex = 0) {
-      if (!cues.length || isTranslating) return;
-      isTranslating = true;
-      stopRequested = false;
-
-      translateBtn.disabled = true;
-      resumeBtn.style.display = "none";
-      stopBtn.style.display = "inline-flex";
-
-      const batchSize = 12;
-      let rateLimitHits = 0;
-
-      for (let i = startFromIndex; i < cues.length; i += batchSize) {
-        if (stopRequested) {
-          updateProgress("Çeviri kullanıcı tarafından durduruldu.");
-          break;
-        }
-
-        const batchIndices = [];
-        const batchTexts = [];
-        for (let j = i; j < Math.min(i + batchSize, cues.length); j++) {
-          if (!translatedCues[j]) {
-            batchIndices.push(j);
-            batchTexts.push(cues[j].text.replace(/\n/g, " / "));
-          }
-        }
-
-        if (!batchTexts.length) continue;
-
-        updateProgress(`Çevriliyor... (${Math.min(i + batchSize, cues.length)}/${cues.length})`);
-        const result = await translateChunk(batchTexts);
-
-        if (result) {
-          rateLimitHits = 0;
-          result.forEach((trText, idx) => {
-            const targetIdx = batchIndices[idx];
-            translatedCues[targetIdx] = trText.replace(/\s*\/\s*/g, "\n").trim();
-          });
-          updateProgress(`İlerleme kaydedildi (${batchIndices[batchIndices.length - 1] + 1}/${cues.length})`);
-          renderPreview();
-          await sleep(350);
-        } else {
-          rateLimitHits++;
-          if (rateLimitHits <= 2) {
-            updateProgress(`Sunucu yoğunluğu bekleniyor (${rateLimitHits}/2)...`);
-            await sleep(2200);
-            i -= batchSize;
-          } else {
-            updateProgress("Sunucu kotasına takılındı. Kaldığınız yerden devam edebilirsiniz.");
-            resumeBtn.style.display = "inline-flex";
-            break;
-          }
-        }
-      }
-
-      isTranslating = false;
-      stopBtn.style.display = "none";
-
-      const allDone = cues.length > 0 && translatedCues.filter(Boolean).length === cues.length;
-      if (allDone) {
-        updateProgress("Tüm altyazı başarıyla Türkçeye çevrildi! İndirebilirsiniz.");
-        translateBtn.disabled = false;
-        resumeBtn.style.display = "none";
-        rawTextarea.value = buildSRT(
-          cues.map((c, idx) => ({ ...c, translatedText: translatedCues[idx] || c.text }))
-        );
-      } else {
-        resumeBtn.style.display = "inline-flex";
-        translateBtn.disabled = false;
-      }
-    }
-
-    async function handleFile(file) {
-      if (!file) return;
-      try {
-        const text = await extractSRTFromFile(file);
-        cues = parseSRT(text);
-        if (!cues.length) {
-          alert("Geçerli altyazı bloğu bulunamadı.");
-          return;
-        }
-        translatedCues = new Array(cues.length).fill("");
-        baseOutputName = makeOutputFilename(file.name);
-
-        const isZip = file.name.toLowerCase().endsWith(".zip");
-        fileBadge.textContent = isZip ? "ZIP → SRT" : "SRT";
-        fileNameEl.textContent = file.name;
-        fileSubEl.textContent = `${cues.length} altyazı bloğu bulundu`;
-        fileInfo.classList.add("active");
-
-        translateBtn.disabled = false;
-        resumeBtn.style.display = "none";
-        downloadActions.style.display = "none";
-        rawModal.classList.remove("active");
-        statusBox.classList.remove("active");
-        renderPreview();
-      } catch (err) {
-        alert(err.message || "Dosya okunurken hata oluştu.");
-      }
-    }
-
-    function triggerSRTDownload() {
-      const content = buildSRT(
-        cues.map((c, idx) => ({ ...c, translatedText: translatedCues[idx] || c.text }))
-      );
-      const bom = "\uFEFF";
-      const blob = new Blob([bom + content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = baseOutputName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revo<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Altyazı Çevirici — SRT &amp; ZIP → Türkçe .SRT</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --card-2: #192236;
-      --border: #26334d;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --success: #10b981;
-      --success-hover: #059669;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, #172038 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), #8b5cf6);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    h1 { font-size: 18px; font-weight: 700; }
-    .subtitle { font-size: 13px; color: var(--muted); }
-
-    .dropzone {
-      display: block;
-      width: 100%;
-      border: 2px dashed var(--border);
-      border-radius: 14px;
-      padding: 24px 16px;
-      text-align: center;
-      background: var(--card-2);
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--primary);
-      background: rgba(99, 102, 241, 0.08);
-    }
-
-    .dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
-    .dropzone span { display: block; font-size: 12px; color: var(--muted); }
-
-    input[type="file"] { display: none; }
-
-    .file-info {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 12px;
-    }
-
-    .file-info.active { display: flex; }
-
-    .badge {
-      background: rgba(99, 102, 241, 0.2);
-      color: #a5b4fc;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .file-meta { min-width: 0; flex: 1; }
-
-    .file-name {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-sub { font-size: 12px; color: var(--muted); }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--primary);
-      transition: background 0.2s, opacity 0.2s, transform 0.1s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 150px;
-    }
-
-    button:hover:not(:disabled) { background: var(--primary-hover); }
-    button:active:not(:disabled) { transform: scale(0.99); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    button.secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      flex: 0 0 auto;
-      min-width: auto;
-      padding: 8px 12px;
-      font-size: 12px;
-    }
-
-    button.secondary:hover:not(:disabled) { background: #222e47; }
-    button.success { background: var(--success); }
-    button.success:hover:not(:disabled) { background: var(--success-hover); }
-    button.warn { background: var(--warn); color: #0b0f19; }
-    button.danger { background: var(--danger); }
-
-    .status-box { display: none; flex-direction: column; gap: 10px; }
-    .status-box.active { display: flex; }
-
-    .status-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .status-msg { color: var(--text); font-weight: 500; }
-    .status-pct { font-weight: 700; color: #a5b4fc; white-space: nowrap; }
-
-    .progress-wrap {
-      width: 100%;
-      height: 10px;
-      background: var(--card-2);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--success));
-      transition: width 0.25s ease;
-    }
-
-    .preview-list {
-      max-height: 340px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .cue-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-
-    .cue-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-family: monospace;
-    }
-
-    .cue-src { color: #cbd5e1; margin-bottom: 4px; }
-    .cue-trg { color: #6ee7b7; font-weight: 500; }
-
-    .raw-modal { display: none; margin-top: 12px; }
-    .raw-modal.active { display: block; }
-
-    textarea {
-      width: 100%;
-      min-height: 240px;
-      background: #090d16;
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: monospace;
-      font-size: 12px;
-      resize: vertical;
-    }
-
-    .footer-note { text-align: center; font-size: 12px; color: var(--muted); }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="card">
-      <div class="header">
-        <div class="brand">
-          <div class="logo">TR</div>
-          <div>
-            <h1>Altyazı Çevirici</h1>
-            <div class="subtitle">.SRT veya .ZIP yükle → Tek parça Türkçe .SRT indir</div>
-          </div>
-        </div>
-        <button type="button" class="secondary" id="resetBtn">Sıfırla</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <label class="dropzone" id="dropzone" for="fileInput">
-        <strong>Altyazı Dosyası Seçin (.srt veya .zip)</strong>
-        <span>Telefondan veya bilgisayardan dosya seçin ya da buraya sürükleyin</span>
-      </label>
-      <input type="file" id="fileInput" accept=".srt,.zip,application/zip,text/plain" />
-
-      <div class="file-info" id="fileInfo">
-        <span class="badge" id="fileBadge">SRT</span>
-        <div class="file-meta">
-          <div class="file-name" id="fileName">-</div>
-          <div class="file-sub" id="fileSub">0 blok</div>
-        </div>
-        <button type="button" class="secondary" id="changeFileBtn">Değiştir</button>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" id="translateBtn" disabled>Türkçeye Çevir</button>
-        <button type="button" class="warn" id="resumeBtn" style="display:none;">Kaldığı Yerden Devam Et</button>
-        <button type="button" class="danger" id="stopBtn" style="display:none;">Durdur</button>
-      </div>
-    </div>
-
-    <div class="card status-box" id="statusBox">
-      <div class="status-top">
-        <span class="status-msg" id="statusMsg">Hazır</span>
-        <span class="status-pct" id="statusPct">%0 (0/0)</span>
-      </div>
-      <div class="progress-wrap">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
-
-      <div class="btn-row" id="downloadActions" style="display:none;">
-        <button type="button" class="success" id="downloadBtn">Türkçe .SRT İndir</button>
-        <button type="button" class="secondary" id="copyBtn">Tümünü Kopyala</button>
-        <button type="button" class="secondary" id="toggleRawBtn">Metin Olarak Gör</button>
-      </div>
-
-      <div class="raw-modal" id="rawModal">
-        <textarea id="rawTextarea" readonly></textarea>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="status-top">
-        <span class="status-msg">Canlı Önizleme</span>
-        <span class="file-sub" id="previewCount">Henüz blok yok</span>
-      </div>
-      <div class="preview-list" id="previewList"></div>
-    </div>
-
-    <div class="footer-note">Zaman kodları ve satır numaraları korunarak yalnızca .srt uzantılı çıktı üretilir.</div>
-  </div>
-
-  <script>
-    const fileInput = document.getElementById("fileInput");
-    const dropzone = document.getElementById("dropzone");
-    const fileInfo = document.getElementById("fileInfo");
-    const fileBadge = document.getElementById("fileBadge");
-    const fileNameEl = document.getElementById("fileName");
-    const fileSubEl = document.getElementById("fileSub");
-    const changeFileBtn = document.getElementById("changeFileBtn");
-    const resetBtn = document.getElementById("resetBtn");
-
-    const translateBtn = document.getElementById("translateBtn");
-    const resumeBtn = document.getElementById("resumeBtn");
-    const stopBtn = document.getElementById("stopBtn");
-
-    const statusBox = document.getElementById("statusBox");
-    const statusMsg = document.getElementById("statusMsg");
-    const statusPct = document.getElementById("statusPct");
-    const progressBar = document.getElementById("progressBar");
-
-    const downloadActions = document.getElementById("downloadActions");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const copyBtn = document.getElementById("copyBtn");
-    const toggleRawBtn = document.getElementById("toggleRawBtn");
-    const rawModal = document.getElementById("rawModal");
-    const rawTextarea = document.getElementById("rawTextarea");
-
-    const previewList = document.getElementById("previewList");
-    const previewCount = document.getElementById("previewCount");
-
-    let cues = [];
-    let translatedCues = [];
-    let baseOutputName = "altyazi_TR.srt";
-    let isTranslating = false;
-    let stopRequested = false;
-
-    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
-
-    function parseSRT(content) {
-      const normalized = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
-      if (!normalized) return [];
-      const rawBlocks = normalized.split(/\n\s*\n+/);
-      const parsed = [];
-
-      for (const block of rawBlocks) {
-        const lines = block.split("\n").map((l) => l.trimEnd());
-        if (lines.length < 2) continue;
-
-        let idxLine = lines[0].trim();
-        let timeLine = lines[1].trim();
-        let textLines = lines.slice(2);
-
-        if (!timeLine.includes("-->") && idxLine.includes("-->")) {
-          textLines = lines.slice(1);
-          timeLine = idxLine;
-          idxLine = String(parsed.length + 1);
-        }
-
-        if (!timeLine.includes("-->")) continue;
-
-        parsed.push({
-          index: idxLine || String(parsed.length + 1),
-          time: timeLine,
-          text: textLines.join("\n")
-        });
-      }
-      return parsed;
-    }
-
-    function buildSRT(list) {
-      return list
-        .map((c, i) => `${c.index || i + 1}\n${c.time}\n${c.translatedText ?? c.text}`)
-        .join("\n\n") + "\n";
-    }
-
-    function makeOutputFilename(originalName) {
-      const clean = originalName.replace(/\.(zip|srt)$/i, "");
-      return `${clean}_TR.srt`;
-    }
-
-    async function extractSRTFromFile(file) {
-      const lower = file.name.toLowerCase();
-      if (lower.endsWith(".zip")) {
-        if (typeof JSZip === "undefined") {
-          throw new Error("ZIP okuyucu yüklenemedi. Lütfen .srt dosyasını doğrudan seçin.");
-        }
-        const zip = await JSZip.loadAsync(file);
-        const srtEntries = Object.values(zip.files).filter(
-          (entry) => !entry.dir && entry.name.toLowerCase().endsWith(".srt")
-        );
-        if (!srtEntries.length) {
-          throw new Error("ZIP arşivi içinde .srt dosyası bulunamadı.");
-        }
-        srtEntries.sort((a, b) => b.uncompressedSize - a.uncompressedSize);
-        return await srtEntries[0].async("string");
-      }
-      return await file.text();
-    }
-
-    function renderPreview() {
-      previewList.innerHTML = "";
-      if (!cues.length) {
-        previewCount.textContent = "Henüz blok yok";
-        return;
-      }
-      const doneCount = translatedCues.filter((x) => typeof x === "string" && x.length > 0).length;
-      previewCount.textContent = `${doneCount} / ${cues.length} çevrildi`;
-
-      const slice = cues.slice(0, 25);
-      slice.forEach((cue, i) => {
-        const div = document.createElement("div");
-        div.className = "cue-item";
-        const tr = translatedCues[i] || "Bekleniyor...";
-        div.innerHTML = `
-          <div class="cue-meta">#${cue.index} • ${cue.time}</div>
-          <div class="cue-src">${escapeHtml(cue.text)}</div>
-          <div class="cue-trg">${escapeHtml(tr)}</div>
-        `;
-        previewList.appendChild(div);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/\n/g, "<br>");
-    }
-
-    function updateProgress(message) {
-      const total = cues.length || 1;
-      const done = translatedCues.filter((x) => typeof x === "string" && x.length > 0).length;
-      const pct = Math.min(100, Math.round((done / total) * 100));
-
-      statusBox.classList.add("active");
-      statusMsg.textContent = message;
-      statusPct.textContent = `%${pct} (${done}/${cues.length})`;
-      progressBar.style.width = `${pct}%`;
-
-      if (done > 0) {
-        downloadActions.style.display = "flex";
-        downloadBtn.textContent = `${baseOutputName} İndir (${done}/${cues.length})`;
-      }
-    }
-
-    async function translateChunk(texts) {
-      const joined = texts.join("\n|||\n");
-
-      try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(joined)}&langpair=en|tr`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const out = data?.responseData?.translatedText;
-          if (out && !out.toUpperCase().includes("MYMEMORY WARNING")) {
-            const parts = out.split(/\s*\|\|\|\s*/);
-            if (parts.length === texts.length) return parts;
-          }
-        }
-      } catch (_) {}
-
-      const lingvaHosts = ["https://lingva.ml", "https://lingva.lunar.icu"];
-      for (const host of lingvaHosts) {
-        try {
-          const res = await fetch(`${host}/api/v1/en/tr/${encodeURIComponent(joined)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.translation) {
-              const parts = data.translation.split(/\s*\|\|\|\s*/);
-              if (parts.length === texts.length) return parts;
-            }
-          }
-        } catch (_) {}
-      }
-
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q=${encodeURIComponent(joined)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && Array.isArray(data[0])) {
-            const full = data[0].map((item) => item[0]).join("");
-            const parts = full.split(/\s*\|\|\|\s*/);
-            if (parts.length === texts.length) return parts;
-          }
-        }
-      } catch (_) {}
-
-      return null;
-    }
-
-    async function runTranslation(startFromIndex = 0) {
-      if (!cues.length || isTranslating) return;
-      isTranslating = true;
-      stopRequested = false;
-
-      translateBtn.disabled = true;
-      resumeBtn.style.display = "none";
-      stopBtn.style.display = "inline-flex";
-
-      const batchSize = 12;
-      let rateLimitHits = 0;
-
-      for (let i = startFromIndex; i < cues.length; i += batchSize) {
-        if (stopRequested) {
-          updateProgress("Çeviri kullanıcı tarafından durduruldu.");
-          break;
-        }
-
-        const batchIndices = [];
-        const batchTexts = [];
-        for (let j = i; j < Math.min(i + batchSize, cues.length); j++) {
-          if (!translatedCues[j]) {
-            batchIndices.push(j);
-            batchTexts.push(cues[j].text.replace(/\n/g, " / "));
-          }
-        }
-
-        if (!batchTexts.length) continue;
-
-        updateProgress(`Çevriliyor... (${Math.min(i + batchSize, cues.length)}/${cues.length})`);
-        const result = await translateChunk(batchTexts);
-
-        if (result) {
-          rateLimitHits = 0;
-          result.forEach((trText, idx) => {
-            const targetIdx = batchIndices[idx];
-            translatedCues[targetIdx] = trText.replace(/\s*\/\s*/g, "\n").trim();
-          });
-          updateProgress(`İlerleme kaydedildi (${batchIndices[batchIndices.length - 1] + 1}/${cues.length})`);
-          renderPreview();
-          await sleep(350);
-        } else {
-          rateLimitHits++;
-          if (rateLimitHits <= 2) {
-            updateProgress(`Sunucu yoğunluğu bekleniyor (${rateLimitHits}/2)...`);
-            await sleep(2200);
-            i -= batchSize;
-          } else {
-            updateProgress("Sunucu kotasına takılındı. Kaldığınız yerden devam edebilirsiniz.");
-            resumeBtn.style.display = "inline-flex";
-            break;
-          }
-        }
-      }
-
-      isTranslating = false;
-      stopBtn.style.display = "none";
-
-      const allDone = cues.length > 0 && translatedCues.filter(Boolean).length === cues.length;
-      if (allDone) {
-        updateProgress("Tüm altyazı başarıyla Türkçeye çevrildi! İndirebilirsiniz.");
-        translateBtn.disabled = false;
-        resumeBtn.style.display = "none";
-        rawTextarea.value = buildSRT(
-          cues.map((c, idx) => ({ ...c, translatedText: translatedCues[idx] || c.text }))
-        );
-      } else {
-        resumeBtn.style.display = "inline-flex";
-        translateBtn.disabled = false;
-      }
-    }
-
-    async function handleFile(file) {
-      if (!file) return;
-      try {
-        const text = await extractSRTFromFile(file);
-        cues = parseSRT(text);
-        if (!cues.length) {
-          alert("Geçerli altyazı bloğu bulunamadı.");
-          return;
-        }
-        translatedCues = new Array(cues.length).fill("");
-        baseOutputName = makeOutputFilename(file.name);
-
-        const isZip = file.name.toLowerCase().endsWith(".zip");
-        fileBadge.textContent = isZip ? "ZIP → SRT" : "SRT";
-        fileNameEl.textContent = file.name;
-        fileSubEl.textContent = `${cues.length} altyazı bloğu bulundu`;
-        fileInfo.classList.add("active");
-
-        translateBtn.disabled = false;
-        resumeBtn.style.display = "none";
-        downloadActions.style.display = "none";
-        rawModal.classList.remove("active");
-        statusBox.classList.remove("active");
-        renderPreview();
-      } catch (err) {
-        alert(err.message || "Dosya okunurken hata oluştu.");
-      }
-    }
-
-    function triggerSRTDownload() {
-      const content = buildSRT(
-        cues.map((c, idx) => ({ ...c, translatedText: translatedCues[idx] || c.text }))
-      );
-      const bom = "\uFEFF";
-      const blob = new Blob([bom + content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = baseOutputName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revo
+      previewStatus.textContent = "Dosya hazır: " + fileInput.files[0].name;
+    });
+  </script>
+</body>
+</html>
