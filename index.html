@@ -118,22 +118,11 @@
     .btn-success:hover { background: var(--success-hover); }
 
     .dropzone {
-      position: relative;
       border: 1.5px dashed #33466b;
       background: rgba(15, 23, 42, 0.55);
       border-radius: 14px;
       padding: 26px 16px;
       text-align: center;
-      cursor: pointer;
-      display: block;
-    }
-
-    .dropzone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
       cursor: pointer;
     }
 
@@ -164,140 +153,4 @@
       margin-bottom: 10px;
     }
 
-    .preview-title { font-weight: 700; font-size: 14px; }
-    .preview-muted { font-size: 13px; color: var(--muted); }
-
-    .preview-area {
-      width: 100%;
-      min-height: 160px;
-      max-height: 300px;
-      background: #0d1320;
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
-      resize: vertical;
-      display: none;
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-  </style>
-</head>
-<body>
-  <main class="container">
-    <section class="card header">
-      <div class="brand">
-        <div class="badge-tr">TR</div>
-        <div>
-          <h1>Altyazı Çevirici</h1>
-          <p class="subtitle">.SRT veya .ZIP yükle → Tek parça Türkçe .SRT indir</p>
-        </div>
-      </div>
-      <button type="button" class="btn" id="resetBtn">Sıfırla</button>
-    </section>
-
-    <section class="card">
-      <label class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" accept=".srt,.zip,application/zip,text/plain" />
-        <div class="dropzone-title">Altyazı Dosyası Seçin (.srt veya .zip)</div>
-        <div class="dropzone-sub">Telefondan veya bilgisayardan dosya seçin ya da buraya sürükleyin</div>
-        <div class="file-pill" id="fileNameLabel"></div>
-      </label>
-
-      <button type="button" class="btn-primary" id="translateBtn">Türkçeye Çevir</button>
-      <button type="button" class="btn-warn" id="resumeBtn">Kaldığı Yerden Devam Et</button>
-      <button type="button" class="btn-success" id="downloadBtn">Türkçe .SRT İndir</button>
-    </section>
-
-    <section class="card">
-      <div class="preview-header">
-        <span class="preview-title">Canlı Önizleme</span>
-        <span class="preview-muted" id="previewStatus">Henüz blok yok</span>
-      </div>
-      <textarea class="preview-area" id="previewText" readonly></textarea>
-    </section>
-
-    <p class="footer-note">Zaman kodları ve satır numaraları korunarak yalnızca .srt uzantılı çıktı üretilir.</p>
-  </main>
-
-  <script>
-    const fileInput = document.getElementById("fileInput");
-    const dropzone = document.getElementById("dropzone");
-    const fileNameLabel = document.getElementById("fileNameLabel");
-    const resetBtn = document.getElementById("resetBtn");
-    const translateBtn = document.getElementById("translateBtn");
-    const resumeBtn = document.getElementById("resumeBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const previewStatus = document.getElementById("previewStatus");
-    const previewText = document.getElementById("previewText");
-
-    let selectedFile = null;
-    let parsedBlocks = [];
-    let translatedBlocks = [];
-    let nextBlockIndex = 0;
-    let translatedSrtContent = "";
-    let outputFileName = "altyazi_tr.srt";
-    let isTranslating = false;
-    let activeController = null;
-
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-    async function fetchWithTimeout(url, timeoutMs = 6500) {
-      const controller = new AbortController();
-      activeController = controller;
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-        if (activeController === controller) activeController = null;
-      }
-    }
-
-    function refreshPreview() {
-      translatedSrtContent = translatedBlocks.join("\n\n") + (translatedBlocks.length ? "\n" : "");
-      previewText.value = translatedSrtContent.slice(-3000);
-      previewText.scrollTop = previewText.scrollHeight;
-    }
-
-    function resetState() {
-      isTranslating = false;
-      if (activeController) {
-        try { activeController.abort(); } catch (_) {}
-        activeController = null;
-      }
-      parsedBlocks = [];
-      translatedBlocks = [];
-      nextBlockIndex = 0;
-      translatedSrtContent = "";
-      resumeBtn.style.display = "none";
-      downloadBtn.style.display = "none";
-      translateBtn.disabled = false;
-    }
-
-    function handleFileSelection(file) {
-      if (!file) return;
-      resetState();
-      selectedFile = file;
-      previewText.style.display = "none";
-      previewText.value = "";
-      fileNameLabel.textContent = "Seçilen: " + file.name;
-      previewStatus.textContent = "Çeviriye hazır";
-    }
-
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleFileSelection(e.target.files[0]);
-      }
-    });
-
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone
+    .preview-title { font-weight: 700
