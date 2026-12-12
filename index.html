@@ -97,6 +97,45 @@
       cursor: pointer;
     }
 
+    .picker-box {
+      border: 1.5px dashed #33466b;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .picker-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .picker-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .file-input {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      background: #0d1320;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .file-pill {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #a5b4fc;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
     .btn-primary, .btn-success, .btn-warn {
       width: 100%;
       margin-top: 12px;
@@ -117,34 +156,6 @@
     .btn-success { background: var(--success); display: none; }
     .btn-success:hover { background: var(--success-hover); }
 
-    .dropzone {
-      border: 1.5px dashed #33466b;
-      background: rgba(15, 23, 42, 0.55);
-      border-radius: 14px;
-      padding: 26px 16px;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .dropzone-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-
-    .dropzone-sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .file-pill {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #a5b4fc;
-      font-weight: 600;
-      word-break: break-all;
-    }
-
     .preview-header {
       display: flex;
       align-items: center;
@@ -153,4 +164,327 @@
       margin-bottom: 10px;
     }
 
-    .preview-title { font-weight: 700
+    .preview-title { font-weight: 700; font-size: 14px; }
+    .preview-muted { font-size: 13px; color: var(--muted); }
+
+    .preview-area {
+      width: 100%;
+      min-height: 160px;
+      max-height: 300px;
+      background: #0d1320;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      resize: vertical;
+      display: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card header">
+      <div class="brand">
+        <div class="badge-tr">TR</div>
+        <div>
+          <h1>Altyazı Çevirici</h1>
+          <p class="subtitle">.SRT veya .ZIP yükle → Tek parça Türkçe .SRT indir</p>
+        </div>
+      </div>
+      <button type="button" class="btn" id="resetBtn">Sıfırla</button>
+    </section>
+
+    <section class="card">
+      <div class="picker-box">
+        <div class="picker-title">Altyazı Dosyası Seçin (.srt veya .zip)</div>
+        <div class="picker-sub">Aşağıdaki alandan doğrudan dosya seçebilirsiniz</div>
+        <input type="file" class="file-input" id="fileInput" accept="*/*" />
+        <div class="file-pill" id="fileNameLabel"></div>
+      </div>
+
+      <button type="button" class="btn-primary" id="translateBtn">Türkçeye Çevir</button>
+      <button type="button" class="btn-warn" id="resumeBtn">Kaldığı Yerden Devam Et</button>
+      <button type="button" class="btn-success" id="downloadBtn">Türkçe .SRT İndir</button>
+    </section>
+
+    <section class="card">
+      <div class="preview-header">
+        <span class="preview-title">Canlı Önizleme</span>
+        <span class="preview-muted" id="previewStatus">Henüz blok yok</span>
+      </div>
+      <textarea class="preview-area" id="previewText" readonly></textarea>
+    </section>
+
+    <p class="footer-note">Zaman kodları ve satır numaraları korunarak yalnızca .srt uzantılı çıktı üretilir.</p>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const resetBtn = document.getElementById("resetBtn");
+    const translateBtn = document.getElementById("translateBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const previewStatus = document.getElementById("previewStatus");
+    const previewText = document.getElementById("previewText");
+
+    let selectedFile = null;
+    let parsedBlocks = [];
+    let translatedBlocks = [];
+    let nextBlockIndex = 0;
+    let translatedSrtContent = "";
+    let outputFileName = "altyazi_tr.srt";
+    let isTranslating = false;
+    let activeController = null;
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function fetchWithTimeout(url, timeoutMs = 6500) {
+      const controller = new AbortController();
+      activeController = controller;
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+        if (activeController === controller) activeController = null;
+      }
+    }
+
+    function refreshPreview() {
+      translatedSrtContent = translatedBlocks.join("\n\n") + (translatedBlocks.length ? "\n" : "");
+      previewText.value = translatedSrtContent.slice(-3000);
+      previewText.scrollTop = previewText.scrollHeight;
+    }
+
+    function resetState() {
+      isTranslating = false;
+      if (activeController) {
+        try { activeController.abort(); } catch (_) {}
+        activeController = null;
+      }
+      parsedBlocks = [];
+      translatedBlocks = [];
+      nextBlockIndex = 0;
+      translatedSrtContent = "";
+      resumeBtn.style.display = "none";
+      downloadBtn.style.display = "none";
+      translateBtn.disabled = false;
+    }
+
+    function onFileChosen() {
+      const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (!file) return;
+      resetState();
+      selectedFile = file;
+      previewText.style.display = "none";
+      previewText.value = "";
+      fileNameLabel.textContent = "Seçilen: " + file.name;
+      previewStatus.textContent = "Çeviriye hazır";
+    }
+
+    fileInput.addEventListener("change", onFileChosen);
+    fileInput.addEventListener("input", onFileChosen);
+
+    resetBtn.addEventListener("click", () => {
+      resetState();
+      fileInput.value = "";
+      selectedFile = null;
+      fileNameLabel.textContent = "";
+      previewText.value = "";
+      previewText.style.display = "none";
+      previewStatus.textContent = "Henüz blok yok";
+    });
+
+    async function extractSrtTexts(file) {
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".zip")) {
+        if (typeof JSZip === "undefined") {
+          throw new Error("ZIP kütüphanesi yüklenemedi.");
+        }
+        const zip = await JSZip.loadAsync(file);
+        const srtEntries = [];
+        zip.forEach((relativePath, entry) => {
+          if (!entry.dir && relativePath.toLowerCase().endsWith(".srt")) {
+            srtEntries.push({ name: relativePath, entry });
+          }
+        });
+        srtEntries.sort((a, b) => a.name.localeCompare(b.name));
+        if (!srtEntries.length) {
+          throw new Error("ZIP içinde .srt dosyası bulunamadı.");
+        }
+        const contents = [];
+        for (const item of srtEntries) {
+          contents.push(await item.entry.async("string"));
+        }
+        outputFileName = file.name.replace(/\.zip$/i, "_tr.srt");
+        return contents.join("\n\n");
+      }
+
+      outputFileName = file.name.replace(/\.srt$/i, "") + "_tr.srt";
+      return await file.text();
+    }
+
+    function parseSrtBlocks(rawText) {
+      const normalized = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+      const rawBlocks = normalized.split(/\n\s*\n/);
+      const blocks = [];
+
+      for (const raw of rawBlocks) {
+        const lines = raw.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+        if (lines.length >= 2) {
+          const timeIndex = lines.findIndex((l) => l.includes("-->"));
+          if (timeIndex !== -1) {
+            const indexLine = timeIndex > 0 ? lines[timeIndex - 1] : String(blocks.length + 1);
+            const timeLine = lines[timeIndex];
+            const textLines = lines.slice(timeIndex + 1);
+            if (textLines.length > 0) {
+              blocks.push({
+                index: indexLine,
+                time: timeLine,
+                text: textLines.join("\n")
+              });
+            }
+          }
+        }
+      }
+      return blocks;
+    }
+
+    async function translateWithGoogle(text) {
+      const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=" + encodeURIComponent(text);
+      const res = await fetchWithTimeout(url, 6500);
+      if (!res.ok) throw new Error("Google çeviri yanıt vermedi");
+      const data = await res.json();
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        const out = data[0].map((part) => (Array.isArray(part) && part[0] ? part[0] : "")).join("");
+        if (out.trim()) return out.trim();
+      }
+      throw new Error("Boş Google çevirisi");
+    }
+
+    async function translateWithMyMemory(text) {
+      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|tr";
+      const res = await fetchWithTimeout(url, 6500);
+      if (!res.ok) throw new Error("MyMemory yanıt vermedi");
+      const data = await res.json();
+      const translated = data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
+      if (translated && !translated.toUpperCase().includes("MYMEMORY WARNING")) {
+        return translated.trim();
+      }
+      throw new Error("MyMemory sınır/uyarı döndü");
+    }
+
+    async function translateBlockText(text) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          return await translateWithGoogle(text);
+        } catch (_) {
+          try {
+            return await translateWithMyMemory(text);
+          } catch (__) {
+            if (attempt < 2) await sleep(300 * (attempt + 1));
+          }
+        }
+      }
+      return text;
+    }
+
+    async function runTranslation(startFromCurrent = false) {
+      if (!selectedFile) {
+        previewStatus.textContent = "Önce .srt veya .zip dosyası seçin";
+        return;
+      }
+      if (isTranslating) {
+        if (activeController) {
+          try { activeController.abort(); } catch (_) {}
+        }
+        isTranslating = false;
+        translateBtn.disabled = false;
+        resumeBtn.style.display = "block";
+        previewStatus.textContent = `Duraklatıldı (${nextBlockIndex} / ${parsedBlocks.length} blok)`;
+        return;
+      }
+
+      isTranslating = true;
+      resumeBtn.style.display = "none";
+      downloadBtn.style.display = "none";
+      previewText.style.display = "block";
+
+      try {
+        if (!startFromCurrent || !parsedBlocks.length) {
+          previewStatus.textContent = "Dosya okunuyor...";
+          const rawSrt = await extractSrtTexts(selectedFile);
+          parsedBlocks = parseSrtBlocks(rawSrt);
+          if (!parsedBlocks.length) {
+            throw new Error("Geçerli SRT altyazı bloğu bulunamadı.");
+          }
+          translatedBlocks = [];
+          nextBlockIndex = 0;
+          previewText.value = "";
+        }
+
+        const concurrency = 2;
+
+        while (nextBlockIndex < parsedBlocks.length && isTranslating) {
+          const slice = parsedBlocks.slice(nextBlockIndex, nextBlockIndex + concurrency);
+          const targetCount = Math.min(nextBlockIndex + slice.length, parsedBlocks.length);
+          previewStatus.textContent = `Çevriliyor: ${targetCount} / ${parsedBlocks.length} blok`;
+
+          const results = await Promise.all(
+            slice.map(async (b) => {
+              const trText = await translateBlockText(b.text);
+              return `${b.index}\n${b.time}\n${trText}`;
+            })
+          );
+
+          if (!isTranslating) break;
+          translatedBlocks.push(...results);
+          nextBlockIndex += slice.length;
+          refreshPreview();
+
+          if (nextBlockIndex < parsedBlocks.length) {
+            await sleep(220);
+          }
+        }
+
+        if (nextBlockIndex >= parsedBlocks.length) {
+          previewStatus.textContent = `Tamamlandı (${translatedBlocks.length} blok)`;
+          downloadBtn.style.display = "block";
+        }
+      } catch (err) {
+        resumeBtn.style.display = "block";
+        previewStatus.textContent = `Beklemede (${nextBlockIndex}/${parsedBlocks.length}): Kaldığı yerden devam edebilirsin`;
+      } finally {
+        isTranslating = false;
+        translateBtn.disabled = false;
+      }
+    }
+
+    translateBtn.addEventListener("click", () => runTranslation(false));
+    resumeBtn.addEventListener("click", () => runTranslation(true));
+
+    downloadBtn.addEventListener("click", () => {
+      if (!translatedSrtContent) return;
+      const blob = new Blob([translatedSrtContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outputFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
