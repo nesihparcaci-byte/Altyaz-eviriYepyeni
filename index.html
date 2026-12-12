@@ -445,7 +445,7 @@
           <div class="badge-icon" id="brandBadge">TR</div>
           <div>
             <h1 id="appTitle">Subtitle Translator</h1>
-            <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle in (Turkish)</div>
+            <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle</div>
           </div>
         </div>
         <div class="header-actions">
@@ -627,16 +627,16 @@
     // Broad language list with flags for subtitle translation across languages
     const LANGUAGES = [
       { code: "auto", name: "🌐 Auto" },
-      { code: "en", name: "🇬🇧 İngilizce (English)" },
       { code: "tr", name: "🇹🇷 Türkçe" },
-      { code: "de", name: "🇩🇪 Almanca (Deutsch)" },
       { code: "fr", name: "🇫🇷 Fransızca (Français)" },
+      { code: "en", name: "🇬🇧 İngilizce (English)" },
+      { code: "de", name: "🇩🇪 Almanca (Deutsch)" },
       { code: "es", name: "🇪🇸 İspanyolca (Español)" },
       { code: "it", name: "🇮🇹 İtalyanca (Italiano)" },
-      { code: "pt", name: "🇵🇹 Portekizce (Português)" },
       { code: "ru", name: "🇷🇺 Rusça (Русский)" },
-      { code: "ar", name: "🇸🇦 Arapça (العربية)" },
       { code: "ja", name: "🇯🇵 Japonca (日本語)" },
+      { code: "pt", name: "🇵🇹 Portekizce (Português)" },
+      { code: "ar", name: "🇸🇦 Arapça (العربية)" },
       { code: "ko", name: "🇰🇷 Korece (한국어)" },
       { code: "zh-CN", name: "🇨🇳 Çince - Basitleştirilmiş (简体中文)" },
       { code: "zh-TW", name: "🇹🇼 Çince - Geleneksel (繁體中文)" },
@@ -776,7 +776,7 @@
         downloadLabel: "⬇ Download",
         doneText: "Translation complete! You can download your file below.",
         errorText: (msg) => `An error occurred during translation: ${msg}`,
-        subtitleFmt: (name) => `SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle in (${name})`
+        subtitleFmt: () => "SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle"
       }
     };
 
@@ -915,10 +915,8 @@
     function updateLanguageHeader() {
       const pack = t();
       const targetCode = targetLangSelect.value || "tr";
-      const rawOptionText = targetLangSelect.options[targetLangSelect.selectedIndex]?.textContent || "Türkçe";
-      const cleanName = rawOptionText.replace(/^[^\p{L}\p{N}]+\s*/u, "").split(" (")[0] || "Target";
       brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
-      headerSubtitle.textContent = pack.subtitleFmt(cleanName);
+      headerSubtitle.textContent = pack.subtitleFmt();
     }
 
     function setInfoCenterOpen(isOpen) {
