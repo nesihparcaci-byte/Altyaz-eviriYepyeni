@@ -593,6 +593,39 @@
       gap: 4px;
     }
 
+    .bottom-banner-slot {
+      margin-top: 16px;
+      min-height: 60px;
+      border-radius: 16px;
+      border: 1px dashed #cbd5e1;
+      background: rgba(255, 255, 255, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      text-align: center;
+      gap: 2px;
+    }
+
+    body[data-theme="dark"] .bottom-banner-slot {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .bottom-banner-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .bottom-banner-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -959,6 +992,11 @@
       </div>
     </footer>
 
+    <aside class="bottom-banner-slot" id="bottomBannerSlot" aria-label="Alt Banner Reklam Alanı">
+      <div class="bottom-banner-label" id="bottomBannerLabel">Reklam Alanı · Banner</div>
+      <div class="bottom-banner-hint" id="bottomBannerHint">Uygulama paketinde AdMob Banner birimiyle bağlanır.</div>
+    </aside>
+
     <section class="card info-center-card" id="bilgi-merkezi">
       <h2 id="infoCenterTitle">Site Bilgileri ve Yasal Politikalar</h2>
       <div class="tabs-bar" role="tablist">
@@ -1197,6 +1235,8 @@
         contactP1: "Geri bildirim, hata raporu, iş birliği veya yasal talepler için ulaşabilirsiniz:",
         contactEmailLabel: "E-posta:",
         contactWebLabel: "Web Sitesi:",
+        bottomBannerLabel: "Reklam Alanı · Banner",
+        bottomBannerHint: "Uygulama paketinde AdMob Banner birimiyle bağlanır.",
         alertSelectFile: "Lütfen önce en az bir altyazı dosyası seçin.",
         readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
         unsupportedFile: "\"{name}\" desteklenmiyor. Lütfen .srt, .vtt, .ass, .ssa veya .sub dosyası seçin.",
@@ -1261,6 +1301,8 @@
         contactP1: "For feedback, bug reports, partnerships, or legal inquiries, reach out via:",
         contactEmailLabel: "Email:",
         contactWebLabel: "Website:",
+        bottomBannerLabel: "Ad Space · Banner",
+        bottomBannerHint: "Connected via AdMob Banner unit in the app package.",
         alertSelectFile: "Please select at least one subtitle file first.",
         readingFiles: "Reading files and starting translation...",
         unsupportedFile: "\"{name}\" is not supported. Please select an .srt, .vtt, .ass, .ssa, or .sub file.",
@@ -1609,6 +1651,8 @@
       document.getElementById("contactP1").textContent = t("contactP1");
       document.getElementById("contactEmailLabel").textContent = t("contactEmailLabel");
       document.getElementById("contactWebLabel").textContent = t("contactWebLabel");
+      document.getElementById("bottomBannerLabel").textContent = t("bottomBannerLabel");
+      document.getElementById("bottomBannerHint").textContent = t("bottomBannerHint");
 
       document.querySelectorAll(".download-btn").forEach(btn => {
         btn.textContent = t("downloadBtn");
