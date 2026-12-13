@@ -2231,7 +2231,7 @@
       try {
         if (typeof plugin.initialize === "function") {
           await plugin.initialize({
-            initializeForTesting: false
+            initializeForTesting: true
           });
         }
         if (!isSubscribed()) await showBanner();
@@ -2253,7 +2253,7 @@
           adSize: "BANNER",
           position: "BOTTOM_CENTER",
           margin: 0,
-          isTesting: false
+          isTesting: true
         });
         return { ok: true };
       } catch (e) {
@@ -2282,15 +2282,15 @@
       }
       try {
         if (typeof plugin.initialize === "function") {
-          await plugin.initialize({ initializeForTesting: false });
+          await plugin.initialize({ initializeForTesting: true });
         }
         if (typeof plugin.prepareRewardInterstitialAd === "function") {
           await plugin.prepareRewardInterstitialAd({
             adId: ADS.rewardedInterstitial,
-            isTesting: false
+            isTesting: true
           });
         }
-        if (typeof plugin.showRewardInterstitialAd === "function") {
+        if (typeof plugin.showRewardedInterstitialAd === "function") {
           const res = await plugin.showRewardedInterstitialAd();
           return { ok: true, rewarded: true, raw: res || null };
         }
