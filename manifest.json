@@ -1,6 +1,7 @@
 {
   "name": "Altyazı Çevirici",
   "short_name": "Altyazı Çevirici",
+  "description": "Altyazı dosyalarını hızlı ve kolay şekilde çeviren web uygulaması.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -8,12 +9,12 @@
   "icons": [
     {
       "src": "/icon-192.png",
-      "sizes": "192x192",
+      "sizes": "1254x1254",
       "type": "image/png"
     },
     {
       "src": "/icon-512.png",
-      "sizes": "512x512",
+      "sizes": "1254x1254",
       "type": "image/png"
     }
   ]
