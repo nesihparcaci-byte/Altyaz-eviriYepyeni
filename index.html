@@ -595,35 +595,42 @@
 
     .bottom-banner-slot {
       margin-top: 16px;
-      min-height: 60px;
+      min-height: 64px;
       border-radius: 16px;
-      border: 1px dashed #cbd5e1;
-      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #93c5fd;
+      background: linear-gradient(90deg, #eff6ff 0%, #fef9c3 50%, #ffedd5 100%);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 14px;
+      padding: 12px 14px;
       text-align: center;
       gap: 2px;
     }
 
     body[data-theme="dark"] .bottom-banner-slot {
-      background: rgba(15, 23, 42, 0.65);
-      border-color: rgba(148, 163, 184, 0.28);
+      background: linear-gradient(90deg, #172554 0%, #1e293b 100%);
+      border-color: #3b82f6;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     }
 
     .bottom-banner-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: #1d4ed8;
+    }
+
+    body[data-theme="dark"] .bottom-banner-label {
+      color: #93c5fd;
     }
 
     .bottom-banner-hint {
       font-size: 12px;
-      color: var(--muted);
+      font-weight: 600;
+      color: var(--text);
     }
 
     .modal-backdrop {
@@ -663,6 +670,49 @@
       font-size: 13.5px;
       color: var(--muted);
       margin-bottom: 14px;
+    }
+
+    .price-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .price-option-btn {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 6px;
+      background: var(--soft-blue);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    body[data-theme="dark"] .price-option-btn {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .price-option-btn.selected {
+      border-color: #16a34a;
+      background: rgba(22, 163, 74, 0.14);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.16);
+    }
+
+    .price-tag {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .price-period {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .plan-box {
@@ -1066,21 +1116,36 @@
     <div class="modal-card">
       <div class="modal-title" id="quotaModalTitle">3 Ücretsiz Çeviri Hakkınız Doldu</div>
       <div class="modal-desc" id="quotaModalDesc">
-        Devam etmek için kısa bir reklam izleyerek +1 çeviri hakkı alabilir veya sınırsız kullanım için aboneliğe geçebilirsiniz.
+        Devam etmek için kısa bir reklam izleyerek +1 çeviri hakkı alabilir veya aylık sınırsız aboneliğe geçebilirsiniz.
       </div>
 
       <button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle (+1 Çeviri Hakkı)</button>
       <div id="adCountdownText" style="font-size:12.5px;font-weight:700;color:var(--orange);margin-bottom:10px;display:none;"></div>
 
+      <div class="price-options-grid" role="group" aria-label="Aylık Abonelik Fiyatları">
+        <button type="button" class="price-option-btn" data-price="9,99 TL">
+          <span class="price-tag">9,99 TL</span>
+          <span class="price-period">/ ay</span>
+        </button>
+        <button type="button" class="price-option-btn selected" data-price="14,99 TL">
+          <span class="price-tag">14,99 TL</span>
+          <span class="price-period">/ ay</span>
+        </button>
+        <button type="button" class="price-option-btn" data-price="24,99 TL">
+          <span class="price-tag">24,99 TL</span>
+          <span class="price-period">/ ay</span>
+        </button>
+      </div>
+
       <div class="plan-box">
         <div class="plan-row">
           <span>⭐ Aylık Sınırsız Abonelik</span>
-          <span>Reklamsız</span>
+          <span id="selectedPlanPriceLabel">14,99 TL / ay</span>
         </div>
-        <div class="plan-sub">Sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu (Google Play Faturalandırma ile bağlanır).</div>
+        <div class="plan-sub">Sınırsız SRT, VTT, ASS/SSA, SUB çeviri, FPS senkronizasyonu ve reklamsız kullanım.</div>
       </div>
 
-      <button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç</button>
+      <button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç (14,99 TL/ay)</button>
       <button type="button" class="btn-close-modal" id="closeQuotaModalBtn">Kapat</button>
     </div>
   </div>
@@ -1246,7 +1311,8 @@
         doneText: "Çeviri tamamlandı! Dosyanızı aşağıdan indirebilirsiniz.",
         errorPrefix: "Çeviri sırasında bir hata oluştu: ",
         modalTitleLimit: "3 Ücretsiz Çeviri Hakkınız Doldu",
-        modalDescLimit: "Devam etmek için reklam izleyerek +1 çeviri hakkı kazanabilir veya sınırsız aboneliğe geçebilirsiniz.",
+        modalDescLimit: "Devam etmek için kısa bir reklam izleyerek +1 çeviri hakkı alabilir veya aylık sınırsız aboneliğe geçebilirsiniz.",
+        subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
         adWatchingMsg: "Reklam gösteriliyor... Lütfen {s} saniye bekleyin.",
         adRewardGranted: "+1 çeviri hakkı tanımlandı! Şimdi çeviriye basabilirsin."
       },
@@ -1312,7 +1378,8 @@
         doneText: "Translation complete! You can download your file below.",
         errorPrefix: "An error occurred during translation: ",
         modalTitleLimit: "3 Free Translations Used",
-        modalDescLimit: "Watch an ad to unlock +1 translation or upgrade to an unlimited subscription.",
+        modalDescLimit: "Watch an ad to unlock +1 translation or upgrade to a monthly unlimited subscription.",
+        subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
         adWatchingMsg: "Showing ad... Please wait {s} seconds.",
         adRewardGranted: "+1 translation credit granted! You can press Translate now."
       }
@@ -1350,13 +1417,30 @@
     const watchAdBtn = document.getElementById("watchAdBtn");
     const adCountdownText = document.getElementById("adCountdownText");
     const activateSubBtn = document.getElementById("activateSubBtn");
+    const selectedPlanPriceLabel = document.getElementById("selectedPlanPriceLabel");
 
     const translationCache = new Map();
     let selectedFiles = [];
     let currentUiLang = "tr";
+    let selectedPrice = "14,99 TL";
 
     const QUOTA_KEY = "altyazi_free_credits_v1";
     const SUB_KEY = "altyazi_sub_active_v1";
+
+    function syncPriceSelectionUI() {
+      document.querySelectorAll(".price-option-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.price === selectedPrice);
+      });
+      selectedPlanPriceLabel.textContent = `${selectedPrice} / ay`;
+      activateSubBtn.textContent = t("subCtaText", { price: selectedPrice });
+    }
+
+    document.querySelectorAll(".price-option-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPrice = btn.dataset.price || "14,99 TL";
+        syncPriceSelectionUI();
+      });
+    });
 
     function hasSupportedSubExt(name) {
       const lower = String(name || "").toLowerCase();
@@ -1411,6 +1495,7 @@
     function openQuotaModal() {
       document.getElementById("quotaModalTitle").textContent = t("modalTitleLimit");
       document.getElementById("quotaModalDesc").textContent = t("modalDescLimit");
+      syncPriceSelectionUI();
       adCountdownText.style.display = "none";
       watchAdBtn.disabled = false;
       quotaModal.classList.add("open");
@@ -1599,6 +1684,7 @@
       document.getElementById("resetBtn").textContent = t("resetBtn");
       openPlansBtn.textContent = t("openPlansBtn");
       updateQuotaUI();
+      syncPriceSelectionUI();
       document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
       document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
       document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
