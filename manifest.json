@@ -22,11 +22,6 @@
   "iarc_rating_id": "e844eac4-33a6-4571-9b19-1e8b3a5f2b31",
   "prefer_related_applications": false,
   "related_applications": [],
-  "scope_extensions": [
-    {
-      "origin": "https://www.altyazicevirici.mywire.org"
-    }
-  ],
   "icons": [
     {
       "src": "icon-192.png",
@@ -39,6 +34,14 @@
       "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icon-512.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "form_factor": "narrow"
     }
   ]
 }
