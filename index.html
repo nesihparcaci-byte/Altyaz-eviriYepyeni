@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi</title>
   <meta name="description" content="Translate SRT, VTT, ASS/SSA and SUB subtitle files across all languages, sync FPS timing, and download in your preferred format." />
+  <link rel="manifest" href="/manifest.json" />
   <style>
     :root {
       --bg-grad: linear-gradient(90deg, #dcfce7 0%, #fef9c3 16%, #f8fafc 32%, #f8fafc 68%, #fef9c3 84%, #dcfce7 100%);
@@ -2103,6 +2104,12 @@
         translateBtn.disabled = false;
       }
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
 
     applyUILanguage();
   </script>
