@@ -124,27 +124,6 @@
       text-align: center;
     }
 
-    .quota-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: linear-gradient(90deg, #fef9c3 0%, #ffedd5 100%);
-      color: #0f172a;
-      border: 1px solid #fed7aa;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12.5px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-
-    body[data-theme="dark"] .quota-pill {
-      background: #172554;
-      color: #fde047;
-      border-color: rgba(253, 224, 71, 0.35);
-    }
-
     .toolbar-row {
       display: flex;
       align-items: center;
@@ -868,8 +847,6 @@
         </div>
       </div>
 
-      <div class="quota-pill" id="quotaBadge">🎬 Her Çeviride Reklam Şartı</div>
-
       <div class="toolbar-row">
         <button type="button" class="btn btn-soft" id="themeToggleBtn" aria-label="Tema Değiştir">🌙 Koyu</button>
         <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
@@ -887,7 +864,7 @@
 
       <div class="toolbar-row" style="margin-bottom:0;">
         <button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
-        <button type="button" class="btn btn-soft" id="openPlansBtn">⭐ Paketler / Reklam</button>
+        <button type="button" class="btn btn-soft" id="openPlansBtn">⭐ Paketler</button>
       </div>
     </header>
 
@@ -1200,9 +1177,7 @@
         themeLight: "☀️ Açık",
         themeDark: "🌙 Koyu",
         resetBtn: "Sıfırla",
-        openPlansBtn: "⭐ Paketler / Reklam",
-        quotaAdRequired: "🎬 Her Çeviride Reklam Şartı",
-        quotaSubActive: "⭐ Sınırsız Abonelik Aktif",
+        openPlansBtn: "⭐ Paketler",
         dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
         selectFilesBtn: "Dosya Seç",
@@ -1268,9 +1243,7 @@
         themeLight: "☀️ Light",
         themeDark: "🌙 Dark",
         resetBtn: "Reset",
-        openPlansBtn: "⭐ Plans / Ads",
-        quotaAdRequired: "🎬 Ad Required Per Translation",
-        quotaSubActive: "⭐ Unlimited Subscription Active",
+        openPlansBtn: "⭐ Plans",
         dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Drag and drop files here or choose from device",
         selectFilesBtn: "Choose Files",
@@ -1300,7 +1273,7 @@
         guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, or <code>.sub</code> files.</li><li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
         aboutHeading: "About Us",
         aboutP1: "<strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.",
-        aboutP2: "Our goal is to provide a clean, accessible, and reliable tool right in your browser without heavy desktop software.",
+        aboutP2: "Our goal is to provide a clean, accessible and reliable tool right in your browser without heavy desktop software.",
         privacyHeading: "Privacy Policy",
         privacyP1: "This website respects user privacy. Uploaded subtitle files are processed to perform translation and format/FPS conversion and are not sold or published as a permanent database.",
         privacyP2: "Browser cookies or local storage may be used for performance, security, and potential ad serving.",
@@ -1355,7 +1328,6 @@
     const downloadList = document.getElementById("downloadList");
     const infoCenterCard = document.getElementById("bilgi-merkezi");
     const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
-    const quotaBadge = document.getElementById("quotaBadge");
     const quotaModal = document.getElementById("quotaModal");
     const openPlansBtn = document.getElementById("openPlansBtn");
     const closeQuotaModalBtn = document.getElementById("closeQuotaModalBtn");
@@ -1395,15 +1367,6 @@
 
     function setSubscribed(active) {
       localStorage.setItem(SUB_KEY, active ? "1" : "0");
-      updateQuotaUI();
-    }
-
-    function updateQuotaUI() {
-      if (isSubscribed()) {
-        quotaBadge.textContent = t("quotaSubActive");
-      } else {
-        quotaBadge.textContent = t("quotaAdRequired");
-      }
     }
 
     function cleanupAdTimer() {
@@ -1622,7 +1585,6 @@
       document.getElementById("appTitle").textContent = t("appTitle");
       document.getElementById("resetBtn").textContent = t("resetBtn");
       openPlansBtn.textContent = t("openPlansBtn");
-      updateQuotaUI();
       document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
       document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
       watchAdBtn.textContent = t("watchAdBtnText");
