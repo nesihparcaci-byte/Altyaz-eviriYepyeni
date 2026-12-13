@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Altyazı Çevirici — SRT, VTT, ASS, SUB ve ZIP Çevirisi</title>
-  <meta name="description" content="Translate SRT, VTT, ASS/SSA, SUB and ZIP subtitle files across all languages, sync FPS timing, and download in your preferred format." />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <title>Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi</title>
+  <meta name="description" content="Translate SRT, VTT, ASS/SSA and SUB subtitle files across all languages, sync FPS timing, and download in your preferred format." />
   <style>
     :root {
       --bg-grad: linear-gradient(90deg, #dcfce7 0%, #fef9c3 16%, #f8fafc 32%, #f8fafc 68%, #fef9c3 84%, #dcfce7 100%);
@@ -824,7 +823,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA, SUB veya ZIP → Altyazı</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı</div>
         </div>
       </div>
 
@@ -853,13 +852,13 @@
 
     <main class="card" id="arac">
       <div class="dropzone" id="dropzone">
-        <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)</div>
+        <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)</div>
         <div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz</div>
         <div class="file-row">
           <button type="button" class="file-select-btn" id="selectFilesBtn">Dosya Seç</button>
           <span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
         </div>
-        <input type="file" id="fileInput" multiple accept=".srt,.vtt,.ass,.ssa,.sub,.zip,application/zip,text/plain" style="display:none;" />
+        <input type="file" id="fileInput" multiple accept=".srt,.vtt,.ass,.ssa,.sub,text/plain" style="display:none;" />
         <div class="file-preview-list" id="filePreviewList"></div>
       </div>
 
@@ -975,7 +974,7 @@
           Altyazı Çevirici, altyazı dosyalarını diller arasında çevirmenize, kaynak ve hedef FPS arasında zamanlamayı ölçeklemenize ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.
         </p>
         <ul class="info-list" id="guideList">
-          <li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> veya <code>.zip</code> dosyalarını seçin.</li>
+          <li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code> veya <code>.sub</code> dosyalarını seçin.</li>
           <li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li>
           <li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>
         </ul>
@@ -1147,9 +1146,9 @@
 
     const UI_I18N = {
       tr: {
-        pageTitle: "Altyazı Çevirici — SRT, VTT, ASS, SUB ve ZIP Çevirisi",
+        pageTitle: "Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi",
         appTitle: "Altyazı Çevirici",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB veya ZIP → Altyazı",
+        headerSubtitle: "SRT, VTT, ASS/SSA veya SUB → Altyazı",
         autoOption: "🌐 Otomatik",
         themeLight: "☀️ Açık",
         themeDark: "🌙 Koyu",
@@ -1157,7 +1156,7 @@
         openPlansBtn: "⭐ Paketler / Reklam",
         quotaRemaining: "🎟️ Kalan Ücretsiz Çeviri: {n} / 3",
         quotaSubActive: "⭐ Sınırsız Abonelik Aktif",
-        dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
+        dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
         selectFilesBtn: "Dosya Seç",
         noFileSelected: "Dosya seçilmedi",
@@ -1183,7 +1182,7 @@
         infoCenterTitle: "Site Bilgileri ve Yasal Politikalar",
         guideHeading: "Altyazı Çeviri ve FPS Senkronizasyon Rehberi",
         guideDesc: "Altyazı Çevirici, altyazı dosyalarını diller arasında çevirmenize, kaynak ve hedef FPS arasında zamanlamayı ölçeklemenize ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
-        guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> veya <code>.zip</code> dosyalarını seçin.</li><li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>",
+        guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code> veya <code>.sub</code> dosyalarını seçin.</li><li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>",
         aboutHeading: "Hakkımızda",
         aboutP1: "<strong>Altyazı Çevirici</strong>, içerik üreticileri, dil öğrenenler ve medya arşivleri için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.",
         aboutP2: "Amacımız ağır masaüstü yazılımlara gerek kalmadan doğrudan tarayıcıda temiz, erişilebilir ve güvenilir bir araç sunmaktır.",
@@ -1199,9 +1198,7 @@
         contactWebLabel: "Web Sitesi:",
         alertSelectFile: "Lütfen önce en az bir altyazı dosyası seçin.",
         readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
-        extractingZip: "\"{name}\" arşivi açılıyor...",
-        zipNoSubs: "\"{name}\" içinde desteklenen altyazı dosyası (.srt, .vtt, .ass, .ssa, .sub) bulunamadı.",
-        zipLibError: "ZIP açıcı yüklenemedi. Lütfen internet bağlantınızı kontrol edip altyazı dosyasını çıkararak yükleyin.",
+        unsupportedFile: "\"{name}\" desteklenmiyor. Lütfen .srt, .vtt, .ass, .ssa veya .sub dosyası seçin.",
         noLinesFound: "\"{name}\" içinde çevrilebilir altyazı satırı bulunamadı.",
         progressText: "{name}: {cur} / {tot} satır çevrildi",
         downloadBtn: "⬇ İndir",
@@ -1213,9 +1210,9 @@
         adRewardGranted: "+1 çeviri hakkı tanımlandı! Şimdi çeviriye basabilirsin."
       },
       en: {
-        pageTitle: "Subtitle Translator — SRT, VTT, ASS, SUB & ZIP Translation Across All Languages",
+        pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation Across All Languages",
         appTitle: "Subtitle Translator",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB or ZIP → Subtitle",
+        headerSubtitle: "SRT, VTT, ASS/SSA or SUB → Subtitle",
         autoOption: "🌐 Auto",
         themeLight: "☀️ Light",
         themeDark: "🌙 Dark",
@@ -1223,7 +1220,7 @@
         openPlansBtn: "⭐ Plans / Ads",
         quotaRemaining: "🎟️ Free Translations Left: {n} / 3",
         quotaSubActive: "⭐ Unlimited Subscription Active",
-        dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub, .zip)",
+        dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Drag and drop files here or choose from device",
         selectFilesBtn: "Choose Files",
         noFileSelected: "No file selected",
@@ -1249,7 +1246,7 @@
         infoCenterTitle: "Site Info & Legal Policies",
         guideHeading: "Subtitle Translation & FPS Sync Guide",
         guideDesc: "Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong>, or <strong>.sub</strong> formats.",
-        guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code>, or <code>.zip</code> files.</li><li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
+        guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, or <code>.sub</code> files.</li><li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
         aboutHeading: "About Us",
         aboutP1: "<strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.",
         aboutP2: "Our goal is to provide a clean, accessible, and reliable tool right in your browser without heavy desktop software.",
@@ -1265,9 +1262,7 @@
         contactWebLabel: "Website:",
         alertSelectFile: "Please select at least one subtitle file first.",
         readingFiles: "Reading files and starting translation...",
-        extractingZip: "Extracting \"{name}\"...",
-        zipNoSubs: "No supported subtitle files (.srt, .vtt, .ass, .ssa, .sub) found inside \"{name}\".",
-        zipLibError: "ZIP extractor could not load. Please check your connection or extract the subtitle file first.",
+        unsupportedFile: "\"{name}\" is not supported. Please select an .srt, .vtt, .ass, .ssa, or .sub file.",
         noLinesFound: "No translatable subtitle lines found in \"{name}\".",
         progressText: "{name}: {cur} / {tot} lines translated",
         downloadBtn: "⬇ Download",
@@ -1336,28 +1331,6 @@
       } catch (_) {
         return utf8Text;
       }
-    }
-
-    async function extractSubtitlesFromZip(zipFile) {
-      if (typeof JSZip === "undefined") {
-        throw new Error(t("zipLibError"));
-      }
-      const zip = await JSZip.loadAsync(await zipFile.arrayBuffer());
-      const extracted = [];
-
-      for (const [entryPath, entryObj] of Object.entries(zip.files)) {
-        if (entryObj.dir) continue;
-        if (entryPath.startsWith("__MACOSX/") || entryPath.includes("/__MACOSX/")) continue;
-        const baseName = entryPath.split("/").pop() || entryPath;
-        if (baseName.startsWith("._")) continue;
-        if (!hasSupportedSubExt(baseName)) continue;
-
-        const buf = await entryObj.async("arraybuffer");
-        const content = decodeBytesBestEffort(buf);
-        extracted.push({ name: baseName, content });
-      }
-
-      return extracted;
     }
 
     function getCredits() {
@@ -1551,16 +1524,12 @@
         metaEl.className = "file-preview-meta";
         const ext = (file.name.split(".").pop() || "").toUpperCase();
 
-        if (file.name.toLowerCase().endsWith(".zip")) {
-          metaEl.textContent = `${ext} · ZIP`;
-        } else {
-          try {
-            const txt = decodeBytesBestEffort(await file.arrayBuffer());
-            const count = parseSubtitleEntries(txt, file.name, srcFps).length;
-            metaEl.textContent = `${ext} · ${count}`;
-          } catch (_) {
-            metaEl.textContent = ext;
-          }
+        try {
+          const txt = decodeBytesBestEffort(await file.arrayBuffer());
+          const count = parseSubtitleEntries(txt, file.name, srcFps).length;
+          metaEl.textContent = `${ext} · ${count}`;
+        } catch (_) {
+          metaEl.textContent = ext;
         }
 
         row.appendChild(nameEl);
@@ -2070,43 +2039,30 @@
       statusText.textContent = t("readingFiles");
 
       try {
-        const tasks = [];
-
-        for (const file of selectedFiles) {
-          if (file.name.toLowerCase().endsWith(".zip")) {
-            statusText.textContent = t("extractingZip", { name: file.name });
-            const extracted = await extractSubtitlesFromZip(file);
-            if (!extracted.length) {
-              statusText.textContent = t("zipNoSubs", { name: file.name });
-              continue;
-            }
-            for (const item of extracted) {
-              tasks.push({ name: item.name, content: item.content });
-            }
-          } else {
-            const rawText = decodeBytesBestEffort(await file.arrayBuffer());
-            tasks.push({ name: file.name, content: rawText });
-          }
-        }
-
         let translatedAny = false;
 
-        for (const task of tasks) {
-          const entries = parseSubtitleEntries(task.content, task.name, srcFps);
+        for (const file of selectedFiles) {
+          if (!hasSupportedSubExt(file.name)) {
+            statusText.textContent = t("unsupportedFile", { name: file.name });
+            continue;
+          }
+
+          const rawText = decodeBytesBestEffort(await file.arrayBuffer());
+          const entries = parseSubtitleEntries(rawText, file.name, srcFps);
 
           if (!entries.length) {
-            statusText.textContent = t("noLinesFound", { name: task.name });
+            statusText.textContent = t("noLinesFound", { name: file.name });
             continue;
           }
 
           translatedAny = true;
           await translateEntries(entries, sl, tl, (pct, cur, tot) => {
             progressBar.style.width = `${pct}%`;
-            statusText.textContent = t("progressText", { name: task.name, cur, tot });
+            statusText.textContent = t("progressText", { name: file.name, cur, tot });
           });
 
           const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
-          const baseName = task.name.replace(/\.[^.]+$/, "");
+          const baseName = file.name.replace(/\.[^.]+$/, "");
           const outFileName = `${baseName}.${tl}.${outFormat}`;
           const blob = new Blob([outputContent], { type: "text/plain;charset=utf-8" });
           const url = URL.createObjectURL(blob);
