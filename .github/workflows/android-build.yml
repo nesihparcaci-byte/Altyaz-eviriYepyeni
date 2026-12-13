@@ -41,21 +41,31 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
           npx cap init "Altyazi Cevirici" "com.altyazicevirici.app" --web-dir=www
-          [ ! -d "android" ] && npx cap add android || true
+          rm -rf android
+          npx cap add android
 
       - name: Inject AdMob App ID into AndroidManifest
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ]; then
-            node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");if(!x.includes("com.google.android.gms.ads.APPLICATION_ID")){x=x.replace("</application>","<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\""+process.env.ADMOB_APP_ID+"\"/><meta-data android:name=\"altyazi.admob.banner_id\" android:value=\""+process.env.ADMOB_BANNER_ID+"\"/><meta-data android:name=\"altyazi.admob.rewarded_interstitial_id\" android:value=\""+process.env.ADMOB_REWARDED_INTERSTITIAL_ID+"\"/><meta-data android:name=\"altyazi.subscription.price_try\" android:value=\""+process.env.SUBSCRIPTION_PRICE_TRY+"\"/></application>");fs.writeFileSync(p,x,"utf8");}'
-          fi
+          node -e '
+          const fs = require("fs");
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          if (fs.existsSync(manifestPath)) {
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            xml = xml.replace(/<meta-data[^>]*com\.google\.android\.gms\.ads\.APPLICATION_ID[^>]*\/?>/g, "");
+            xml = xml.replace(/<meta-data[^>]*altyazi\.[^>]*\/?>/g, "");
+            const metaBlock = [
+              `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${process.env.ADMOB_APP_ID}"/>`,
+              `<meta-data android:name="altyazi.admob.banner_id" android:value="${process.env.ADMOB_BANNER_ID}"/>`,
+              `<meta-data android:name="altyazi.admob.rewarded_interstitial_id" android:value="${process.env.ADMOB_REWARDED_INTERSTITIAL_ID}"/>`,
+              `<meta-data android:name="altyazi.subscription.price_try" android:value="${process.env.SUBSCRIPTION_PRICE_TRY}"/>`
+            ].join("\n        ");
+            xml = xml.replace("</application>", `        ${metaBlock}\n    </application>`);
+            fs.writeFileSync(manifestPath, xml, "utf8");
+          }
+          '
 
       - name: Sync Capacitor and build debug APK
         run: |
-          if [ ! -f "android/gradlew" ]; then
-            rm -rf android
-            npx cap add android
-          fi
           npx cap sync android
           cd android
           chmod +x gradlew
