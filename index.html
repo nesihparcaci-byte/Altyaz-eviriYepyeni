@@ -592,7 +592,6 @@
       gap: 4px;
     }
 
-    /* Quota / Monetization Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -696,23 +695,6 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .ad-slot {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 16px 14px;
-      text-align: center;
-      color: #0284c7;
-      font-size: 13.5px;
-      margin-bottom: 16px;
-      font-weight: 500;
-      box-shadow: var(--shadow);
-    }
-
-    body[data-theme="dark"] .ad-slot {
-      color: #7dd3fc;
     }
 
     footer {
@@ -836,7 +818,6 @@
 </head>
 <body data-theme="light">
   <div class="container">
-    <!-- Top Header Card -->
     <header class="card header-card-inner">
       <div class="brand-row">
         <div class="badge-icon" id="brandBadge">TR</div>
@@ -869,7 +850,6 @@
       </div>
     </header>
 
-    <!-- Main Translation Tool -->
     <main class="card" id="arac">
       <div class="dropzone" id="dropzone">
         <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)</div>
@@ -962,11 +942,6 @@
       </div>
     </main>
 
-    <!-- Safe Ad Slot -->
-    <div class="ad-slot" id="adSlotBottom">
-      Reklam Alanı — Onay sonrası reklam kodu buraya eklenebilir.
-    </div>
-
     <footer>
       <div id="footerCopyright">© <span id="yearSpan">2026</span> Altyazı Çevirici — Tüm hakları saklıdır.</div>
       <div class="info-trigger-wrap">
@@ -983,7 +958,6 @@
       </div>
     </footer>
 
-    <!-- Expandable Info & Legal Center -->
     <section class="card info-center-card" id="bilgi-merkezi">
       <h2 id="infoCenterTitle">Site Bilgileri ve Yasal Politikalar</h2>
       <div class="tabs-bar" role="tablist">
@@ -1049,7 +1023,6 @@
     </section>
   </div>
 
-  <!-- Quota / Subscription / Rewarded Ad Modal -->
   <div class="modal-backdrop" id="quotaModal" role="dialog" aria-modal="true" aria-labelledby="quotaModalTitle">
     <div class="modal-card">
       <div class="modal-title" id="quotaModalTitle">3 Ücretsiz Çeviri Hakkınız Doldu</div>
@@ -1063,7 +1036,7 @@
       <div class="plan-box">
         <div class="plan-row">
           <span>⭐ Aylık Sınırsız Abonelik</span>
-          <span>Re reklamsız</span>
+          <span>Reklamsız</span>
         </div>
         <div class="plan-sub">Sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu (Google Play Faturalandırma ile bağlanır).</div>
       </div>
@@ -1196,7 +1169,6 @@
         targetFpsLabel: "Hedef FPS (Zamanlama)",
         translateBtn: "Çevir",
         preparing: "Hazırlanıyor...",
-        adSlotBottom: "Reklam Alanı — Onay sonrası reklam kodu buraya eklenebilir.",
         footerCopyright: "Altyazı Çevirici — Tüm hakları saklıdır.",
         toggleInfoOpen: "Site Bilgileri ve Yasal Politikalar ▴",
         toggleInfoClosed: "Site Bilgileri ve Yasal Politikalar ▾",
@@ -1261,7 +1233,6 @@
         targetFpsLabel: "Target FPS (Timing)",
         translateBtn: "Translate",
         preparing: "Preparing...",
-        adSlotBottom: "Ad Slot — Ad unit code can be placed here after approval.",
         footerCopyright: "Subtitle Translator — All rights reserved.",
         toggleInfoOpen: "Site Info & Legal Policies ▴",
         toggleInfoClosed: "Site Info & Legal Policies ▾",
@@ -1415,7 +1386,6 @@
     });
 
     activateSubBtn.addEventListener("click", () => {
-      // Google Play Billing entegrasyonu bağlandığında satın alma akışı buradan tetiklenir.
       setSubscribed(true);
       closeQuotaModal();
     });
@@ -1586,7 +1556,6 @@
       if (!statusBox.classList.contains("show")) {
         statusText.textContent = t("preparing");
       }
-      document.getElementById("adSlotBottom").textContent = t("adSlotBottom");
 
       const year = document.getElementById("yearSpan").textContent || "2026";
       document.getElementById("footerCopyright").innerHTML = `© <span id="yearSpan">${year}</span> ${t("footerCopyright")}`;
@@ -1767,7 +1736,6 @@
 
     resetBtn.addEventListener("click", resetAll);
 
-    // Time scaling helpers (ms)
     function scaleMs(ms, srcFps, dstFps) {
       const ratio = Number(srcFps) / Number(dstFps);
       if (!isFinite(ratio) || ratio <= 0) return ms;
@@ -1806,7 +1774,6 @@
       return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(2, "0")) * 10;
     }
 
-    // Subtitle parser (SRT / VTT / ASS / SSA / SUB)
     function parseSubtitleEntries(content, fileName, srcFps) {
       const lower = fileName.toLowerCase();
       const entries = [];
@@ -1847,7 +1814,6 @@
         return entries;
       }
 
-      // SRT & VTT
       const blocks = cleanText.split(/\n\s*\n/);
       for (const block of blocks) {
         const lines = block.split("\n").map(l => l.trimEnd()).filter(l => l.trim() !== "");
@@ -1870,7 +1836,6 @@
       return entries;
     }
 
-    // Output builder (SRT / VTT / ASS / SSA / SUB)
     function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
       const scaled = entries.map(e => ({
         startMs: scaleMs(e.startMs, srcFps, dstFps),
@@ -1938,11 +1903,9 @@
         }).join("\n") + "\n";
       }
 
-      // Default SRT
       return scaled.map((e, idx) => `${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}`).join("\n\n") + "\n";
     }
 
-    // Normalize line breaks inside a single subtitle block
     function flattenEntryText(text) {
       return String(text || "")
         .replace(/\s*\n+\s*/g, " ")
@@ -1950,7 +1913,6 @@
         .trim();
     }
 
-    // Minimal, non-intrusive cleanup across all languages
     function cleanTranslatedSubtitle(text, tl) {
       let out = String(text || "")
         .replace(/[\u200B-\u200F\uFEFF]/g, "")
@@ -1970,7 +1932,6 @@
       return out;
     }
 
-    // Free text translation helper with caching & fallback
     async function translateChunk(text, sl, tl) {
       if (!text.trim()) return text;
       if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
@@ -1992,9 +1953,7 @@
             return joined;
           }
         }
-      } catch (_) {
-        // Fallback endpoint attempt
-      }
+      } catch (_) {}
 
       const fallbackSl = sl === "auto" ? "en" : sl;
       const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
@@ -2006,9 +1965,7 @@
           translationCache.set(cacheKey, fbText);
           return fbText;
         }
-      } catch (_) {
-        // Return original text if all network calls fail
-      }
+      } catch (_) {}
 
       return text;
     }
