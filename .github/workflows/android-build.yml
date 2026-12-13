@@ -6,6 +6,12 @@ on:
     branches:
       - main
 
+env:
+  ADMOB_APP_ID: "ca-app-pub-2667841861418452~5557518664"
+  ADMOB_BANNER_ID: "ca-app-pub-2667841861418452/4791231904"
+  ADMOB_REWARDED_INTERSTITIAL_ID: "ca-app-pub-2667841861418452/1208703402"
+  SUBSCRIPTION_PRICE_TRY: "14.99"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,6 +30,44 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Check project files
-        run: ls -la && ls -la android || true
-        
+      - name: Prepare web dist folder
+        run: |
+          mkdir -p www
+          cp -r . www/ || true
+          rm -rf www/.git www/.github www/android www/node_modules || true
+
+      - name: Init Capacitor Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npx cap init "Altyazi Cevirici" "com.altyazicevirici.app" --web-dir=www
+          npx cap add android
+
+      - name: Inject AdMob App ID into AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            node -e '
+              const fs = require("fs");
+              const p = "android/app/src/main/AndroidManifest.xml";
+              let xml = fs.readFileSync(p, "utf8");
+              const meta = `\n        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="${process.env.ADMOB_APP_ID}" />\n        <meta-data\n            android:name="altyazi.admob.banner_id"\n            android:value="${process.env.ADMOB_BANNER_ID}" />\n        <meta-data\n            android:name="altyazi.admob.rewarded_interstitial_id"\n            android:value="${process.env.ADMOB_REWARDED_INTERSTITIAL_ID}" />\n        <meta-data\n            android:name="altyazi.subscription.price_try"\n            android:value="${process.env.SUBSCRIPTION_PRICE_TRY}" />`;
+              if (!xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
+                xml = xml.replace("</application>", `${meta}\n    </application>`);
+                fs.writeFileSync(p, xml, "utf8");
+              }
+            '
+          fi
+
+      - name: Sync Capacitor and build debug APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: altyazi-cevirici-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
