@@ -672,49 +672,6 @@
       margin-bottom: 14px;
     }
 
-    .price-options-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .price-option-btn {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 10px 6px;
-      background: var(--soft-blue);
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: all 0.14s ease;
-    }
-
-    body[data-theme="dark"] .price-option-btn {
-      border-color: rgba(148, 163, 184, 0.28);
-    }
-
-    .price-option-btn.selected {
-      border-color: #16a34a;
-      background: rgba(22, 163, 74, 0.14);
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.16);
-    }
-
-    .price-tag {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .price-period {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
     .plan-box {
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
@@ -911,7 +868,7 @@
         </div>
       </div>
 
-      <div class="quota-pill" id="quotaBadge">🎟️ Kalan Ücretsiz Çeviri: 3 / 3</div>
+      <div class="quota-pill" id="quotaBadge">🎬 Her Çeviride Reklam Şartı</div>
 
       <div class="toolbar-row">
         <button type="button" class="btn btn-soft" id="themeToggleBtn" aria-label="Tema Değiştir">🌙 Koyu</button>
@@ -1114,35 +1071,20 @@
 
   <div class="modal-backdrop" id="quotaModal" role="dialog" aria-modal="true" aria-labelledby="quotaModalTitle">
     <div class="modal-card">
-      <div class="modal-title" id="quotaModalTitle">3 Ücretsiz Çeviri Hakkınız Doldu</div>
+      <div class="modal-title" id="quotaModalTitle">Çeviri İçin Reklam İzleme Şartı</div>
       <div class="modal-desc" id="quotaModalDesc">
-        Devam etmek için kısa bir reklam izleyerek +1 çeviri hakkı alabilir veya aylık sınırsız aboneliğe geçebilirsiniz.
+        Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için aylık aboneliğe geçin.
       </div>
 
-      <button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle (+1 Çeviri Hakkı)</button>
+      <button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle ve Çeviriyi Başlat</button>
       <div id="adCountdownText" style="font-size:12.5px;font-weight:700;color:var(--orange);margin-bottom:10px;display:none;"></div>
-
-      <div class="price-options-grid" role="group" aria-label="Aylık Abonelik Fiyatları">
-        <button type="button" class="price-option-btn" data-price="9,99 TL">
-          <span class="price-tag">9,99 TL</span>
-          <span class="price-period">/ ay</span>
-        </button>
-        <button type="button" class="price-option-btn selected" data-price="14,99 TL">
-          <span class="price-tag">14,99 TL</span>
-          <span class="price-period">/ ay</span>
-        </button>
-        <button type="button" class="price-option-btn" data-price="24,99 TL">
-          <span class="price-tag">24,99 TL</span>
-          <span class="price-period">/ ay</span>
-        </button>
-      </div>
 
       <div class="plan-box">
         <div class="plan-row">
           <span>⭐ Aylık Sınırsız Abonelik</span>
-          <span id="selectedPlanPriceLabel">14,99 TL / ay</span>
+          <span>14,99 TL / ay</span>
         </div>
-        <div class="plan-sub">Sınırsız SRT, VTT, ASS/SSA, SUB çeviri, FPS senkronizasyonu ve reklamsız kullanım.</div>
+        <div class="plan-sub">Her çeviride reklam beklemeden sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu.</div>
       </div>
 
       <button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç (14,99 TL/ay)</button>
@@ -1152,6 +1094,7 @@
 
   <script>
     const SUPPORTED_SUB_EXTS = [".srt", ".vtt", ".ass", ".ssa", ".sub"];
+    const SUBSCRIPTION_PRICE = "14,99 TL";
 
     const LANGUAGES = [
       { code: "auto", name: "🌐 Auto", trName: "🌐 Otomatik" },
@@ -1258,7 +1201,7 @@
         themeDark: "🌙 Koyu",
         resetBtn: "Sıfırla",
         openPlansBtn: "⭐ Paketler / Reklam",
-        quotaRemaining: "🎟️ Kalan Ücretsiz Çeviri: {n} / 3",
+        quotaAdRequired: "🎬 Her Çeviride Reklam Şartı",
         quotaSubActive: "⭐ Sınırsız Abonelik Aktif",
         dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
@@ -1310,11 +1253,12 @@
         downloadBtn: "⬇ İndir",
         doneText: "Çeviri tamamlandı! Dosyanızı aşağıdan indirebilirsiniz.",
         errorPrefix: "Çeviri sırasında bir hata oluştu: ",
-        modalTitleLimit: "3 Ücretsiz Çeviri Hakkınız Doldu",
-        modalDescLimit: "Devam etmek için kısa bir reklam izleyerek +1 çeviri hakkı alabilir veya aylık sınırsız aboneliğe geçebilirsiniz.",
+        modalTitleAdRequired: "Çeviri İçin Reklam İzleme Şartı",
+        modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
+        watchAdBtnText: "🎬 Reklam İzle ve Çeviriyi Başlat",
         subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
         adWatchingMsg: "Reklam gösteriliyor... Lütfen {s} saniye bekleyin.",
-        adRewardGranted: "+1 çeviri hakkı tanımlandı! Şimdi çeviriye basabilirsin."
+        adRewardGranted: "Reklam tamamlandı! Çeviri başlatılıyor..."
       },
       en: {
         pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation Across All Languages",
@@ -1325,7 +1269,7 @@
         themeDark: "🌙 Dark",
         resetBtn: "Reset",
         openPlansBtn: "⭐ Plans / Ads",
-        quotaRemaining: "🎟️ Free Translations Left: {n} / 3",
+        quotaAdRequired: "🎬 Ad Required Per Translation",
         quotaSubActive: "⭐ Unlimited Subscription Active",
         dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Drag and drop files here or choose from device",
@@ -1377,11 +1321,12 @@
         downloadBtn: "⬇ Download",
         doneText: "Translation complete! You can download your file below.",
         errorPrefix: "An error occurred during translation: ",
-        modalTitleLimit: "3 Free Translations Used",
-        modalDescLimit: "Watch an ad to unlock +1 translation or upgrade to a monthly unlimited subscription.",
+        modalTitleAdRequired: "Ad Required for Translation",
+        modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
+        watchAdBtnText: "🎬 Watch Ad & Start Translation",
         subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
         adWatchingMsg: "Showing ad... Please wait {s} seconds.",
-        adRewardGranted: "+1 translation credit granted! You can press Translate now."
+        adRewardGranted: "Ad completed! Starting translation..."
       }
     };
 
@@ -1417,30 +1362,14 @@
     const watchAdBtn = document.getElementById("watchAdBtn");
     const adCountdownText = document.getElementById("adCountdownText");
     const activateSubBtn = document.getElementById("activateSubBtn");
-    const selectedPlanPriceLabel = document.getElementById("selectedPlanPriceLabel");
 
     const translationCache = new Map();
     let selectedFiles = [];
     let currentUiLang = "tr";
-    let selectedPrice = "14,99 TL";
+    let pendingAdResolver = null;
+    let adTimerInterval = null;
 
-    const QUOTA_KEY = "altyazi_free_credits_v1";
     const SUB_KEY = "altyazi_sub_active_v1";
-
-    function syncPriceSelectionUI() {
-      document.querySelectorAll(".price-option-btn").forEach(btn => {
-        btn.classList.toggle("selected", btn.dataset.price === selectedPrice);
-      });
-      selectedPlanPriceLabel.textContent = `${selectedPrice} / ay`;
-      activateSubBtn.textContent = t("subCtaText", { price: selectedPrice });
-    }
-
-    document.querySelectorAll(".price-option-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedPrice = btn.dataset.price || "14,99 TL";
-        syncPriceSelectionUI();
-      });
-    });
 
     function hasSupportedSubExt(name) {
       const lower = String(name || "").toLowerCase();
@@ -1460,21 +1389,6 @@
       }
     }
 
-    function getCredits() {
-      const saved = localStorage.getItem(QUOTA_KEY);
-      if (saved === null) {
-        localStorage.setItem(QUOTA_KEY, "3");
-        return 3;
-      }
-      const n = parseInt(saved, 10);
-      return Number.isNaN(n) ? 3 : Math.max(0, n);
-    }
-
-    function setCredits(n) {
-      localStorage.setItem(QUOTA_KEY, String(Math.max(0, n)));
-      updateQuotaUI();
-    }
-
     function isSubscribed() {
       return localStorage.getItem(SUB_KEY) === "1";
     }
@@ -1488,54 +1402,79 @@
       if (isSubscribed()) {
         quotaBadge.textContent = t("quotaSubActive");
       } else {
-        quotaBadge.textContent = t("quotaRemaining", { n: getCredits() });
+        quotaBadge.textContent = t("quotaAdRequired");
       }
     }
 
-    function openQuotaModal() {
-      document.getElementById("quotaModalTitle").textContent = t("modalTitleLimit");
-      document.getElementById("quotaModalDesc").textContent = t("modalDescLimit");
-      syncPriceSelectionUI();
+    function cleanupAdTimer() {
+      if (adTimerInterval) {
+        clearInterval(adTimerInterval);
+        adTimerInterval = null;
+      }
+    }
+
+    function openQuotaModal(forTranslation = false) {
+      document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
+      document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
+      watchAdBtn.textContent = t("watchAdBtnText");
+      activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
       adCountdownText.style.display = "none";
       watchAdBtn.disabled = false;
+      quotaModal.dataset.forTranslation = forTranslation ? "1" : "0";
       quotaModal.classList.add("open");
     }
 
-    function closeQuotaModal() {
+    function closeQuotaModal(approved = false) {
+      cleanupAdTimer();
       quotaModal.classList.remove("open");
+      if (pendingAdResolver) {
+        const resolve = pendingAdResolver;
+        pendingAdResolver = null;
+        resolve(approved);
+      }
     }
 
-    openPlansBtn.addEventListener("click", openQuotaModal);
-    closeQuotaModalBtn.addEventListener("click", closeQuotaModal);
+    function requireAdBeforeTranslation() {
+      if (isSubscribed()) {
+        return Promise.resolve(true);
+      }
+      return new Promise((resolve) => {
+        pendingAdResolver = resolve;
+        openQuotaModal(true);
+      });
+    }
+
+    openPlansBtn.addEventListener("click", () => openQuotaModal(false));
+    closeQuotaModalBtn.addEventListener("click", () => closeQuotaModal(false));
 
     quotaModal.addEventListener("click", (e) => {
-      if (e.target === quotaModal) closeQuotaModal();
+      if (e.target === quotaModal) closeQuotaModal(false);
     });
 
     watchAdBtn.addEventListener("click", () => {
+      cleanupAdTimer();
       watchAdBtn.disabled = true;
       let sec = 5;
       adCountdownText.style.display = "block";
       adCountdownText.textContent = t("adWatchingMsg", { s: sec });
 
-      const timer = setInterval(() => {
+      adTimerInterval = setInterval(() => {
         sec -= 1;
         if (sec > 0) {
           adCountdownText.textContent = t("adWatchingMsg", { s: sec });
         } else {
-          clearInterval(timer);
-          setCredits(getCredits() + 1);
+          cleanupAdTimer();
           adCountdownText.textContent = t("adRewardGranted");
           setTimeout(() => {
-            closeQuotaModal();
-          }, 800);
+            closeQuotaModal(true);
+          }, 600);
         }
       }, 1000);
     });
 
     activateSubBtn.addEventListener("click", () => {
       setSubscribed(true);
-      closeQuotaModal();
+      closeQuotaModal(true);
     });
 
     function resolveUiLang(selected) {
@@ -1684,7 +1623,10 @@
       document.getElementById("resetBtn").textContent = t("resetBtn");
       openPlansBtn.textContent = t("openPlansBtn");
       updateQuotaUI();
-      syncPriceSelectionUI();
+      document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
+      document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
+      watchAdBtn.textContent = t("watchAdBtnText");
+      activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
       document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
       document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
       document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
@@ -2152,8 +2094,8 @@
         return;
       }
 
-      if (!isSubscribed() && getCredits() <= 0) {
-        openQuotaModal();
+      const adApproved = await requireAdBeforeTranslation();
+      if (!adApproved) {
         return;
       }
 
@@ -2170,8 +2112,6 @@
       statusText.textContent = t("readingFiles");
 
       try {
-        let translatedAny = false;
-
         for (const file of selectedFiles) {
           if (!hasSupportedSubExt(file.name)) {
             statusText.textContent = t("unsupportedFile", { name: file.name });
@@ -2186,7 +2126,6 @@
             continue;
           }
 
-          translatedAny = true;
           await translateEntries(entries, sl, tl, (pct, cur, tot) => {
             progressBar.style.width = `${pct}%`;
             statusText.textContent = t("progressText", { name: file.name, cur, tot });
@@ -2217,16 +2156,9 @@
           downloadList.appendChild(row);
         }
 
-        if (translatedAny && !isSubscribed()) {
-          setCredits(getCredits() - 1);
-        }
-
         progressBar.style.width = "100%";
         if (downloadList.children.length > 0) {
           statusText.textContent = t("doneText");
-          if (!isSubscribed() && getCredits() <= 0) {
-            setTimeout(() => openQuotaModal(), 500);
-          }
         }
       } catch (err) {
         statusText.textContent = t("errorPrefix") + (err.message || err);
