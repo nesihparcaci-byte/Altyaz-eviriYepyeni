@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Altyazı Çevirici",
   "short_name": "Altyazı Çevirici",
   "description": "SRT, VTT, ASS/SSA ve SUB altyazı çevirisi ve FPS zamanlama senkronizasyonu.",
@@ -29,13 +30,13 @@
   "icons": [
     {
       "src": "icon-192.png",
-      "sizes": "192x192",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
-      "sizes": "512x512",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any maskable"
     }
