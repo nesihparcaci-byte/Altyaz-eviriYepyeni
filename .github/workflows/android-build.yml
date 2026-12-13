@@ -41,7 +41,7 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
           npx cap init "Altyazi Cevirici" "com.altyazicevirici.app" --web-dir=www
-          npx cap add android
+          [ ! -d "android" ] && npx cap add android || true
 
       - name: Inject AdMob App ID into AndroidManifest
         run: |
