@@ -1,9 +1,11 @@
 {
+  "id": "/",
   "name": "Altyazı Çevirici",
   "short_name": "Altyazı Çevirici",
   "description": "Altyazı dosyalarını hızlı ve kolay şekilde çeviren web uygulaması.",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#6d28d9",
   "icons": [
