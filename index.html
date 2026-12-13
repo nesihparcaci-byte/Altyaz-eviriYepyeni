@@ -864,7 +864,6 @@
 
       <div class="toolbar-row" style="margin-bottom:0;">
         <button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
-        <button type="button" class="btn btn-soft" id="openPlansBtn">⭐ Paketler</button>
       </div>
     </header>
 
@@ -1177,7 +1176,6 @@
         themeLight: "☀️ Açık",
         themeDark: "🌙 Koyu",
         resetBtn: "Sıfırla",
-        openPlansBtn: "⭐ Paketler",
         dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
         selectFilesBtn: "Dosya Seç",
@@ -1243,7 +1241,6 @@
         themeLight: "☀️ Light",
         themeDark: "🌙 Dark",
         resetBtn: "Reset",
-        openPlansBtn: "⭐ Plans",
         dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
         dropzoneSub: "Drag and drop files here or choose from device",
         selectFilesBtn: "Choose Files",
@@ -1263,7 +1260,7 @@
         toggleInfoOpen: "Site Info & Legal Policies ▴",
         toggleInfoClosed: "Site Info & Legal Policies ▾",
         navGuide: "Guide",
-        navAbout: "About",
+        navAbout: "About Us",
         navPrivacy: "Privacy Policy",
         navTerms: "Terms of Use",
         navContact: "Contact",
@@ -1329,7 +1326,6 @@
     const infoCenterCard = document.getElementById("bilgi-merkezi");
     const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
     const quotaModal = document.getElementById("quotaModal");
-    const openPlansBtn = document.getElementById("openPlansBtn");
     const closeQuotaModalBtn = document.getElementById("closeQuotaModalBtn");
     const watchAdBtn = document.getElementById("watchAdBtn");
     const adCountdownText = document.getElementById("adCountdownText");
@@ -1340,8 +1336,6 @@
     let currentUiLang = "tr";
     let pendingAdResolver = null;
     let adTimerInterval = null;
-
-    const SUB_KEY = "altyazi_sub_active_v1";
 
     function hasSupportedSubExt(name) {
       const lower = String(name || "").toLowerCase();
@@ -1362,11 +1356,23 @@
     }
 
     function isSubscribed() {
-      return localStorage.getItem(SUB_KEY) === "1";
+      if (window.AltyaziBridge && typeof window.AltyaziBridge.isSubscribed === "function") {
+        return Boolean(window.AltyaziBridge.isSubscribed());
+      }
+      return false;
     }
 
-    function setSubscribed(active) {
-      localStorage.setItem(SUB_KEY, active ? "1" : "0");
+    function setSubscribed(active = true) {
+      if (active) {
+        if (window.AltyaziBridge && typeof window.AltyaziBridge.setSubscribed === "function") {
+          return window.AltyaziBridge.setSubscribed(1);
+        }
+      } else {
+        if (window.AltyaziBridge && typeof window.AltyaziBridge.cancelSubscription === "function") {
+          return window.AltyaziBridge.cancelSubscription();
+        }
+      }
+      return false;
     }
 
     function cleanupAdTimer() {
@@ -1407,16 +1413,27 @@
       });
     }
 
-    openPlansBtn.addEventListener("click", () => openQuotaModal(false));
     closeQuotaModalBtn.addEventListener("click", () => closeQuotaModal(false));
 
     quotaModal.addEventListener("click", (e) => {
       if (e.target === quotaModal) closeQuotaModal(false);
     });
 
-    watchAdBtn.addEventListener("click", () => {
+    watchAdBtn.addEventListener("click", async () => {
       cleanupAdTimer();
       watchAdBtn.disabled = true;
+
+      if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
+        adCountdownText.style.display = "block";
+        adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
+        const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
+        if (bridgeRes && bridgeRes.ok) {
+          adCountdownText.textContent = t("adRewardGranted");
+          setTimeout(() => closeQuotaModal(Boolean(bridgeRes.rewarded)), 400);
+          return;
+        }
+      }
+
       let sec = 5;
       adCountdownText.style.display = "block";
       adCountdownText.textContent = t("adWatchingMsg", { s: sec });
@@ -1438,6 +1455,14 @@
     activateSubBtn.addEventListener("click", () => {
       setSubscribed(true);
       closeQuotaModal(true);
+    });
+
+    window.addEventListener("altyazi:subscription-changed", (ev) => {
+      const subActive = Boolean(ev && ev.detail && ev.detail.subscribed);
+      const bannerEl = document.getElementById("bottomBannerSlot");
+      if (bannerEl) {
+        bannerEl.style.display = subActive ? "none" : "";
+      }
     });
 
     function resolveUiLang(selected) {
@@ -1584,7 +1609,6 @@
       applyThemeButtonLabel();
       document.getElementById("appTitle").textContent = t("appTitle");
       document.getElementById("resetBtn").textContent = t("resetBtn");
-      openPlansBtn.textContent = t("openPlansBtn");
       document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
       document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
       watchAdBtn.textContent = t("watchAdBtnText");
@@ -2136,6 +2160,135 @@
     }
 
     applyUILanguage();
+  </script>
+
+  <script>
+  (() => {
+    const SUB_KEY = "altyazi_pro_sub_v1";
+    const PRICE_TRY = 14.99;
+    const ADS = {
+      banner: "ca-app-pub-2667841861418452/4791231904",
+      rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
+    };
+
+    function admobPlugin() {
+      return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.AdMob : null;
+    }
+
+    function isSubscribed() {
+      try {
+        const raw = localStorage.getItem(SUB_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function setSubscribed(months = 1) {
+      const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
+      localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt }));
+      window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
+        detail: { subscribed: true, priceTry: PRICE_TRY, expiresAt }
+      }));
+      hideBanner();
+      return true;
+    }
+
+    function cancelSubscription() {
+      localStorage.removeItem(SUB_KEY);
+      window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
+        detail: { subscribed: false, priceTry: PRICE_TRY }
+      }));
+      showBanner();
+      return true;
+    }
+
+    async function initAds() {
+      const plugin = admobPlugin();
+      if (!plugin || typeof plugin.initialize !== "function") {
+        return { ok: false, reason: "plugin_unavailable" };
+      }
+      try {
+        await plugin.initialize({});
+        if (!isSubscribed()) await showBanner();
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    async function showBanner() {
+      if (isSubscribed()) return { ok: false, reason: "subscribed" };
+      const plugin = admobPlugin();
+      if (!plugin || typeof plugin.showBanner !== "function") {
+        return { ok: false, reason: "plugin_unavailable" };
+      }
+      try {
+        await plugin.showBanner({
+          adId: ADS.banner,
+          position: "BOTTOM_CENTER",
+          margin: 0
+        });
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    async function hideBanner() {
+      const plugin = admobPlugin();
+      if (!plugin || typeof plugin.hideBanner !== "function") {
+        return { ok: false, reason: "plugin_unavailable" };
+      }
+      try {
+        await plugin.hideBanner();
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    async function showRewardedInterstitial() {
+      if (isSubscribed()) return { ok: true, rewarded: true, bypassedForPro: true };
+      const plugin = admobPlugin();
+      if (
+        !plugin ||
+        typeof plugin.prepareRewardInterstitialAd !== "function" ||
+        typeof plugin.showRewardInterstitialAd !== "function"
+      ) {
+        return { ok: false, rewarded: false, reason: "plugin_unavailable" };
+      }
+      try {
+        await plugin.prepareRewardInterstitialAd({ adId: ADS.rewardedInterstitial });
+        const res = await plugin.showRewardedInterstitialAd();
+        return { ok: true, rewarded: Boolean(res), raw: res || null };
+      } catch (e) {
+        return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    window.AltyaziBridge = {
+      priceTry: PRICE_TRY,
+      ads: ADS,
+      isSubscribed,
+      setSubscribed,
+      cancelSubscription,
+      initAds,
+      showBanner,
+      hideBanner,
+      showRewardedInterstitial
+    };
+
+    window.addEventListener("load", () => {
+      initAds();
+      const bannerEl = document.getElementById("bottomBannerSlot");
+      if (bannerEl && isSubscribed()) {
+        bannerEl.style.display = "none";
+      }
+    });
+  })();
   </script>
 </body>
 </html>
