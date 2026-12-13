@@ -123,6 +123,27 @@
       text-align: center;
     }
 
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #fef9c3 0%, #ffedd5 100%);
+      color: #0f172a;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    body[data-theme="dark"] .quota-pill {
+      background: #172554;
+      color: #fde047;
+      border-color: rgba(253, 224, 71, 0.35);
+    }
+
     .toolbar-row {
       display: flex;
       align-items: center;
@@ -571,6 +592,112 @@
       gap: 4px;
     }
 
+    /* Quota / Monetization Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .plan-box {
+      background: var(--soft-blue);
+      border: 1px solid #dbeafe;
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    body[data-theme="dark"] .plan-box {
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .plan-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .plan-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-ad {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-sub {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #16a34a 0%, #0d9488 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-close-modal {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .ad-slot {
       background: var(--card);
       border: 1px solid var(--border);
@@ -719,6 +846,8 @@
         </div>
       </div>
 
+      <div class="quota-pill" id="quotaBadge">🎟️ Kalan Ücretsiz Çeviri: 3 / 3</div>
+
       <div class="toolbar-row">
         <button type="button" class="btn btn-soft" id="themeToggleBtn" aria-label="Tema Değiştir">🌙 Koyu</button>
         <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
@@ -736,6 +865,7 @@
 
       <div class="toolbar-row" style="margin-bottom:0;">
         <button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
+        <button type="button" class="btn btn-soft" id="openPlansBtn">⭐ Paketler / Reklam</button>
       </div>
     </header>
 
@@ -919,6 +1049,30 @@
     </section>
   </div>
 
+  <!-- Quota / Subscription / Rewarded Ad Modal -->
+  <div class="modal-backdrop" id="quotaModal" role="dialog" aria-modal="true" aria-labelledby="quotaModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="quotaModalTitle">3 Ücretsiz Çeviri Hakkınız Doldu</div>
+      <div class="modal-desc" id="quotaModalDesc">
+        Devam etmek için kısa bir reklam izleyerek +1 çeviri hakkı alabilir veya sınırsız kullanım için aboneliğe geçebilirsiniz.
+      </div>
+
+      <button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle (+1 Çeviri Hakkı)</button>
+      <div id="adCountdownText" style="font-size:12.5px;font-weight:700;color:var(--orange);margin-bottom:10px;display:none;"></div>
+
+      <div class="plan-box">
+        <div class="plan-row">
+          <span>⭐ Aylık Sınırsız Abonelik</span>
+          <span>Re reklamsız</span>
+        </div>
+        <div class="plan-sub">Sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu (Google Play Faturalandırma ile bağlanır).</div>
+      </div>
+
+      <button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç</button>
+      <button type="button" class="btn-close-modal" id="closeQuotaModalBtn">Kapat</button>
+    </div>
+  </div>
+
   <script>
     const LANGUAGES = [
       { code: "auto", name: "🌐 Auto", trName: "🌐 Otomatik" },
@@ -1024,6 +1178,9 @@
         themeLight: "☀️ Açık",
         themeDark: "🌙 Koyu",
         resetBtn: "Sıfırla",
+        openPlansBtn: "⭐ Paketler / Reklam",
+        quotaRemaining: "🎟️ Kalan Ücretsiz Çeviri: {n} / 3",
+        quotaSubActive: "⭐ Sınırsız Abonelik Aktif",
         dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub, .zip)",
         dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
         selectFilesBtn: "Dosya Seç",
@@ -1072,7 +1229,11 @@
         progressText: "{name}: {cur} / {tot} satır çevrildi",
         downloadBtn: "⬇ İndir",
         doneText: "Çeviri tamamlandı! Dosyanızı aşağıdan indirebilirsiniz.",
-        errorPrefix: "Çeviri sırasında bir hata oluştu: "
+        errorPrefix: "Çeviri sırasında bir hata oluştu: ",
+        modalTitleLimit: "3 Ücretsiz Çeviri Hakkınız Doldu",
+        modalDescLimit: "Devam etmek için reklam izleyerek +1 çeviri hakkı kazanabilir veya sınırsız aboneliğe geçebilirsiniz.",
+        adWatchingMsg: "Reklam gösteriliyor... Lütfen {s} saniye bekleyin.",
+        adRewardGranted: "+1 çeviri hakkı tanımlandı! Şimdi çeviriye basabilirsin."
       },
       en: {
         pageTitle: "Subtitle Translator — SRT, VTT, ASS, SUB & ZIP Translation Across All Languages",
@@ -1082,6 +1243,9 @@
         themeLight: "☀️ Light",
         themeDark: "🌙 Dark",
         resetBtn: "Reset",
+        openPlansBtn: "⭐ Plans / Ads",
+        quotaRemaining: "🎟️ Free Translations Left: {n} / 3",
+        quotaSubActive: "⭐ Unlimited Subscription Active",
         dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub, .zip)",
         dropzoneSub: "Drag and drop files here or choose from device",
         selectFilesBtn: "Choose Files",
@@ -1130,355 +1294,11 @@
         progressText: "{name}: {cur} / {tot} lines translated",
         downloadBtn: "⬇ Download",
         doneText: "Translation complete! You can download your file below.",
-        errorPrefix: "An error occurred during translation: "
-      },
-      fr: {
-        pageTitle: "Traducteur de Sous-titres — SRT, VTT, ASS, SUB et ZIP",
-        appTitle: "Traducteur de Sous-titres",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB ou ZIP → Sous-titre",
-        autoOption: "🌐 Auto",
-        themeLight: "☀️ Clair",
-        themeDark: "🌙 Sombre",
-        resetBtn: "Réinitialiser",
-        dropzoneTitle: "Sélectionner des fichiers de sous-titres (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Glissez-déposez vos fichiers ici ou choisissez-les",
-        selectFilesBtn: "Choisir des fichiers",
-        noFileSelected: "Aucun fichier sélectionné",
-        nFilesSelected: "{n} fichiers sélectionnés",
-        langFilterPlaceholder: "Rechercher une langue...",
-        sourceLangLabel: "Langue source",
-        targetLangLabel: "Langue cible",
-        swapLangsBtn: "⇄ Inverser source et cible",
-        formatFpsTitle: "⚙️ Format de sortie et FPS",
-        outputFormatLabel: "Format de sortie",
-        sourceFpsLabel: "FPS source",
-        targetFpsLabel: "FPS cible (Synchronisation)",
-        translateBtn: "Traduire",
-        preparing: "Préparation...",
-        adSlotBottom: "Emplacement publicitaire — Le code d'annonce pourra être placé ici après approbation.",
-        footerCopyright: "Traducteur de Sous-titres — Tous droits réservés.",
-        toggleInfoOpen: "Infos du site et mentions légales ▴",
-        toggleInfoClosed: "Infos du site et mentions légales ▾",
-        navGuide: "Guide",
-        navAbout: "À propos",
-        navPrivacy: "Confidentialité",
-        navTerms: "Conditions",
-        navContact: "Contact",
-        infoCenterTitle: "Infos du site et mentions légales",
-        guideHeading: "Guide de traduction et synchronisation FPS",
-        guideDesc: "Un outil web pratique pour traduire vos sous-titres, ajuster les FPS et télécharger en <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> ou <strong>.sub</strong>.",
-        guideList: "<li><strong>1. Fichiers :</strong> Sélectionnez <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> ou <code>.zip</code>.</li><li><strong>2. Langues et FPS :</strong> Choisissez les langues et ajustez les FPS si nécessaire.</li><li><strong>3. Traduire et télécharger :</strong> Cliquez sur <strong>Traduire</strong> puis téléchargez le résultat.</li>",
-        aboutHeading: "À propos",
-        aboutP1: "<strong>Traducteur de Sous-titres</strong> est un utilitaire de traduction et de conversion de sous-titres directement dans le navigateur.",
-        aboutP2: "Simple, rapide et accessible sans installation lourde.",
-        privacyHeading: "Politique de confidentialité",
-        privacyP1: "Les fichiers téléversés sont traités pour la traduction et la conversion sans publication permanente.",
-        privacyP2: "Le stockage local ou les cookies peuvent servir aux performances et à la publicité.",
-        termsHeading: "Conditions d'utilisation",
-        termsP1: "Outil fourni tel quel ; l'utilisateur reste responsable du respect des droits d'auteur.",
-        termsP2: "Les traductions automatiques peuvent varier sur certaines expressions ; une relecture est conseillée.",
-        contactHeading: "Contact",
-        contactP1: "Pour toute question ou retour, contactez-nous :",
-        contactEmailLabel: "E-mail :",
-        contactWebLabel: "Site web :",
-        alertSelectFile: "Veuillez d'abord sélectionner au moins un fichier de sous-titres.",
-        readingFiles: "Lecture des fichiers et démarrage de la traduction...",
-        zipNotice: "Pour \"{name}\", veuillez extraire et importer d'abord les fichiers .srt/.vtt/.ass/.ssa/.sub.",
-        noLinesFound: "Aucune ligne de sous-titre traduisible trouvée dans \"{name}\".",
-        progressText: "{name} : {cur} / {tot} lignes traduites",
-        downloadBtn: "⬇ Télécharger",
-        doneText: "Traduction terminée ! Téléchargez votre fichier ci-dessous.",
-        errorPrefix: "Une erreur est survenue pendant la traduction : "
-      },
-      de: {
-        pageTitle: "Untertitel-Übersetzer — SRT, VTT, ASS, SUB & ZIP",
-        appTitle: "Untertitel-Übersetzer",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB oder ZIP → Untertitel",
-        autoOption: "🌐 Auto",
-        themeLight: "☀️ Hell",
-        themeDark: "🌙 Dunkel",
-        resetBtn: "Zurücksetzen",
-        dropzoneTitle: "Untertiteldateien auswählen (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Dateien hierher ziehen oder auswählen",
-        selectFilesBtn: "Dateien wählen",
-        noFileSelected: "Keine Datei ausgewählt",
-        nFilesSelected: "{n} Dateien ausgewählt",
-        langFilterPlaceholder: "Sprache suchen...",
-        sourceLangLabel: "Quellsprache",
-        targetLangLabel: "Zielsprache",
-        swapLangsBtn: "⇄ Quell- & Zielsprache tauschen",
-        formatFpsTitle: "⚙️ Ausgabeformat & FPS-Einstellungen",
-        outputFormatLabel: "Ausgabeformat",
-        sourceFpsLabel: "Quell-FPS",
-        targetFpsLabel: "Ziel-FPS (Timing)",
-        translateBtn: "Übersetzen",
-        preparing: "Wird vorbereitet...",
-        adSlotBottom: "Werbeplatz — Nach Freigabe kann hier Anzeigecode eingefügt werden.",
-        footerCopyright: "Untertitel-Übersetzer — Alle Rechte vorbehalten.",
-        toggleInfoOpen: "Seiteninfos & Rechtliches ▴",
-        toggleInfoClosed: "Seiteninfos & Rechtliches ▾",
-        navGuide: "Anleitung",
-        navAbout: "Über uns",
-        navPrivacy: "Datenschutz",
-        navTerms: "Nutzung",
-        navContact: "Kontakt",
-        infoCenterTitle: "Seiteninfos & Rechtliches",
-        guideHeading: "Anleitung für Übersetzung & FPS-Sync",
-        guideDesc: "Browserbasiertes Tool zum Übersetzen von Untertiteln, Anpassen der FPS und Exportieren als <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> oder <strong>.sub</strong>.",
-        guideList: "<li><strong>1. Dateien wählen:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> oder <code>.zip</code> auswählen.</li><li><strong>2. Sprache &amp; FPS:</strong> Sprachen wählen und FPS bei Zeitversatz anpassen.</li><li><strong>3. Übersetzen &amp; Laden:</strong> Auf <strong>Übersetzen</strong> klicken und Datei herunterladen.</li>",
-        aboutHeading: "Über uns",
-        aboutP1: "<strong>Untertitel-Übersetzer</strong> ist ein praktisches Tool für Untertitel-Übersetzung und Format-/FPS-Anpassung im Browser.",
-        aboutP2: "Direkt im Browser nutzbar ohne zusätzliche Desktop-Software.",
-        privacyHeading: "Datenschutzerklärung",
-        privacyP1: "Hochgeladene Dateien werden nur zur Verarbeitung genutzt und nicht dauerhaft veröffentlicht.",
-        privacyP2: "Cookies oder lokaler Speicher können für Leistung und Werbung verwendet werden.",
-        termsHeading: "Nutzungsbedingungen",
-        termsP1: "Nutzung auf eigene Verantwortung unter Beachtung geltender Urheberrechte.",
-        termsP2: "Maschinelle Übersetzungen sollten vor Verwendung geprüft werden.",
-        contactHeading: "Kontakt",
-        contactP1: "Feedback und Anfragen an:",
-        contactEmailLabel: "E-Mail:",
-        contactWebLabel: "Webseite:",
-        alertSelectFile: "Bitte wählen Sie zuerst mindestens eine Untertiteldatei aus.",
-        readingFiles: "Dateien werden gelesen und Übersetzung startet...",
-        zipNotice: "Bitte entpacken Sie \"{name}\" zuerst und laden Sie die .srt/.vtt/.ass/.ssa/.sub-Dateien hoch.",
-        noLinesFound: "Keine übersetzbaren Untertitelzeilen in \"{name}\" gefunden.",
-        progressText: "{name}: {cur} / {tot} Zeilen übersetzt",
-        downloadBtn: "⬇ Herunterladen",
-        doneText: "Übersetzung abgeschlossen! Sie können die Datei unten herunterladen.",
-        errorPrefix: "Bei der Übersetzung ist ein Fehler aufgetreten: "
-      },
-      es: {
-        pageTitle: "Traductor de Subtítulos — SRT, VTT, ASS, SUB y ZIP",
-        appTitle: "Traductor de Subtítulos",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB o ZIP → Subtítulo",
-        autoOption: "🌐 Auto",
-        themeLight: "☀️ Claro",
-        themeDark: "🌙 Oscuro",
-        resetBtn: "Restablecer",
-        dropzoneTitle: "Seleccionar archivos de subtítulos (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Arrastra y suelta archivos aquí o selecciónalos",
-        selectFilesBtn: "Elegir archivos",
-        noFileSelected: "Ningún archivo seleccionado",
-        nFilesSelected: "{n} archivos seleccionados",
-        langFilterPlaceholder: "Buscar idioma...",
-        sourceLangLabel: "Idioma de origen",
-        targetLangLabel: "Idioma de destino",
-        swapLangsBtn: "⇄ Intercambiar origen y destino",
-        formatFpsTitle: "⚙️ Formato de salida y FPS",
-        outputFormatLabel: "Formato de salida",
-        sourceFpsLabel: "FPS de origen",
-        targetFpsLabel: "FPS de destino (Sincronización)",
-        translateBtn: "Traducir",
-        preparing: "Preparando...",
-        adSlotBottom: "Espacio publicitario — El código de anuncio puede colocarse aquí tras la aprobación.",
-        footerCopyright: "Traductor de Subtítulos — Todos los derechos reservados.",
-        toggleInfoOpen: "Información y políticas legales ▴",
-        toggleInfoClosed: "Información y políticas legales ▾",
-        navGuide: "Guía",
-        navAbout: "Acerca de",
-        navPrivacy: "Privacidad",
-        navTerms: "Términos",
-        navContact: "Contacto",
-        infoCenterTitle: "Información y políticas legales",
-        guideHeading: "Guía de traducción y sincronización FPS",
-        guideDesc: "Herramienta web para traducir subtítulos, ajustar FPS y descargar en <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> o <strong>.sub</strong>.",
-        guideList: "<li><strong>1. Seleccionar archivos:</strong> Elige <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> o <code>.zip</code>.</li><li><strong>2. Idiomas y FPS:</strong> Configura idiomas y FPS si hay desfase.</li><li><strong>3. Traducir y descargar:</strong> Pulsa <strong>Traducir</strong> y descarga el archivo.</li>",
-        aboutHeading: "Acerca de",
-        aboutP1: "<strong>Traductor de Subtítulos</strong> es una utilidad directa en el navegador para traducir y convertir subtítulos.",
-        aboutP2: "Rápida y accesible sin instalar programas pesados.",
-        privacyHeading: "Política de privacidad",
-        privacyP1: "Los archivos subidos se procesan para traducción y conversión sin publicarse como base de datos.",
-        privacyP2: "Se pueden usar cookies o almacenamiento local para rendimiento y publicidad.",
-        termsHeading: "Términos de uso",
-        termsP1: "El usuario es responsable de cumplir con los derechos de autor aplicables.",
-        termsP2: "Se recomienda revisar las traducciones automáticas antes de usarlas.",
-        contactHeading: "Contacto",
-        contactP1: "Para consultas o comentarios:",
-        contactEmailLabel: "Correo:",
-        contactWebLabel: "Sitio web:",
-        alertSelectFile: "Selecciona primero al menos un archivo de subtítulos.",
-        readingFiles: "Leyendo archivos e iniciando traducción...",
-        zipNotice: "Para \"{name}\", extrae y sube primero los archivos .srt/.vtt/.ass/.ssa/.sub.",
-        noLinesFound: "No se encontraron líneas traducibles en \"{name}\".",
-        progressText: "{name}: {cur} / {tot} líneas traducidas",
-        downloadBtn: "⬇ Descargar",
-        doneText: "¡Traducción completada! Descarga tu archivo abajo.",
-        errorPrefix: "Ocurrió un error durante la traducción: "
-      },
-      it: {
-        pageTitle: "Traduttore Sottotitoli — SRT, VTT, ASS, SUB e ZIP",
-        appTitle: "Traduttore Sottotitoli",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB o ZIP → Sottotitolo",
-        autoOption: "🌐 Auto",
-        themeLight: "☀️ Chiaro",
-        themeDark: "🌙 Scuro",
-        resetBtn: "Reimposta",
-        dropzoneTitle: "Seleziona file di sottotitoli (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Trascina qui i file o sceglili dal dispositivo",
-        selectFilesBtn: "Scegli file",
-        noFileSelected: "Nessun file selezionato",
-        nFilesSelected: "{n} file selezionati",
-        langFilterPlaceholder: "Cerca lingua...",
-        sourceLangLabel: "Lingua di origine",
-        targetLangLabel: "Lingua di destinazione",
-        swapLangsBtn: "⇄ Scambia origine e destinazione",
-        formatFpsTitle: "⚙️ Formato di output e FPS",
-        outputFormatLabel: "Formato di output",
-        sourceFpsLabel: "FPS origine",
-        targetFpsLabel: "FPS destinazione (Sincronizzazione)",
-        translateBtn: "Traduci",
-        preparing: "Preparazione...",
-        adSlotBottom: "Spazio pubblicitario — Inseribile qui dopo l'approvazione.",
-        footerCopyright: "Traduttore Sottotitoli — Tutti i diritti riservati.",
-        toggleInfoOpen: "Info sito e note legali ▴",
-        toggleInfoClosed: "Info sito e note legali ▾",
-        navGuide: "Guida",
-        navAbout: "Chi siamo",
-        navPrivacy: "Privacy",
-        navTerms: "Termini",
-        navContact: "Contatti",
-        infoCenterTitle: "Info sito e note legali",
-        guideHeading: "Guida traduzione e sincronizzazione FPS",
-        guideDesc: "Strumento web per tradurre sottotitoli, scalare gli FPS e scaricare in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> o <strong>.sub</strong>.",
-        guideList: "<li><strong>1. Seleziona file:</strong> Scegli <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> o <code>.zip</code>.</li><li><strong>2. Lingue e FPS:</strong> Imposta lingue e FPS se necessario.</li><li><strong>3. Traduci e scarica:</strong> Clicca su <strong>Traduci</strong> e scarica il file.</li>",
-        aboutHeading: "Chi siamo",
-        aboutP1: "<strong>Traduttore Sottotitoli</strong> è uno strumento web per tradurre e convertire sottotitoli.",
-        aboutP2: "Accessibile direttamente dal browser senza software pesanti.",
-        privacyHeading: "Informativa sulla privacy",
-        privacyP1: "I file caricati sono elaborati per la traduzione e la conversione senza pubblicazione permanente.",
-        privacyP2: "Cookie o archiviazione locale possono essere usati per prestazioni e annunci.",
-        termsHeading: "Termini di utilizzo",
-        termsP1: "L'utente è responsabile del rispetto dei diritti d'autore vigenti.",
-        termsP2: "Si consiglia di rivedere le traduzioni automatiche prima dell'uso.",
-        contactHeading: "Contatti",
-        contactP1: "Per segnalazioni o contatti:",
-        contactEmailLabel: "Email:",
-        contactWebLabel: "Sito web:",
-        alertSelectFile: "Seleziona prima almeno un file di sottotitoli.",
-        readingFiles: "Lettura file e avvio traduzione...",
-        zipNotice: "Per \"{name}\", estrai e carica prima i file .srt/.vtt/.ass/.ssa/.sub.",
-        noLinesFound: "Nessuna riga traducibile trovata in \"{name}\".",
-        progressText: "{name}: {cur} / {tot} righe tradotte",
-        downloadBtn: "⬇ Scarica",
-        doneText: "Traduzione completata! Scarica il file qui sotto.",
-        errorPrefix: "Si è verificato un errore durante la traduzione: "
-      },
-      ru: {
-        pageTitle: "Переводчик субтитров — SRT, VTT, ASS, SUB и ZIP",
-        appTitle: "Переводчик субтитров",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB или ZIP → Субтитры",
-        autoOption: "🌐 Авто",
-        themeLight: "☀️ Светлая",
-        themeDark: "🌙 Тёмная",
-        resetBtn: "Сброс",
-        dropzoneTitle: "Выберите файлы субтитров (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "Перетащите файлы сюда или выберите их",
-        selectFilesBtn: "Выбрать файлы",
-        noFileSelected: "Файл не выбран",
-        nFilesSelected: "Выбрано файлов: {n}",
-        langFilterPlaceholder: "Поиск языка...",
-        sourceLangLabel: "Исходный язык",
-        targetLangLabel: "Язык перевода",
-        swapLangsBtn: "⇄ Поменять исходный и целевой язык",
-        formatFpsTitle: "⚙️ Формат вывода и настройки FPS",
-        outputFormatLabel: "Формат вывода",
-        sourceFpsLabel: "Исходный FPS",
-        targetFpsLabel: "Целевой FPS (Тайминг)",
-        translateBtn: "Перевести",
-        preparing: "Подготовка...",
-        adSlotBottom: "Рекламный блок — код объявления можно добавить после одобрения.",
-        footerCopyright: "Переводчик субтитров — Все права защищены.",
-        toggleInfoOpen: "Информация и правовые разделы ▴",
-        toggleInfoClosed: "Информация и правовые разделы ▾",
-        navGuide: "Инструкция",
-        navAbout: "О сервисе",
-        navPrivacy: "Конфиденциальность",
-        navTerms: "Условия",
-        navContact: "Контакты",
-        infoCenterTitle: "Информация и правовые разделы",
-        guideHeading: "Руководство по переводу и синхронизации FPS",
-        guideDesc: "Веб-инструмент для перевода субтитров, масштабирования FPS и сохранения в <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> или <strong>.sub</strong>.",
-        guideList: "<li><strong>1. Выбор файлов:</strong> Выберите <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, <code>.sub</code> или <code>.zip</code>.</li><li><strong>2. Языки и FPS:</strong> Выберите языки и при необходимости скорректируйте FPS.</li><li><strong>3. Перевод и скачивание:</strong> Нажмите <strong>Перевести</strong> и скачайте файл.</li>",
-        aboutHeading: "О сервисе",
-        aboutP1: "<strong>Переводчик субтитров</strong> — удобный инструмент для перевода и конвертации субтитров прямо в браузере.",
-        aboutP2: "Работает без установки громоздких программ.",
-        privacyHeading: "Политика конфиденциальности",
-        privacyP1: "Загруженные файлы обрабатываются для перевода и конвертации и не публикуются как база данных.",
-        privacyP2: "Локальное хранилище и cookies могут использоваться для работы и рекламы.",
-        termsHeading: "Условия использования",
-        termsP1: "Пользователь несёт ответственность за соблюдение авторских прав.",
-        termsP2: "Рекомендуется проверять машинный перевод перед использованием.",
-        contactHeading: "Контакты",
-        contactP1: "Связь по вопросам и предложениям:",
-        contactEmailLabel: "Email:",
-        contactWebLabel: "Сайт:",
-        alertSelectFile: "Сначала выберите хотя бы один файл субтитров.",
-        readingFiles: "Чтение файлов и запуск перевода...",
-        zipNotice: "Для \"{name}\" сначала распакуйте и загрузите файлы .srt/.vtt/.ass/.ssa/.sub.",
-        noLinesFound: "В \"{name}\" не найдено строк субтитров для перевода.",
-        progressText: "{name}: переведено {cur} / {tot} строк",
-        downloadBtn: "⬇ Скачать",
-        doneText: "Перевод завершён! Файл доступен для скачивания ниже.",
-        errorPrefix: "Ошибка при переводе: "
-      },
-      ja: {
-        pageTitle: "字幕翻訳ツール — SRT、VTT、ASS、SUB、ZIP対応",
-        appTitle: "字幕翻訳ツール",
-        headerSubtitle: "SRT, VTT, ASS/SSA, SUB または ZIP → 字幕",
-        autoOption: "🌐 自動",
-        themeLight: "☀️ ライト",
-        themeDark: "🌙 ダーク",
-        resetBtn: "リセット",
-        dropzoneTitle: "字幕ファイルを選択 (.srt, .vtt, .ass, .ssa, .sub, .zip)",
-        dropzoneSub: "ここにファイルをドラッグ＆ドロップするか選択してください",
-        selectFilesBtn: "ファイルを選択",
-        noFileSelected: "ファイルが選択されていません",
-        nFilesSelected: "{n} 個のファイルを選択中",
-        langFilterPlaceholder: "言語を検索...",
-        sourceLangLabel: "翻訳元の言語",
-        targetLangLabel: "翻訳先の言語",
-        swapLangsBtn: "⇄ 翻訳元と翻訳先を入れ替え",
-        formatFpsTitle: "⚙️ 出力形式とFPS設定",
-        outputFormatLabel: "出力形式",
-        sourceFpsLabel: "元のFPS",
-        targetFpsLabel: "変換後のFPS（タイミング）",
-        translateBtn: "翻訳する",
-        preparing: "準備中...",
-        adSlotBottom: "広告枠 — 承認後に広告コードを配置できます。",
-        footerCopyright: "字幕翻訳ツール — All rights reserved.",
-        toggleInfoOpen: "サイト情報と規約 ▴",
-        toggleInfoClosed: "サイト情報と規約 ▾",
-        navGuide: "使い方",
-        navAbout: "概要",
-        navPrivacy: "プライバシー",
-        navTerms: "利用規約",
-        navContact: "お問い合わせ",
-        infoCenterTitle: "サイト情報と規約",
-        guideHeading: "字幕翻訳とFPS同期ガイド",
-        guideDesc: "ブラウザ上で字幕を翻訳し、FPSを調整して <strong>.srt</strong>、<strong>.vtt</strong>、<strong>.ass</strong>、<strong>.ssa</strong>、<strong>.sub</strong> で保存できます。",
-        guideList: "<li><strong>1. ファイル選択:</strong> <code>.srt</code>、<code>.vtt</code>、<code>.ass</code>、<code>.ssa</code>、<code>.sub</code>、<code>.zip</code> を選択します。</li><li><strong>2. 言語とFPS設定:</strong> 言語を選び、ズレがある場合はFPSを合わせます。</li><li><strong>3. 翻訳と保存:</strong> <strong>翻訳する</strong> を押して完了後にダウンロードします。</li>",
-        aboutHeading: "概要",
-        aboutP1: "<strong>字幕翻訳ツール</strong> はブラウザで手軽に字幕翻訳と形式・FPS変換を行えるツールです。",
-        aboutP2: "重いソフトをインストールせずに利用できます。",
-        privacyHeading: "プライバシーポリシー",
-        privacyP1: "アップロードされた字幕ファイルは翻訳と変換処理のみに使用され、恒久公開されません。",
-        privacyP2: "パフォーマンスや広告のためにCookieやローカルストレージが使われる場合があります。",
-        termsHeading: "利用規約",
-        termsP1: "著作権や関連法規を遵守してご利用ください。",
-        termsP2: "機械翻訳の結果は利用前に確認することをおすすめします。",
-        contactHeading: "お問い合わせ",
-        contactP1: "ご連絡先：",
-        contactEmailLabel: "メール：",
-        contactWebLabel: "Webサイト：",
-        alertSelectFile: "先に字幕ファイルを1つ以上選択してください。",
-        readingFiles: "ファイルを読み込み、翻訳を開始しています...",
-        zipNotice: "\"{name}\" は先に解凍して .srt/.vtt/.ass/.ssa/.sub ファイルをアップロードしてください。",
-        noLinesFound: "\"{name}\" 内に翻訳可能な字幕行が見つかりませんでした。",
-        progressText: "{name}: {cur} / {tot} 行を翻訳済み",
-        downloadBtn: "⬇ ダウンロード",
-        doneText: "翻訳が完了しました！下からファイルをダウンロードできます。",
-        errorPrefix: "翻訳中にエラーが発生しました: "
+        errorPrefix: "An error occurred during translation: ",
+        modalTitleLimit: "3 Free Translations Used",
+        modalDescLimit: "Watch an ad to unlock +1 translation or upgrade to an unlimited subscription.",
+        adWatchingMsg: "Showing ad... Please wait {s} seconds.",
+        adRewardGranted: "+1 translation credit granted! You can press Translate now."
       }
     };
 
@@ -1507,10 +1327,98 @@
     const downloadList = document.getElementById("downloadList");
     const infoCenterCard = document.getElementById("bilgi-merkezi");
     const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
+    const quotaBadge = document.getElementById("quotaBadge");
+    const quotaModal = document.getElementById("quotaModal");
+    const openPlansBtn = document.getElementById("openPlansBtn");
+    const closeQuotaModalBtn = document.getElementById("closeQuotaModalBtn");
+    const watchAdBtn = document.getElementById("watchAdBtn");
+    const adCountdownText = document.getElementById("adCountdownText");
+    const activateSubBtn = document.getElementById("activateSubBtn");
 
     const translationCache = new Map();
     let selectedFiles = [];
     let currentUiLang = "tr";
+
+    const QUOTA_KEY = "altyazi_free_credits_v1";
+    const SUB_KEY = "altyazi_sub_active_v1";
+
+    function getCredits() {
+      const saved = localStorage.getItem(QUOTA_KEY);
+      if (saved === null) {
+        localStorage.setItem(QUOTA_KEY, "3");
+        return 3;
+      }
+      const n = parseInt(saved, 10);
+      return Number.isNaN(n) ? 3 : Math.max(0, n);
+    }
+
+    function setCredits(n) {
+      localStorage.setItem(QUOTA_KEY, String(Math.max(0, n)));
+      updateQuotaUI();
+    }
+
+    function isSubscribed() {
+      return localStorage.getItem(SUB_KEY) === "1";
+    }
+
+    function setSubscribed(active) {
+      localStorage.setItem(SUB_KEY, active ? "1" : "0");
+      updateQuotaUI();
+    }
+
+    function updateQuotaUI() {
+      if (isSubscribed()) {
+        quotaBadge.textContent = t("quotaSubActive");
+      } else {
+        quotaBadge.textContent = t("quotaRemaining", { n: getCredits() });
+      }
+    }
+
+    function openQuotaModal() {
+      document.getElementById("quotaModalTitle").textContent = t("modalTitleLimit");
+      document.getElementById("quotaModalDesc").textContent = t("modalDescLimit");
+      adCountdownText.style.display = "none";
+      watchAdBtn.disabled = false;
+      quotaModal.classList.add("open");
+    }
+
+    function closeQuotaModal() {
+      quotaModal.classList.remove("open");
+    }
+
+    openPlansBtn.addEventListener("click", openQuotaModal);
+    closeQuotaModalBtn.addEventListener("click", closeQuotaModal);
+
+    quotaModal.addEventListener("click", (e) => {
+      if (e.target === quotaModal) closeQuotaModal();
+    });
+
+    watchAdBtn.addEventListener("click", () => {
+      watchAdBtn.disabled = true;
+      let sec = 5;
+      adCountdownText.style.display = "block";
+      adCountdownText.textContent = t("adWatchingMsg", { s: sec });
+
+      const timer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          adCountdownText.textContent = t("adWatchingMsg", { s: sec });
+        } else {
+          clearInterval(timer);
+          setCredits(getCredits() + 1);
+          adCountdownText.textContent = t("adRewardGranted");
+          setTimeout(() => {
+            closeQuotaModal();
+          }, 800);
+        }
+      }, 1000);
+    });
+
+    activateSubBtn.addEventListener("click", () => {
+      // Google Play Billing entegrasyonu bağlandığında satın alma akışı buradan tetiklenir.
+      setSubscribed(true);
+      closeQuotaModal();
+    });
 
     function resolveUiLang(selected) {
       if (selected === "auto") {
@@ -1548,10 +1456,6 @@
       const seen = new Set();
       const pinned = [];
       const regular = [];
-
-      if (currentUiLang === "en") {
-        pinned.push({ value: "en", label: "Languages" });
-      }
 
       LANGUAGES.forEach(lang => {
         if (seen.has(lang.code)) return;
@@ -1664,6 +1568,8 @@
       applyThemeButtonLabel();
       document.getElementById("appTitle").textContent = t("appTitle");
       document.getElementById("resetBtn").textContent = t("resetBtn");
+      openPlansBtn.textContent = t("openPlansBtn");
+      updateQuotaUI();
       document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
       document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
       document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
@@ -2142,6 +2048,11 @@
         return;
       }
 
+      if (!isSubscribed() && getCredits() <= 0) {
+        openQuotaModal();
+        return;
+      }
+
       const sl = sourceLangSelect.value;
       const tl = targetLangSelect.value;
       const outFormat = document.getElementById("outputFormat").value;
@@ -2155,6 +2066,8 @@
       statusText.textContent = t("readingFiles");
 
       try {
+        let translatedAny = false;
+
         for (const file of selectedFiles) {
           if (file.name.toLowerCase().endsWith(".zip")) {
             statusText.textContent = t("zipNotice", { name: file.name });
@@ -2169,6 +2082,7 @@
             continue;
           }
 
+          translatedAny = true;
           await translateEntries(entries, sl, tl, (pct, cur, tot) => {
             progressBar.style.width = `${pct}%`;
             statusText.textContent = t("progressText", { name: file.name, cur, tot });
@@ -2199,9 +2113,16 @@
           downloadList.appendChild(row);
         }
 
+        if (translatedAny && !isSubscribed()) {
+          setCredits(getCredits() - 1);
+        }
+
         progressBar.style.width = "100%";
         if (downloadList.children.length > 0) {
           statusText.textContent = t("doneText");
+          if (!isSubscribed() && getCredits() <= 0) {
+            setTimeout(() => openQuotaModal(), 500);
+          }
         }
       } catch (err) {
         statusText.textContent = t("errorPrefix") + (err.message || err);
