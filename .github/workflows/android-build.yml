@@ -7,9 +7,9 @@ on:
       - main
 
 env:
-  ADMOB_APP_ID: "ca-app-pub-2667841861418452~5557518664"
-  ADMOB_BANNER_ID: "ca-app-pub-2667841861418452/4791231904"
-  ADMOB_REWARDED_INTERSTITIAL_ID: "ca-app-pub-2667841861418452/1208703402"
+  ADMOB_APP_ID: ca-app-pub-2667841861418452~5557518664
+  ADMOB_BANNER_ID: ca-app-pub-2667841861418452/4791231904
+  ADMOB_REWARDED_INTERSTITIAL_ID: ca-app-pub-2667841861418452/1208703402
   SUBSCRIPTION_PRICE_TRY: "14.99"
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "17"
 
       - name: Prepare web dist folder
@@ -47,16 +47,7 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
-            node -e '
-              const fs = require("fs");
-              const p = "android/app/src/main/AndroidManifest.xml";
-              let xml = fs.readFileSync(p, "utf8");
-              const meta = `\n        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="${process.env.ADMOB_APP_ID}" />\n        <meta-data\n            android:name="altyazi.admob.banner_id"\n            android:value="${process.env.ADMOB_BANNER_ID}" />\n        <meta-data\n            android:name="altyazi.admob.rewarded_interstitial_id"\n            android:value="${process.env.ADMOB_REWARDED_INTERSTITIAL_ID}" />\n        <meta-data\n            android:name="altyazi.subscription.price_try"\n            android:value="${process.env.SUBSCRIPTION_PRICE_TRY}" />`;
-              if (!xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
-                xml = xml.replace("</application>", `${meta}\n    </application>`);
-                fs.writeFileSync(p, xml, "utf8");
-              }
-            '
+            node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");if(!x.includes("com.google.android.gms.ads.APPLICATION_ID")){x=x.replace("</application>","<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\""+process.env.ADMOB_APP_ID+"\"/><meta-data android:name=\"altyazi.admob.banner_id\" android:value=\""+process.env.ADMOB_BANNER_ID+"\"/><meta-data android:name=\"altyazi.admob.rewarded_interstitial_id\" android:value=\""+process.env.ADMOB_REWARDED_INTERSTITIAL_ID+"\"/><meta-data android:name=\"altyazi.subscription.price_try\" android:value=\""+process.env.SUBSCRIPTION_PRICE_TRY+"\"/></application>");fs.writeFileSync(p,x,"utf8");}'
           fi
 
       - name: Sync Capacitor and build debug APK
