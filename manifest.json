@@ -2,6 +2,10 @@
   "name": "Altyazı Çevirici",
   "short_name": "Altyazı Çevirici",
   "description": "SRT, VTT, ASS/SSA ve SUB altyazı çevirisi ve FPS zamanlama senkronizasyonu.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -14,8 +18,14 @@
   "background_color": "#f8fafc",
   "theme_color": "#2563eb",
   "lang": "tr",
+  "iarc_rating_id": "e844eac4-33a6-4571-9b19-1e8b3a5f2b31",
   "prefer_related_applications": false,
   "related_applications": [],
+  "scope_extensions": [
+    {
+      "origin": "https://www.altyazicevirici.mywire.org"
+    }
+  ],
   "icons": [
     {
       "src": "icon-192.png",
