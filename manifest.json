@@ -19,5 +19,13 @@
       "sizes": "1254x1254",
       "type": "image/png"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
   ]
 }
