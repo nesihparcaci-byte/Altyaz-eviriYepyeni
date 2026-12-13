@@ -1230,7 +1230,7 @@
         modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
         watchAdBtnText: "🎬 Reklam İzle ve Çeviriyi Başlat",
         subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
-        adWatchingMsg: "Reklam gösteriliyor... Lütfen {s} saniye bekleyin.",
+        adWatchingMsg: "Reklam yükleniyor ve gösteriliyor... ({s} sn)",
         adRewardGranted: "Reklam tamamlandı! Çeviri başlatılıyor..."
       },
       en: {
@@ -1295,7 +1295,7 @@
         modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
         watchAdBtnText: "🎬 Watch Ad & Start Translation",
         subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
-        adWatchingMsg: "Showing ad... Please wait {s} seconds.",
+        adWatchingMsg: "Loading and showing ad... ({s}s)",
         adRewardGranted: "Ad completed! Starting translation..."
       }
     };
@@ -1422,32 +1422,37 @@
     watchAdBtn.addEventListener("click", async () => {
       cleanupAdTimer();
       watchAdBtn.disabled = true;
+      adCountdownText.style.display = "block";
 
       if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
-        adCountdownText.style.display = "block";
         adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
         const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
         if (bridgeRes && bridgeRes.ok) {
           adCountdownText.textContent = t("adRewardGranted");
-          setTimeout(() => closeQuotaModal(Boolean(bridgeRes.rewarded)), 400);
+          setTimeout(() => closeQuotaModal(Boolean(bridgeRes.rewarded)), 350);
           return;
+        }
+        if (bridgeRes && bridgeRes.reason) {
+          adCountdownText.textContent = "AdMob: " + bridgeRes.reason;
         }
       }
 
       let sec = 5;
-      adCountdownText.style.display = "block";
-      adCountdownText.textContent = t("adWatchingMsg", { s: sec });
+      const baseMsg = adCountdownText.textContent && adCountdownText.textContent.startsWith("AdMob:")
+        ? adCountdownText.textContent + " · "
+        : "";
+      adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
 
       adTimerInterval = setInterval(() => {
         sec -= 1;
         if (sec > 0) {
-          adCountdownText.textContent = t("adWatchingMsg", { s: sec });
+          adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
         } else {
           cleanupAdTimer();
           adCountdownText.textContent = t("adRewardGranted");
           setTimeout(() => {
             closeQuotaModal(true);
-          }, 600);
+          }, 500);
         }
       }, 1000);
     });
@@ -2167,12 +2172,25 @@
     const SUB_KEY = "altyazi_pro_sub_v1";
     const PRICE_TRY = 14.99;
     const ADS = {
+      bannerName: "altyazi_alt_banner",
       banner: "ca-app-pub-2667841861418452/4791231904",
+      rewardedInterstitialName: "ek_hak_odullu",
       rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
     };
 
     function admobPlugin() {
-      return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.AdMob : null;
+      const cap = window.Capacitor;
+      if (cap) {
+        if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
+        if (typeof cap.registerPlugin === "function") {
+          try {
+            const p = cap.registerPlugin("AdMob");
+            if (p) return p;
+          } catch (_) {}
+        }
+      }
+      if (window.AdMob) return window.AdMob;
+      return null;
     }
 
     function isSubscribed() {
@@ -2207,11 +2225,15 @@
 
     async function initAds() {
       const plugin = admobPlugin();
-      if (!plugin || typeof plugin.initialize !== "function") {
+      if (!plugin) {
         return { ok: false, reason: "plugin_unavailable" };
       }
       try {
-        await plugin.initialize({});
+        if (typeof plugin.initialize === "function") {
+          await plugin.initialize({
+            initializeForTesting: false
+          });
+        }
         if (!isSubscribed()) await showBanner();
         return { ok: true };
       } catch (e) {
@@ -2228,8 +2250,10 @@
       try {
         await plugin.showBanner({
           adId: ADS.banner,
+          adSize: "BANNER",
           position: "BOTTOM_CENTER",
-          margin: 0
+          margin: 0,
+          isTesting: false
         });
         return { ok: true };
       } catch (e) {
@@ -2253,17 +2277,24 @@
     async function showRewardedInterstitial() {
       if (isSubscribed()) return { ok: true, rewarded: true, bypassedForPro: true };
       const plugin = admobPlugin();
-      if (
-        !plugin ||
-        typeof plugin.prepareRewardInterstitialAd !== "function" ||
-        typeof plugin.showRewardInterstitialAd !== "function"
-      ) {
+      if (!plugin) {
         return { ok: false, rewarded: false, reason: "plugin_unavailable" };
       }
       try {
-        await plugin.prepareRewardInterstitialAd({ adId: ADS.rewardedInterstitial });
-        const res = await plugin.showRewardedInterstitialAd();
-        return { ok: true, rewarded: Boolean(res), raw: res || null };
+        if (typeof plugin.initialize === "function") {
+          await plugin.initialize({ initializeForTesting: false });
+        }
+        if (typeof plugin.prepareRewardInterstitialAd === "function") {
+          await plugin.prepareRewardInterstitialAd({
+            adId: ADS.rewardedInterstitial,
+            isTesting: false
+          });
+        }
+        if (typeof plugin.showRewardInterstitialAd === "function") {
+          const res = await plugin.showRewardedInterstitialAd();
+          return { ok: true, rewarded: true, raw: res || null };
+        }
+        return { ok: false, rewarded: false, reason: "showRewardInterstitialAd_missing" };
       } catch (e) {
         return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
       }
