@@ -52,6 +52,10 @@ jobs:
 
       - name: Sync Capacitor and build debug APK
         run: |
+          if [ ! -f "android/gradlew" ]; then
+            rm -rf android
+            npx cap add android
+          fi
           npx cap sync android
           cd android
           chmod +x gradlew
