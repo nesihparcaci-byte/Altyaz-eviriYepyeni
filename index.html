@@ -836,7 +836,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v13</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v14</div>
         </div>
       </div>
 
@@ -2148,40 +2148,58 @@
       return btoa(binary);
     }
 
+    function saveBlobViaAnchor(blob, outFileName) {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = outFileName;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+    }
+
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
       statusBox.classList.add("show");
       const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
       const base64Data = textToBase64Utf8(outputContent);
+      const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
       const cap = window.Capacitor;
 
-      // 1) Ozel Android JavascriptInterface koprusu varsa
+      // 1) Ozel Android / WebView JavascriptInterface koprusu varsa
       const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
       if (androidBridge) {
-        for (const fnName of ["saveFile", "saveSubtitle", "downloadFile", "writeDownload"]) {
+        for (const fnName of ["saveFile", "saveSubtitle", "downloadFile", "writeDownload", "saveTextFile"]) {
           if (typeof androidBridge[fnName] === "function") {
             try {
-              androidBridge[fnName](outFileName, base64Data);
-              statusText.textContent = t("downloadedToDevice", { name: outFileName });
-              return;
+              const callRes = androidBridge[fnName](outFileName, base64Data);
+              if (callRes !== false) {
+                statusText.textContent = t("downloadedToDevice", { name: outFileName });
+                return;
+              }
             } catch (_) {}
           }
         }
       }
 
-      // 2) Capacitor Filesystem eklentisi varsa diske yaz
+      // 2) Capacitor Filesystem / Share eklentileri varsa diske yaz veya paylas
       if (cap) {
         const fsPlugin = (cap.Plugins && cap.Plugins.Filesystem)
           || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Filesystem") : null);
+        const sharePlugin = (cap.Plugins && cap.Plugins.Share)
+          || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Share") : null);
 
         if (fsPlugin && typeof fsPlugin.writeFile === "function") {
           try {
             if (typeof fsPlugin.requestPermissions === "function") {
               await Promise.race([
                 fsPlugin.requestPermissions().catch(() => {}),
-                new Promise(r => setTimeout(r, 800))
+                new Promise(r => setTimeout(r, 900))
               ]);
             }
-            const directories = ["DOWNLOADS", "DOCUMENTS", "EXTERNAL_STORAGE", "CACHE"];
+            const directories = ["DOWNLOADS", "DOCUMENTS", "EXTERNAL_STORAGE", "CACHE", "DATA"];
             for (const dir of directories) {
               try {
                 const writeRes = await Promise.race([
@@ -2191,21 +2209,17 @@
                     directory: dir,
                     recursive: true
                   }),
-                  new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1200))
+                  new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1400))
                 ]);
 
-                if (dir === "CACHE" && writeRes && writeRes.uri) {
-                  const sharePlugin = (cap.Plugins && cap.Plugins.Share)
-                    || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Share") : null);
-                  if (sharePlugin && typeof sharePlugin.share === "function") {
-                    await sharePlugin.share({
-                      title: outFileName,
-                      url: writeRes.uri
-                    });
-                    statusText.textContent = t("downloadedToDevice", { name: outFileName });
-                    return;
-                  }
-                } else {
+                if ((dir === "CACHE" || dir === "DATA") && writeRes && writeRes.uri && sharePlugin && typeof sharePlugin.share === "function") {
+                  await sharePlugin.share({
+                    title: outFileName,
+                    url: writeRes.uri
+                  });
+                  statusText.textContent = t("downloadedToDevice", { name: outFileName });
+                  return;
+                } else if (writeRes) {
                   statusText.textContent = t("downloadedToDevice", { name: `${outFileName} (${dir})` });
                   return;
                 }
@@ -2215,56 +2229,37 @@
         }
       }
 
-      // 3) Mobil cihazda Web Share (dosya paylasimi / kaydetme penceresi) varsa dene
+      // 3) Tarayici / WebView Blob ve Data indirmesini tetikle
+      let anchorOk = false;
+      try {
+        saveBlobViaAnchor(blob, outFileName);
+        anchorOk = true;
+      } catch (_) {}
+
+      // 4) Web Share API ile dosya kaydetme / paylasim penceresini acmayi dene
       if (navigator.share && typeof File === "function") {
         try {
-          const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "text/plain;charset=utf-8" });
+          const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "application/octet-stream" });
           if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
-            await navigator.share({ title: outFileName, files: [shareFile] });
+            await navigator.share({
+              title: outFileName,
+              files: [shareFile]
+            });
             statusText.textContent = t("downloadedToDevice", { name: outFileName });
             return;
           }
         } catch (shareErr) {
           if (shareErr && shareErr.name === "AbortError") {
-            statusText.textContent = `Paylaşım iptal edildi: ${outFileName}`;
+            statusText.textContent = `Kaydetme/paylaşım iptal edildi: ${outFileName}`;
             return;
           }
         }
       }
 
-      // 4) Standart tarayici / WebView indirme tetikleyicisi (Blob + Data URI)
-      let triggered = false;
-      try {
-        const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = outFileName;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-        triggered = true;
-      } catch (_) {}
-
-      try {
-        const dataUrl = `data:application/octet-stream;base64,${base64Data}`;
-        const a2 = document.createElement("a");
-        a2.href = dataUrl;
-        a2.download = outFileName;
-        a2.style.display = "none";
-        document.body.appendChild(a2);
-        a2.click();
-        document.body.removeChild(a2);
-        triggered = true;
-      } catch (_) {}
-
-      if (triggered) {
-        statusText.textContent = `İndirme isteği gönderildi (APK WebView'de DownloadListener yoksa dosya İndirilenler'e düşmez; aşağıdaki kutudan Kopyala ile alabilirsin): ${outFileName}`;
+      if (anchorOk) {
+        statusText.textContent = `İndirme başlatıldı: ${outFileName} (Dosya İndirilenler'e düşmezse alttaki Kopyala butonuyla metni alıp kaydedebilirsin).`;
       } else {
-        statusText.textContent = `Bu WebView dosya indirmeyi desteklemiyor; aşağıdaki kutudan Kopyala ile metni alabilirsin: ${outFileName}`;
+        statusText.textContent = `Bu ortamda doğrudan dosya indirme engelli; alttaki Kopyala butonuyla metni alabilirsin: ${outFileName}`;
       }
     }
 
