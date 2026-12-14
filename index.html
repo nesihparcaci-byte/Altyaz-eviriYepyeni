@@ -2184,93 +2184,45 @@
         }
       }
 
-      // 2) Capacitor Filesystem / Share eklentileri varsa diske yaz veya paylas
-      if (cap) {
-        const fsPlugin = (cap.Plugins && cap.Plugins.Filesystem)
-          || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Filesystem") : null);
-        const sharePlugin = (cap.Plugins && cap.Plugins.Share)
-          || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Share") : null);
+      // 2) Capacitor uygulamasi: dosyayi onbellege yaz, kaydetme/paylasim penceresini ac
+      const isNative = !!(cap && (typeof cap.isNativePlatform === "function"
+        ? cap.isNativePlatform()
+        : cap.getPlatform && cap.getPlatform() !== "web"));
 
-        if (fsPlugin && typeof fsPlugin.writeFile === "function") {
-          try {
-            if (typeof fsPlugin.requestPermissions === "function") {
-              await Promise.race([
-                fsPlugin.requestPermissions().catch(() => {}),
-                new Promise(r => setTimeout(r, 900))
-              ]);
-            }
-            const directories = ["DOWNLOADS", "DOCUMENTS", "EXTERNAL_STORAGE", "CACHE", "DATA"];
-            for (const dir of directories) {
-              try {
-                const writeRes = await Promise.race([
-                  fsPlugin.writeFile({
-                    path: outFileName,
-                    data: base64Data,
-                    directory: dir,
-                    recursive: true
-                  }),
-                  new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1400))
-                ]);
+      if (isNative) {
+        const getPlugin = name => (cap.Plugins && cap.Plugins[name])
+          || (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
+        const fsPlugin = getPlugin("Filesystem");
+        const sharePlugin = getPlugin("Share");
 
-                if ((dir === "CACHE" || dir === "DATA") && writeRes && writeRes.uri && sharePlugin && typeof sharePlugin.share === "function") {
-                  await sharePlugin.share({
-                    title: outFileName,
-                    url: writeRes.uri
-                  });
-                  statusText.textContent = t("downloadedToDevice", { name: outFileName });
-                  return;
-                } else if (writeRes) {
-                  statusText.textContent = t("downloadedToDevice", { name: `${outFileName} (${dir})` });
-                  return;
-                }
-              } catch (_) {}
-            }
-          } catch (_) {}
+        try {
+          const written = await fsPlugin.writeFile({
+            path: outFileName,
+            data: base64Data,
+            directory: "CACHE"
+          });
+          await sharePlugin.share({
+            title: outFileName,
+            files: [written.uri],
+            dialogTitle: "Altyazıyı kaydet veya paylaş"
+          });
+          statusText.textContent = `Dosya hazır: ${outFileName}`;
+        } catch (err) {
+          const msg = (err && err.message) || String(err);
+          statusText.textContent = /cancel/i.test(msg)
+            ? `Kaydetme/paylaşım iptal edildi: ${outFileName}`
+            : `İndirilemedi: ${msg}`;
         }
-      }
-
-      // 3) Once Blob ve Data URL baglantisi ile dogrudan indirmeyi tetikle
-      let anchorOk = false;
-      try {
-        saveBlobViaAnchor(blob, outFileName);
-        const dataUrl = `data:text/plain;charset=utf-8;base64,${encodeURIComponent(base64Data)}`;
-        const aData = document.createElement("a");
-        aData.href = dataUrl;
-        aData.download = outFileName;
-        aData.rel = "noopener";
-        aData.style.display = "none";
-        document.body.appendChild(aData);
-        aData.click();
-        document.body.removeChild(aData);
-        anchorOk = true;
-      } catch (_) {}
-
-      if (anchorOk) {
-        statusText.textContent = t("downloadedToDevice", { name: outFileName });
         return;
       }
 
-      // 4) Gerekirse Web Share API ile kaydetme / paylasim penceresini ac
-      if (navigator.share && typeof File === "function") {
-        try {
-          const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "text/plain;charset=utf-8" });
-          if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
-            await navigator.share({
-              title: outFileName,
-              files: [shareFile]
-            });
-            statusText.textContent = t("downloadedToDevice", { name: outFileName });
-            return;
-          }
-        } catch (shareErr) {
-          if (shareErr && shareErr.name === "AbortError") {
-            statusText.textContent = `Kaydetme/paylaşım iptal edildi: ${outFileName}`;
-            return;
-          }
-        }
+      // 3) Normal tarayici: tek bir Blob indirmesi
+      try {
+        saveBlobViaAnchor(blob, outFileName);
+        statusText.textContent = `İndirme başlatıldı: ${outFileName}`;
+      } catch (_) {
+        statusText.textContent = `İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: ${outFileName}`;
       }
-
-      statusText.textContent = `İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: ${outFileName}`;
     }
 
     translateBtn.addEventListener("click", async () => {
