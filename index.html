@@ -564,7 +564,7 @@
       color: #ffffff;
       border: none;
       text-decoration: none;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
@@ -572,6 +572,37 @@
       align-items: center;
       gap: 4px;
       cursor: pointer;
+    }
+
+    .copy-sub-btn {
+      flex-shrink: 0;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .result-preview-box {
+      width: 100%;
+      min-height: 150px;
+      max-height: 240px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
     }
 
     .modal-backdrop {
@@ -805,7 +836,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v12</div>
         </div>
       </div>
 
@@ -2214,9 +2245,9 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-        statusText.textContent = `İndirme tetiklendi: ${outFileName}`;
+        statusText.textContent = `İndirme tetiklendi (WebView dosyayı engellerse aşağıdaki kutudan kopyalayabilirsin): ${outFileName}`;
       } catch (e) {
-        statusText.textContent = `İndirme başarısız: ${outFileName} (${e && e.message ? e.message : e})`;
+        statusText.textContent = `WebView indirmeyi engelledi; aşağıdaki kutudan metni kopyalayabilirsin: ${outFileName}`;
       }
     }
 
@@ -2272,13 +2303,22 @@
           const baseName = file.name.replace(/\.[^.]+$/, "");
           const outFileName = `${baseName}.${tl}.${outFormat}`;
 
+          const changedLines = entries.filter(e =>
+            flattenEntryText(e.translatedText || e.text).toLowerCase() !== flattenEntryText(e.text).toLowerCase()
+          ).length;
+
           const row = document.createElement("div");
           row.className = "download-item";
 
           const labelSpan = document.createElement("span");
           labelSpan.className = "download-file-label";
           labelSpan.title = outFileName;
-          labelSpan.textContent = outFileName;
+          labelSpan.textContent = `${outFileName} (${changedLines}/${entries.length} satır)`;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-sub-btn";
+          copyBtn.textContent = "Kopyala";
 
           const dlBtn = document.createElement("button");
           dlBtn.type = "button";
@@ -2288,9 +2328,34 @@
             downloadGeneratedSubtitle(outputContent, outFileName);
           });
 
+          const previewArea = document.createElement("textarea");
+          previewArea.className = "result-preview-box";
+          previewArea.readOnly = true;
+          previewArea.value = outputContent;
+
+          copyBtn.addEventListener("click", async () => {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(outputContent);
+              } else {
+                previewArea.select();
+                document.execCommand("copy");
+              }
+              copyBtn.textContent = "Kopyalandı ✓";
+              setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
+            } catch (_) {
+              previewArea.select();
+              document.execCommand("copy");
+              copyBtn.textContent = "Kopyalandı ✓";
+              setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
+            }
+          });
+
           row.appendChild(labelSpan);
+          row.appendChild(copyBtn);
           row.appendChild(dlBtn);
           downloadList.appendChild(row);
+          downloadList.appendChild(previewArea);
         }
 
         progressBar.style.width = "100%";
