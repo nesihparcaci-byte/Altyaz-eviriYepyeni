@@ -1,2300 +1,2571 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi</title>
-<meta name="description" content="Translate SRT, VTT, ASS/SSA and SUB subtitle files across all languages, sync FPS timing, and download in your preferred format." />
-<link rel="manifest" href="/manifest.json" />
-<style>
-:root {
---bg-grad: linear-gradient(90deg, #dcfce7 0%, #fef9c3 16%, #f8fafc 32%, #f8fafc 68%, #fef9c3 84%, #dcfce7 100%);
---card: #ffffff;
---card-2: #f8fafc;
---soft-blue: #eff6ff;
---soft-drop: #eef8ff;
---input-bg: #ffffff;
---border: #e2e8f0;
---text: #0f172a;
---muted: #64748b;
---accent: #2563eb;
---sky: #06b6d4;
---teal: #0d9488;
---orange: #ea580c;
---success: #16a34a;
---radius: 20px;
---shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-}
-​body[data-theme="dark"] {
---bg-grad: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
---card: #1e293b;
---card-2: #0f172a;
---soft-blue: #172554;
---soft-drop: #0c4a6e;
---input-bg: #0f172a;
---border: rgba(148, 163, 184, 0.24);
---text: #f8fafc;
---muted: #cbd5e1;
---accent: #3b82f6;
---sky: #22d3ee;
---teal: #2dd4bf;
---orange: #fb923c;
---success: #22c55e;
---shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-}
-​* {
-box-sizing: border-box;
-margin: 0;
-padding: 0;
-}
-​html {
-scroll-behavior: smooth;
-}
-​body {
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-background: var(--bg-grad);
-color: var(--text);
-line-height: 1.5;
-padding: 14px 12px 48px;
-min-height: 100vh;
-}
-​.container {
-max-width: 540px;
-margin: 0 auto;
-}
-​.card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: var(--radius);
-padding: 18px 16px;
-margin-bottom: 14px;
-box-shadow: var(--shadow);
-}
-​.header-card-inner {
-display: flex;
-flex-direction: column;
-align-items: center;
-text-align: center;
-}
-​.brand-row {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 10px;
-margin-bottom: 14px;
-width: 100%;
-}
-​.badge-icon {
-width: 52px;
-height: 52px;
-border-radius: 15px;
-background: linear-gradient(135deg, #0ea5a4 0%, #7c8a6e 52%, #e67e22 100%);
-display: flex;
-align-items: center;
-justify-content: center;
-font-weight: 800;
-font-size: 16px;
-color: #ffffff;
-flex-shrink: 0;
-}
-​h1 {
-font-size: 20px;
-font-weight: 800;
-line-height: 1.25;
-color: var(--text);
-text-align: center;
-}
-​.subtitle {
-font-size: 12.5px;
-color: var(--muted);
-margin-top: 3px;
-font-weight: 500;
-text-align: center;
-}
-​.toolbar-row {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 10px;
-flex-wrap: wrap;
-margin-bottom: 10px;
-width: 100%;
-}
-​.btn {
-border: 1px solid var(--border);
-border-radius: 13px;
-padding: 10px 16px;
-font-size: 14px;
-font-weight: 700;
-cursor: pointer;
-transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 7px;
-min-height: 44px;
-background: var(--soft-blue);
-color: var(--text);
-}
-​.btn:active {
-transform: scale(0.98);
-}
-​.btn-soft {
-background: var(--soft-blue);
-border-color: #dbeafe;
-color: var(--text);
-}
-​body[data-theme="dark"] .btn-soft {
-border-color: rgba(148, 163, 184, 0.22);
-}
-​.ui-lang-select {
-width: auto;
-min-width: 145px;
-min-height: 44px;
-padding: 9px 14px;
-font-size: 14px;
-font-weight: 700;
-border-radius: 13px;
-background: var(--soft-blue);
-color: var(--text);
-border: 1px solid #dbeafe;
-cursor: pointer;
-text-align: center;
-}
-​.btn-primary {
-width: 100%;
-padding: 15px 20px;
-min-height: 52px;
-font-size: 16.5px;
-font-weight: 800;
-color: #ffffff;
-border: none;
-border-radius: 15px;
-background: linear-gradient(90deg, #06b6d4 0%, #2563eb 52%, #3b82f6 100%);
-margin-top: 12px;
-box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
-}
-​.btn-primary:disabled {
-opacity: 0.6;
-cursor: not-allowed;
-}
-​.dropzone {
-border: 2px dashed #7dd3fc;
-border-radius: 17px;
-padding: 20px 14px;
-text-align: center;
-background: var(--soft-drop);
-margin-bottom: 14px;
-transition: all 0.15s ease;
-}
-​.dropzone.dragover {
-border-color: var(--accent);
-background: #e0f2fe;
-transform: scale(1.01);
-}
-​.dropzone-title {
-font-size: 15px;
-font-weight: 800;
-margin-bottom: 6px;
-text-align: center;
-color: var(--text);
-}
-​.dropzone-sub {
-font-size: 13px;
-color: #2563eb;
-margin-bottom: 14px;
-text-align: center;
-font-weight: 500;
-}
-​body[data-theme="dark"] .dropzone-sub {
-color: #7dd3fc;
-}
-​.file-row {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 10px;
-flex-wrap: wrap;
-}
-​.file-select-btn {
-background: #ffffff;
-color: #0284c7;
-border: 1px solid #7dd3fc;
-border-radius: 12px;
-padding: 10px 16px;
-font-size: 14px;
-font-weight: 700;
-cursor: pointer;
-min-height: 44px;
-}
-​.file-name {
-font-size: 13.5px;
-color: var(--muted);
-background: #ffffff;
-border: 1px solid #e2e8f0;
-padding: 10px 15px;
-border-radius: 12px;
-word-break: break-all;
-text-align: center;
-font-weight: 600;
-}
-​body[data-theme="dark"] .file-select-btn,
-body[data-theme="dark"] .file-name {
-background: var(--input-bg);
-color: var(--text);
-border-color: var(--border);
-}
-​.file-preview-list {
-margin-top: 12px;
-display: flex;
-flex-direction: column;
-gap: 8px;
-text-align: left;
-max-height: 200px;
-overflow-y: auto;
--webkit-overflow-scrolling: touch;
-}
-​.file-preview-list:empty {
-display: none;
-margin-top: 0;
-}
-​.file-preview-item {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-background: #ffffff;
-border: 1px solid #bae6fd;
-border-radius: 12px;
-padding: 9px 12px;
-font-size: 13px;
-min-height: 42px;
-font-weight: 600;
-}
-​body[data-theme="dark"] .file-preview-item {
-background: var(--input-bg);
-border-color: var(--border);
-}
-​.file-preview-meta {
-color: #0284c7;
-font-size: 12px;
-white-space: nowrap;
-font-weight: 700;
-}
-​.lang-card {
-background: var(--soft-blue);
-border: 1px solid #dbeafe;
-border-radius: 17px;
-padding: 14px;
-margin-bottom: 12px;
-}
-​body[data-theme="dark"] .lang-card {
-border-color: rgba(148, 163, 184, 0.22);
-}
-​.lang-card-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 8px;
-margin-bottom: 10px;
-flex-wrap: wrap;
-}
-​.lang-card-header label {
-font-size: 14.5px;
-color: var(--text);
-font-weight: 800;
-}
-​.lang-filter-input {
-width: 100%;
-min-height: 44px;
-padding: 10px 14px;
-font-size: 14px;
-margin-bottom: 10px;
-background: #ffffff;
-color: var(--text);
-border: 1px solid #dbeafe;
-border-radius: 13px;
-outline: none;
-}
-​body[data-theme="dark"] .lang-filter-input {
-background: var(--input-bg);
-border-color: var(--border);
-}
-​.lang-list-box {
-width: 100%;
-height: 118px;
-background: #ffffff;
-color: var(--text);
-border: 1px solid #dbeafe;
-border-radius: 14px;
-padding: 6px;
-font-size: 14px;
-outline: none;
-overflow-y: auto;
--webkit-overflow-scrolling: touch;
-}
-​body[data-theme="dark"] .lang-list-box {
-background: var(--input-bg);
-border-color: var(--border);
-}
-​.lang-list-box option {
-padding: 7px 10px;
-border-radius: 9px;
-margin-bottom: 2px;
-cursor: pointer;
-}
-​.lang-list-box option:checked {
-background: #dbeafe;
-color: #1e3a8a;
-font-weight: 700;
-}
-​.swap-row {
-display: flex;
-justify-content: center;
-margin: 4px 0 12px;
-}
-​.swap-btn {
-background: linear-gradient(90deg, #cffafe 0%, #ffedd5 100%);
-color: var(--text);
-border: 1px solid #fed7aa;
-border-radius: 13px;
-padding: 10px 18px;
-font-size: 13.5px;
-font-weight: 700;
-cursor: pointer;
-min-height: 44px;
-box-shadow: 0 3px 10px rgba(234, 88, 12, 0.08);
-}
-​.collapse-card {
-background: var(--soft-blue);
-border: 1px solid #dbeafe;
-border-radius: 17px;
-margin-bottom: 10px;
-overflow: hidden;
-}
-​body[data-theme="dark"] .collapse-card {
-border-color: rgba(148, 163, 184, 0.22);
-}
-​.collapse-toggle {
-width: 100%;
-background: transparent;
-color: var(--text);
-border: none;
-padding: 14px 16px;
-font-size: 14px;
-font-weight: 800;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-cursor: pointer;
-min-height: 54px;
-text-align: left;
-}
-​.collapse-summary {
-font-size: 13px;
-color: #2563eb;
-font-weight: 700;
-text-align: right;
-line-height: 1.3;
-}
-​body[data-theme="dark"] .collapse-summary {
-color: #60a5fa;
-}
-​.collapse-body {
-display: none;
-padding: 0 14px 14px;
-}
-​.collapse-card.open .collapse-body {
-display: block;
-}
-​.inner-field {
-margin-top: 8px;
-}
-​.inner-field label {
-display: block;
-font-size: 13px;
-font-weight: 700;
-color: var(--text);
-margin-bottom: 6px;
-}
-​.grid-2 {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 10px;
-margin-top: 10px;
-}
-​select.ctrl-select {
-width: 100%;
-min-height: 44px;
-background: #ffffff;
-color: var(--text);
-border: 1px solid #dbeafe;
-border-radius: 12px;
-padding: 9px 12px;
-font-size: 14px;
-outline: none;
-}
-​body[data-theme="dark"] select.ctrl-select {
-background: var(--input-bg);
-border-color: var(--border);
-}
-​.status-box {
-margin-top: 14px;
-padding: 14px;
-border-radius: 15px;
-background: var(--soft-blue);
-border: 1px solid #dbeafe;
-font-size: 13.5px;
-display: none;
-}
-​.status-box.show {
-display: block;
-}
-​.progress-wrap {
-width: 100%;
-height: 9px;
-background: #dbeafe;
-border-radius: 999px;
-overflow: hidden;
-margin-top: 10px;
-}
-​.progress-bar {
-height: 100%;
-width: 0%;
-background: linear-gradient(90deg, #06b6d4, #2563eb);
-transition: width 0.2s ease;
-}
-​.download-list {
-margin-top: 12px;
-display: flex;
-flex-direction: column;
-gap: 9px;
-}
-​.download-item {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-background: rgba(22, 163, 74, 0.12);
-border: 1px solid rgba(22, 163, 74, 0.35);
-color: var(--text);
-padding: 10px 13px;
-border-radius: 12px;
-font-size: 13px;
-font-weight: 700;
-min-width: 0;
-}
-​.download-file-label {
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-min-width: 0;
-flex: 1;
-}
-​.download-btn {
-flex-shrink: 0;
-background: var(--success);
-color: #ffffff;
-border: none;
-text-decoration: none;
-padding: 8px 12px;
-border-radius: 10px;
-font-size: 12.5px;
-font-weight: 700;
-display: inline-flex;
-align-items: center;
-gap: 4px;
-cursor: pointer;
-}
-​.copy-sub-btn {
-flex-shrink: 0;
-background: #2563eb;
-color: #ffffff;
-border: none;
-padding: 8px 12px;
-border-radius: 10px;
-font-size: 12.5px;
-font-weight: 700;
-display: inline-flex;
-align-items: center;
-gap: 4px;
-cursor: pointer;
-}
-​.result-preview-box {
-width: 100%;
-min-height: 150px;
-max-height: 240px;
-margin-top: 8px;
-padding: 10px 12px;
-border-radius: 12px;
-border: 1px solid #cbd5e1;
-background: var(--input-bg);
-color: var(--text);
-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-font-size: 12px;
-line-height: 1.45;
-resize: vertical;
-}
-​.modal-backdrop {
-position: fixed;
-inset: 0;
-background: rgba(15, 23, 42, 0.62);
-display: none;
-align-items: center;
-justify-content: center;
-padding: 16px;
-z-index: 999;
-}
-​.modal-backdrop.open {
-display: flex;
-}
-​.modal-card {
-width: 100%;
-max-width: 440px;
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: 22px;
-padding: 20px 18px;
-box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
-text-align: center;
-}
-​.modal-title {
-font-size: 18px;
-font-weight: 800;
-color: var(--text);
-margin-bottom: 8px;
-}
-​.modal-desc {
-font-size: 13.5px;
-color: var(--muted);
-margin-bottom: 14px;
-}
-​.plan-box {
-background: var(--soft-blue);
-border: 1px solid #dbeafe;
-border-radius: 15px;
-padding: 12px;
-margin-bottom: 12px;
-text-align: left;
-}
-​body[data-theme="dark"] .plan-box {
-border-color: rgba(148, 163, 184, 0.22);
-}
-​.plan-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 13.5px;
-font-weight: 700;
-color: var(--text);
-margin-bottom: 4px;
-}
-​.plan-sub {
-font-size: 12px;
-color: var(--muted);
-}
-​.btn-ad {
-width: 100%;
-min-height: 48px;
-border: none;
-border-radius: 14px;
-background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
-color: #ffffff;
-font-size: 14.5px;
-font-weight: 800;
-cursor: pointer;
-margin-bottom: 10px;
-}
-​.btn-sub {
-width: 100%;
-min-height: 48px;
-border: none;
-border-radius: 14px;
-background: linear-gradient(90deg, #16a34a 0%, #0d9488 100%);
-color: #ffffff;
-font-size: 14.5px;
-font-weight: 800;
-cursor: pointer;
-margin-bottom: 10px;
-}
-​.btn-close-modal {
-width: 100%;
-min-height: 42px;
-border-radius: 12px;
-border: 1px solid var(--border);
-background: transparent;
-color: var(--muted);
-font-size: 13px;
-font-weight: 700;
-cursor: pointer;
-}
-​footer {
-text-align: center;
-font-size: 13px;
-color: var(--muted);
-margin-top: 10px;
-}
-​.info-trigger-wrap {
-margin-top: 10px;
-}
-​.info-trigger-btn {
-background: #ffffff;
-color: var(--text);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 10px 18px;
-font-size: 13px;
-font-weight: 700;
-cursor: pointer;
-min-height: 42px;
-box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-}
-​body[data-theme="dark"] .info-trigger-btn {
-background: var(--card);
-}
-​.footer-links {
-margin-top: 12px;
-line-height: 1.8;
-}
-​.footer-links a {
-color: #2563eb;
-text-decoration: none;
-margin: 0 5px;
-font-weight: 600;
-}
-​body[data-theme="dark"] .footer-links a {
-color: #60a5fa;
-}
-​h2 {
-font-size: 18px;
-margin-bottom: 12px;
-color: var(--text);
-text-align: center;
-}
-​h3 {
-font-size: 15px;
-margin: 12px 0 6px;
-color: var(--text);
-}
-​p {
-font-size: 13.5px;
-color: var(--muted);
-margin-bottom: 10px;
-}
-​ul.info-list {
-padding-left: 18px;
-margin-bottom: 10px;
-color: var(--muted);
-font-size: 13.5px;
-}
-​ul.info-list li {
-margin-bottom: 6px;
-}
-​.tabs-bar {
-display: flex;
-gap: 8px;
-flex-wrap: wrap;
-justify-content: center;
-margin-bottom: 16px;
-}
-​.tab-btn {
-background: var(--soft-blue);
-color: var(--text);
-border: 1px solid var(--border);
-border-radius: 11px;
-padding: 8px 13px;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-min-height: 38px;
-}
-​.tab-btn.active {
-background: #2563eb;
-color: #ffffff;
-border-color: #2563eb;
-font-weight: 700;
-}
-​.policy-panel {
-display: none;
-}
-​.policy-panel.active {
-display: block;
-}
-​.info-center-card {
-display: none;
-margin-top: 14px;
-}
-​.info-center-card.open {
-display: block;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi</title>
+  <meta name="description" content="Translate SRT, VTT, ASS/SSA and SUB subtitle files across all languages, sync FPS timing, and download in your preferred format." />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --bg-grad: linear-gradient(90deg, #dcfce7 0%, #fef9c3 16%, #f8fafc 32%, #f8fafc 68%, #fef9c3 84%, #dcfce7 100%);
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --soft-blue: #eff6ff;
+      --soft-drop: #eef8ff;
+      --input-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --sky: #06b6d4;
+      --teal: #0d9488;
+      --orange: #ea580c;
+      --success: #16a34a;
+      --radius: 20px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    body[data-theme="dark"] {
+      --bg-grad: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --soft-blue: #172554;
+      --soft-drop: #0c4a6e;
+      --input-bg: #0f172a;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #3b82f6;
+      --sky: #22d3ee;
+      --teal: #2dd4bf;
+      --orange: #fb923c;
+      --success: #22c55e;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px 12px 48px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-card-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+
+    .badge-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #0ea5a4 0%, #7c8a6e 52%, #e67e22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      background: var(--soft-blue);
+      color: var(--text);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-soft {
+      background: var(--soft-blue);
+      border-color: #dbeafe;
+      color: var(--text);
+    }
+
+    body[data-theme="dark"] .btn-soft {
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .ui-lang-select {
+      width: auto;
+      min-width: 145px;
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 13px;
+      background: var(--soft-blue);
+      color: var(--text);
+      border: 1px solid #dbeafe;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      min-height: 52px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #ffffff;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #06b6d4 0%, #2563eb 52%, #3b82f6 100%);
+      margin-top: 12px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .dropzone {
+      border: 2px dashed #7dd3fc;
+      border-radius: 17px;
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--soft-drop);
+      margin-bottom: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #e0f2fe;
+      transform: scale(1.01);
+    }
+
+    .dropzone-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 13px;
+      color: #2563eb;
+      margin-bottom: 14px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    body[data-theme="dark"] .dropzone-sub {
+      color: #7dd3fc;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-select-btn {
+      background: #ffffff;
+      color: #0284c7;
+      border: 1px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .file-name {
+      font-size: 13.5px;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 10px 15px;
+      border-radius: 12px;
+      word-break: break-all;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    body[data-theme="dark"] .file-select-btn,
+    body[data-theme="dark"] .file-name {
+      background: var(--input-bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .file-preview-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .file-preview-list:empty {
+      display: none;
+      margin-top: 0;
+    }
+
+    .file-preview-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      min-height: 42px;
+      font-weight: 600;
+    }
+
+    body[data-theme="dark"] .file-preview-item {
+      background: var(--input-bg);
+      border-color: var(--border);
+    }
+
+    .file-preview-meta {
+      color: #0284c7;
+      font-size: 12px;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .lang-card {
+      background: var(--soft-blue);
+      border: 1px solid #dbeafe;
+      border-radius: 17px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    body[data-theme="dark"] .lang-card {
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .lang-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-card-header label {
+      font-size: 14.5px;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .lang-filter-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #dbeafe;
+      border-radius: 13px;
+      outline: none;
+    }
+
+    body[data-theme="dark"] .lang-filter-input {
+      background: var(--input-bg);
+      border-color: var(--border);
+    }
+
+    .lang-list-box {
+      width: 100%;
+      height: 118px;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 6px;
+      font-size: 14px;
+      outline: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body[data-theme="dark"] .lang-list-box {
+      background: var(--input-bg);
+      border-color: var(--border);
+    }
+
+    .lang-list-box option {
+      padding: 7px 10px;
+      border-radius: 9px;
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+
+    .lang-list-box option:checked {
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .swap-row {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 12px;
+    }
+
+    .swap-btn {
+      background: linear-gradient(90deg, #cffafe 0%, #ffedd5 100%);
+      color: var(--text);
+      border: 1px solid #fed7aa;
+      border-radius: 13px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.08);
+    }
+
+    .collapse-card {
+      background: var(--soft-blue);
+      border: 1px solid #dbeafe;
+      border-radius: 17px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    body[data-theme="dark"] .collapse-card {
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .collapse-toggle {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 54px;
+      text-align: left;
+    }
+
+    .collapse-summary {
+      font-size: 13px;
+      color: #2563eb;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    body[data-theme="dark"] .collapse-summary {
+      color: #60a5fa;
+    }
+
+    .collapse-body {
+      display: none;
+      padding: 0 14px 14px;
+    }
+
+    .collapse-card.open .collapse-body {
+      display: block;
+    }
+
+    .inner-field {
+      margin-top: 8px;
+    }
+
+    .inner-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      min-height: 44px;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    body[data-theme="dark"] select.ctrl-select {
+      background: var(--input-bg);
+      border-color: var(--border);
+    }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 15px;
+      background: var(--soft-blue);
+      border: 1px solid #dbeafe;
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 9px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #06b6d4, #2563eb);
+      transition: width 0.2s ease;
+    }
+
+    .download-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .download-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .download-file-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .download-btn {
+      flex-shrink: 0;
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .copy-sub-btn {
+      flex-shrink: 0;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .result-preview-box {
+      width: 100%;
+      min-height: 150px;
+      max-height: 240px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .plan-box {
+      background: var(--soft-blue);
+      border: 1px solid #dbeafe;
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    body[data-theme="dark"] .plan-box {
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .plan-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .plan-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-ad {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-sub {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #16a34a 0%, #0d9488 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-close-modal {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .info-trigger-wrap {
+      margin-top: 10px;
+    }
+
+    .info-trigger-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    body[data-theme="dark"] .info-trigger-btn {
+      background: var(--card);
+    }
+
+    .footer-links {
+      margin-top: 12px;
+      line-height: 1.8;
+    }
+
+    .footer-links a {
+      color: #2563eb;
+      text-decoration: none;
+      margin: 0 5px;
+      font-weight: 600;
+    }
+
+    body[data-theme="dark"] .footer-links a {
+      color: #60a5fa;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: var(--text);
+      text-align: center;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin: 12px 0 6px;
+      color: var(--text);
+    }
+
+    p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    ul.info-list {
+      padding-left: 18px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    ul.info-list li {
+      margin-bottom: 6px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--soft-blue);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      font-weight: 700;
+    }
+
+    .policy-panel {
+      display: none;
+    }
+
+    .policy-panel.active {
+      display: block;
+    }
+
+    .info-center-card {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .info-center-card.open {
+      display: block;
+    }
+  </style>
 </head>
 <body data-theme="light">
-<div class="container">
-<header class="card header-card-inner">
-<div class="brand-row">
-<div class="badge-icon" id="brandBadge">TR</div>
-<div>
-<h1 id="appTitle">Altyazı Çevirici</h1>
-<div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v16</div>
-</div>
-</div>
-​<div class="toolbar-row">
-<button type="button" class="btn btn-soft" id="themeToggleBtn" aria-label="Tema Değiştir">🌙 Koyu</button>
-<select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
-<option value="auto">🌐 Otomatik</option>
-<option value="tr" selected>🇹🇷 Türkçe</option>
-<option value="fr">🇫🇷 Français</option>
-<option value="en">🇬🇧 English</option>
-<option value="de">🇩🇪 Deutsch</option>
-<option value="es">🇪🇸 Español</option>
-<option value="it">🇮🇹 Italiano</option>
-<option value="ru">🇷🇺 Русский</option>
-<option value="ja">🇯🇵 日本語</option>
-</select>
-</div>
-​<div class="toolbar-row" style="margin-bottom:0;">
-<button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
-</div>
-</header>
-​<main class="card" id="arac">
-<div class="dropzone" id="dropzone">
-<div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)</div>
-<div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz</div>
-<div class="file-row">
-<button type="button" class="file-select-btn" id="selectFilesBtn">Dosya Seç</button>
-<span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
-</div>
-<input type="file" id="fileInput" multiple accept=".srt,.vtt,.ass,.ssa,.sub,text/plain" style="display:none;" />
-<div class="file-preview-list" id="filePreviewList"></div>
-</div>
-​<div class="lang-card">
-<div class="lang-card-header">
-<label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
-</div>
-<input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-<select id="sourceLang" class="lang-list-box" size="5"></select>
-</div>
-​<div class="lang-card">
-<div class="lang-card-header">
-<label for="targetLang" id="targetLangLabel">Hedef Dil</label>
-</div>
-<input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-<select id="targetLang" class="lang-list-box" size="5"></select>
-</div>
-​<div class="swap-row">
-<button type="button" class="swap-btn" id="swapLangsBtn">⇄ Kaynak ve Hedef Dili Değiştir</button>
-</div>
-​<div class="collapse-card" id="formatFpsCollapse">
-<button type="button" class="collapse-toggle" id="toggleFormatFpsBtn">
-<span id="formatFpsTitle">⚙️ Çıktı Formatı ve FPS Ayarları</span>
-<span class="collapse-summary" id="formatFpsSummary">SRT · 23.976 →
-23.976</span>
-</button>
-<div class="collapse-body">
-<div class="inner-field">
-<label for="outputFormat" id="outputFormatLabel">Çıktı Formatı</label>
-<select id="outputFormat" class="ctrl-select">
-<option value="srt" selected>SRT (.srt)</option>
-<option value="vtt">WebVTT (.vtt)</option>
-<option value="ass">ASS (.ass)</option>
-<option value="ssa">SSA (.ssa)</option>
-<option value="sub">MicroDVD SUB (.sub)</option>
-</select>
-</div>
-​<div class="grid-2">
-<div class="inner-field">
-<label for="sourceFps" id="sourceFpsLabel">Kaynak FPS</label>
-<select id="sourceFps" class="ctrl-select">
-<option value="23.976" selected>23.976 FPS</option>
-<option value="24">24.000 FPS</option>
-<option value="25">25.000 FPS</option>
-<option value="29.97">29.970 FPS</option>
-<option value="30">30.000 FPS</option>
-<option value="50">50.000 FPS</option>
-<option value="59.94">59.940 FPS</option>
-<option value="60">60.000 FPS</option>
-</select>
-</div>
-​<div class="inner-field">
-<label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
-<select id="targetFps" class="ctrl-select">
-<option value="23.976" selected>23.976 FPS</option>
-<option value="24">24.000 FPS</option>
-<option value="25">25.000 FPS</option>
-<option value="29.97">29.970 FPS</option>
-<option value="30">30.000 FPS</option>
-<option value="50">50.000 FPS</option>
-<option value="59.94">59.940 FPS</option>
-<option value="60">60.000 FPS</option>
-</select>
-</div>
-</div>
-</div>
-</div>
-​<button type="button" class="btn btn-primary" id="translateBtn">Çevir</button>
-​<div class="status-box" id="statusBox">
-<div id="statusText">Hazırlanıyor...</div>
-<div class="progress-wrap">
-<div class="progress-bar" id="progressBar"></div>
-</div>
-<div class="download-list" id="downloadList"></div>
-</div>
-</main>
-​<footer>
-<div id="footerCopyright">© <span id="yearSpan">2026</span> Altyazı Çevirici — Tüm hakları saklıdır.</div>
-<div class="info-trigger-wrap">
-<button type="button" class="info-trigger-btn" id="toggleInfoCenterBtn" onclick="toggleInfoCenter('about')">
-Site Bilgileri ve Yasal Politikalar ▾
-</button>
-</div>
-<div class="footer-links">
-<a href="#bilgi-merkezi" id="footGuideLink" onclick="openPolicyTab('guide', true)">Rehber</a> ·
-<a href="#bilgi-merkezi" id="footAboutLink" onclick="openPolicyTab('about', true)">Hakkımızda</a> ·
-<a href="#bilgi-merkezi" id="footPrivacyLink" onclick="openPolicyTab('privacy', true)">Gizlilik Politikası</a> ·
-<a href="#bilgi-merkezi" id="footTermsLink" onclick="openPolicyTab('terms', true)">Kullanım Koşulları</a> ·
-<a href="#bilgi-merkezi" id="footContactLink" onclick="openPolicyTab('contact', true)">İletişim</a>
-</div>
-</footer>
-​<section class="card info-center-card" id="bilgi-merkezi">
-<h2 id="infoCenterTitle">Site Bilgileri ve Yasal Politikalar</h2>
-<div class="tabs-bar" role="tablist">
-<button type="button" class="tab-btn" data-tab="guide" id="tabGuideBtn" onclick="openPolicyTab('guide', false, false)">Rehber</button>
-<button type="button" class="tab-btn active" data-tab="about" id="tabAboutBtn" onclick="openPolicyTab('about', false, false)">Hakkımızda</button>
-<button type="button" class="tab-btn" data-tab="privacy" id="tabPrivacyBtn" onclick="openPolicyTab('privacy', false, false)">Gizlilik Politikası</button>
-<button type="button" class="tab-btn" data-tab="terms" id="tabTermsBtn" onclick="openPolicyTab('terms', false, false)">Kullanım Koşulları</button>
-<button type="button" class="tab-btn" data-tab="contact" id="tabContactBtn" onclick="openPolicyTab('contact', false, false)">İletişim</button>
-</div>
-​<div class="policy-panel" id="panel-guide">
-<h3 id="guideHeading">Altyazı Çeviri ve FPS Senkronizasyon Rehberi</h3>
-<p id="guideDesc">
-Altyazı Çevirici, altyazı dosyalarını diller arasında çevirmenize, kaynak ve hedef FPS arasında zamanlamayı ölçeklemenize ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.
-</p>
-<ul class="info-list" id="guideList">
-<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code> veya <code>.sub</code> dosyalarını seçin.</li>
-<li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li>
-<li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>
-</ul>
-</div>
-​<div class="policy-panel active" id="panel-about">
-<h3 id="aboutHeading">Hakkımızda</h3>
-<p id="aboutP1">
-<strong>Altyazı Çevirici</strong>, içerik üreticileri, dil öğrenenler ve medya arşivleri için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.
-</p>
-<p id="aboutP2">
-Amacımız ağır masaüstü yazılımlara gerek kalmadan doğrudan tarayıcıda temiz, erişilebilir ve güvenilir bir araç sunmaktır.
-</p>
-</div>
-​<div class="policy-panel" id="panel-privacy">
-<h3 id="privacyHeading">Gizlilik Politikası</h3>
-<p id="privacyP1">
-Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklenen altyazı dosyaları yalnızca çeviri ve format/FPS dönüşümü için işlenir; kalıcı veritabanı olarak satılmaz veya yayınlanmaz.
-</p>
-<p id="privacyP2">
-Performans ve güvenlik için tarayıcı çerezleri veya yerel depolama kullanılabilir.
-</p>
-</div>
-​<div class="policy-panel" id="panel-terms">
-<h3 id="termsHeading">Kullanım Koşulları</h3>
-<p id="termsP1">
-Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Geçerli telif haklarına ve yasalara uymak kullanıcının sorumluluğundadır.
-</p>
-<p id="termsP2">
-Makine çevirileri deyimlerde veya teknik terimlerde zaman zaman farklılık gösterebilir; kullanım öncesi çıktı dosyalarını kontrol etmeniz önerilir.
-</p>
-</div>
-​<div class="policy-panel" id="panel-contact">
-<h3 id="contactHeading">İletişim</h3>
-<p id="contactP1">
-Geri bildirim, hata raporu, iş birliği veya yasal talepler için ulaşabilirsiniz:
-</p>
-<ul class="info-list">
-<li><strong id="contactEmailLabel">E-posta:</strong> <a href="mailto:nesihparcaci@gmail.com" id="contactEmail">nesihparcaci@gmail.com</a></li>
-<li><strong id="contactWebLabel">Web Sitesi:</strong> <a href="https://altyazicevirici.mywire.org" target="_blank" rel="noopener noreferrer">https://altyazicevirici.mywire.org</a></li>
-</ul>
-</div>
-</section>
-</div>
-​<div class="modal-backdrop" id="quotaModal" role="dialog" aria-modal="true" aria-labelledby="quotaModalTitle">
-<div class="modal-card">
-<div class="modal-title" id="quotaModalTitle">Çeviri İçin Reklam İzleme Şartı</div>
-<div class="modal-desc" id="quotaModalDesc">
-Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için aylık aboneliğe geçin.
-</div>
-​<button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle ve Çeviriyi Başlat</button>
-<div id="adCountdownText" style="font-size:12.5px;font-weight:700;color:var(--orange);margin-bottom:10px;display:none;"></div>
-​<div class="plan-box">
-<div class="plan-row">
-<span>⭐ Aylık Sınırsız Abonelik</span>
-<span>14,99 TL / ay</span>
-</div>
-<div class="plan-sub">Her çeviride reklam beklemeden sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu.</div>
-</div>
-​<button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç (14,99 TL/ay)</button>
-<button type="button" class="btn-close-modal" id="closeQuotaModalBtn">Kapat</button>
-</div>
-</div>
-​<script>
-const SUPPORTED_SUB_EXTS = [".srt", ".vtt", ".ass", ".ssa", ".sub"];
-const SUBSCRIPTION_PRICE = "14,99 TL";
-​const LANGUAGES = [
-{ code: "auto", name: "🌐 Auto", trName: "🌐 Otomatik" },
-{ code: "tr", name: "🇹🇷 Türkçe", trName: "🇹🇷 Türkçe" },
-{ code: "fr", name: "🇫🇷 Français", trName: "🇫🇷 Fransızca" },
-{ code: "en", name: "🇬🇧 English", trName: "🇬🇧 İngilizce" },
-{ code: "de", name: "🇩🇪 Deutsch", trName: "🇩🇪 Almanca" },
-{ code: "es", name: "🇪🇸 Español", trName: "🇪🇸 İspanyolca" },
-{ code: "it", name: "🇮🇹 Italiano", trName: "🇮🇹 İtalyanca" },
-{ code: "ru", name: "🇷🇺 Русский", trName: "🇷🇺 Rusça" },
-{ code: "ja", name: "🇯🇵 日本語", trName: "🇯🇵 Japonca" },
-{ code: "pt", name: "🇵🇹 Português", trName: "🇵🇹 Portekizce" },
-{ code: "ar", name: "🇸🇦 العربية", trName: "🇸🇦 Arapça" },
-{ code: "ko", name: "🇰🇷 한국어", trName: "🇰🇷 Korece" },
-{ code: "zh-CN", name: "🇨🇳 简体中文", trName: "🇨🇳 Basitleştirilmiş Çince" },
-{ code: "zh-TW", name: "🇹🇼 繁體中文", trName: "🇹🇼 Geleneksel Çince" },
-{ code: "az", name: "🇦🇿 Azərbaycan", trName: "🇦🇿 Azerbaycanca" },
-{ code: "ku", name: "🌐 Kurmancî", trName: "🌐 Kürtçe (Kurmancî)" },
-{ code: "fa", name: "🇮🇷 فارسی", trName: "🇮🇷 Farsça" },
-{ code: "hi", name: "🇮🇳 हिन्दी", trName: "🇮🇳 Hintçe" },
-{ code: "bn", name: "🇧🇩 বাংলা", trName: "🇧🇩 Bengalce" },
-{ code: "ur", name: "🇵🇰 اردو", trName: "🇵🇰 Urduca" },
-{ code: "nl", name: "🇳🇱 Nederlands", trName: "🇳🇱 Felemenkçe" },
-{ code: "pl", name: "🇵🇱 Polski", trName: "🇵🇱 Lehçe" },
-{ code: "uk", name: "🇺🇦 Українська", trName: "🇺🇦 Ukraynaca" },
-{ code: "ro", name: "🇷🇴 Română", trName: "🇷🇴 Rumence" },
-{ code: "el", name: "🇬🇷 Ελληνικά", trName: "🇬🇷 Yunanca" },
-{ code: "bg", name: "🇧🇬 Български", trName: "🇧🇬 Bulgarca" },
-{ code: "sr", name: "🇷🇸 Српски", trName: "🇷🇸 Sırpça" },
-{ code: "hr", name: "🇭🇷 Hrvatski", trName: "🇭🇷 Hırvatça" },
-{ code: "bs", name: "🇧🇦 Bosanski", trName: "🇧🇦 Boşnakça" },
-{ code: "sq", name: "🇦🇱 Shqip", trName: "🇦🇱 Arnavutça" },
-{ code: "mk", name: "🇲🇰 Македонски", trName: "🇲🇰 Makedonca" },
-{ code: "cs", name: "🇨🇿 Čeština", trName: "🇨🇿 Çekçe" },
-{ code: "sk", name: "🇸🇰 Slovenčina", trName: "🇸🇰 Slovakça" },
-{ code: "hu", name: "🇭🇺 Magyar", trName: "🇭🇺 Macarca" },
-{ code: "sv", name: "🇸🇪 Svenska", trName: "🇸🇪 İsveççe" },
-{ code: "no", name: "🇳🇴 Norsk", trName: "🇳🇴 Norveççe" },
-{ code: "da", name: "🇩🇰 Dansk", trName: "🇩🇰 Danca" },
-{ code: "fi", name: "🇫🇮 Suomi", trName: "🇫🇮 Fince" },
-{ code: "et", name: "🇪🇪 Eesti", trName: "🇪🇪 Estonca" },
-{ code: "lv", name: "🇱🇻 Latviešu", trName: "🇱🇻 Letonca" },
-{ code: "lt", name: "🇱🇹 Lietuvių", trName: "🇱🇹 Litvanca" },
-{ code: "ka", name: "🇬🇪 ქართული", trName: "🇬🇪 Gürcüce" },
-{ code: "hy", name: "🇦🇲 Հայերեն", trName: "🇦🇲 Ermenice" },
-{ code: "he", name: "🇮🇱 עברית", trName: "🇮🇱 İbranice" },
-{ code: "th", name: "🇹🇭 ไทย", trName: "🇹🇭 Tayca" },
-{ code: "vi", name: "🇻🇳 Tiếng Việt", trName: "🇻🇳 Vietnamca" },
-{ code: "id", name: "🇮🇩 Bahasa Indonesia", trName: "🇮🇩 Endonezce" },
-{ code: "ms", name: "🇲🇾 Bahasa Melayu", trName: "🇲🇾 Malayca" },
-{ code: "tl", name: "🇵🇭 Tagalog", trName: "🇵🇭 Tagalogca" },
-{ code: "sw", name: "🇰🇪 Kiswahili", trName: "🇰🇪 Svahili" },
-{ code: "af", name: "🇿🇦 Afrikaans", trName: "🇿🇦 Afrikanca" },
-{ code: "am", name: "🇪🇹 አማርኛ", trName: "🇪🇹 Amharca" },
-{ code: "eu", name: "🌐 Euskara", trName: "🌐 Baskça" },
-{ code: "be", name: "🇧🇾 Беларуская", trName: "🇧🇾 Belarusça" },
-{ code: "ca", name: "🌐 Català", trName: "🌐 Katalanca" },
-{ code: "cy", name: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Cymraeg", trName: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Galce" },
-{ code: "eo", name: "🌐 Esperanto", trName: "🌐 Esperanto" },
-{ code: "gl", name: "🌐 Galego", trName: "🌐 Galiçyaca" },
-{ code: "gu", name: "🇮🇳 ગુજરાતી", trName: "🇮🇳 Guceratça" },
-{ code: "ha", name: "🇳🇬 Hausa", trName: "🇳🇬 Hausaca" },
-{ code: "is", name: "🇮🇸 Íslenska", trName: "🇮🇸 İzlandaca" },
-{ code: "ig", name: "🇳🇬 Igbo", trName: "🇳🇬 İgboca" },
-{ code: "ga", name: "🇮🇪 Gaeilge", trName: "🇮🇪 İrlandaca" },
-{ code: "jv", name: "🇮🇩 Basa Jawa", trName: "🇮🇩 Cava Dili" },
-{ code: "kn", name: "🇮🇳 ಕನ್ನಡ", trName: "🇮🇳 Kannadaca" },
-{ code: "kk", name: "🇰🇿 Қазақша", trName: "🇰🇿 Kazakça" },
-{ code: "km", name: "🇰🇭 ខ្មែរ", trName: "🇰🇭 Kmerce" },
-{ code: "ky", name: "🇰🇬 Кыргызча", trName: "🇰🇬 Kırgızca" },
-{ code: "lo", name: "🇱🇦 ລາວ", trName: "🇱🇦 Laoca" },
-{ code: "la", name: "🏛️ Latina", trName: "🏛️ Latince" },
-{ code: "lb", name: "🇱🇺 Lëtzebuergesch", trName: "🇱🇺 Lüksemburgca" },
-{ code: "mg", name: "🇲🇬 Malagasy", trName: "🇲🇬 Malgaşça" },
-{ code: "ml", name: "🇮🇳 മലയാളം", trName: "🇮🇳 Malayalamca" },
-{ code: "mt", name: "🇲🇹 Malti", trName: "🇲🇹 Maltaca" },
-{ code: "mi", name: "🇳🇿 Māori", trName: "🇳🇿 Maorice" },
-{ code: "mr", name: "🇮🇳 मराठी", trName: "🇮🇳 Marathice" },
-{ code: "mn", name: "🇲🇳 Монгол", trName: "🇲🇳 Moğolca" },
-{ code: "my", name: "🇲🇲 မြန်မာ", trName: "🇲🇲 Birmanca" },
-{ code: "ne", name: "🇳🇵 नेपाली", trName: "🇳🇵 Nepalce" },
-{ code: "ps", name: "🇦🇫 پښتو", trName: "🇦🇫 Peştuca" },
-{ code: "pa", name: "🇮🇳 ਪੰਜਾਬੀ", trName: "🇮🇳 Pencapça" },
-{ code: "si", name: "🇱🇰 සිංහල", trName: "🇱🇰 Sinhala Dili" },
-{ code: "so", name: "🇸🇴 Soomaali", trName: "🇸🇴 Somalice" },
-{ code: "su", name: "🇮🇩 Basa Sunda", trName: "🇮🇩 Sundaca" },
-{ code: "tg", name: "🇹🇯 Тоҷикӣ", trName: "🇹🇯 Tacikçe" },
-{ code: "ta", name: "🇮🇳 தமிழ்", trName: "🇮🇳 Tamilce" },
-{ code: "te", name: "🇮🇳 తెలుగు", trName: "🇮🇳 Teluguca" },
-{ code: "tk", name: "🇹🇲 Türkmençe", trName: "🇹🇲 Türkmence" },
-{ code: "uz", name: "🇺🇿 Oʻzbek", trName: "🇺🇿 Özbekçe" },
-{ code: "yi", name: "🌐 ייִדיש", trName: "🌐 Yidiş" },
-{ code: "yo", name: "🇳🇬 Yorùbá", trName: "🇳🇬 Yorubaca" },
-{ code: "zu", name: "🇿🇦 isiZulu", trName: "🇿🇦 Zuluca" }
-];
-​const UI_I18N = {
-tr: {
-pageTitle: "Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi",
-appTitle: "Altyazı Çevirici",
-headerSubtitle: "SRT, VTT, ASS/SSA veya SUB → Altyazı",
-autoOption: "🌐 Otomatik",
-themeLight: "☀️ Açık",
-themeDark: "🌙 Koyu",
-resetBtn: "Sıfırla",
-dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
-dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
-selectFilesBtn: "Dosya Seç",
-noFileSelected: "Dosya seçilmedi",
-nFilesSelected: "{n} dosya seçildi",
-langFilterPlaceholder: "Dil ara...",
-sourceLangLabel: "Kaynak Dil",
-targetLangLabel: "Hedef Dil",
-swapLangsBtn: "⇄ Kaynak ve Hedef Dili Değiştir",
-formatFpsTitle: "⚙️ Çıktı Formatı ve FPS Ayarları",
-outputFormatLabel: "Çıktı Formatı",
-sourceFpsLabel: "Kaynak FPS",
-targetFpsLabel: "Hedef FPS (Zamanlama)",
-translateBtn: "Çevir",
-preparing: "Hazırlanıyor...",
-footerCopyright: "Altyazı Çevirici — Tüm hakları saklıdır.",
-toggleInfoOpen: "Site Bilgileri ve Yasal Politikalar ▴",
-toggleInfoClosed: "Site Bilgileri ve Yasal Politikalar ▾",
-navGuide: "Rehber",
-navAbout: "Hakkımızda",
-navPrivacy: "Gizlilik Politikası",
-navTerms: "Kullanım Koşulları",
-navContact: "İletişim",
-infoCenterTitle: "Site Bilgileri ve Yasal Politikalar",
-guideHeading: "Altyazı Çeviri ve FPS Senkronizasyon Rehberi",
-guideDesc: "Altyazı Çevirici, altyazı dosyalarını diller arasında çevirmenize, kaynak ve hedef FPS arasında zamanlamayı ölçeklemenize ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
-guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code> veya <code>.sub</code> dosyalarını seçin.</li><li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>",
-aboutHeading: "Hakkımızda",
-aboutP1: "<strong>Altyazı Çevirici</strong>, içerik üreticileri, dil öğrenenler ve medya arşivleri için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.",
-aboutP2: "Amacımız ağır masaüstü yazılımlara gerek kalmadan doğrudan tarayıcıda temiz, erişilebilir ve güvenilir bir araç sunmaktır.",
-privacyHeading: "Gizlilik Politikası",
-privacyP1: "Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklenen altyazı dosyaları yalnızca çeviri ve format/FPS dönüşümü için işlenir; kalıcı veritabanı olarak satılmaz veya yayınlanmaz.",
-privacyP2: "Performans ve güvenlik için tarayıcı çerezleri veya yerel depolama kullanılabilir.",
-termsHeading: "Kullanım Koşulları",
-termsP1: "Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Geçerli telif haklarına ve yasalara uymak kullanıcının sorumluluğundadır.",
-termsP2: "Makine çevirileri deyimlerde veya teknik terimlerde zaman zaman farklılık gösterebilir; kullanım öncesi çıktı dosyalarını kontrol etmeniz önerilir.",
-contactHeading: "İletişim",
-contactP1: "Geri bildirim, hata raporu, iş birliği veya yasal talepler için ulaşabilirsiniz:",
-contactEmailLabel: "E-posta:",
-contactWebLabel: "Web Sitesi:",
-alertSelectFile: "Lütfen önce en az bir altyazı dosyası seçin.",
-readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
-unsupportedFile: ""{name}" desteklenmiyor. Lütfen .srt, .vtt, .ass, .ssa veya .sub dosyası seçin.",
-noLinesFound: ""{name}" içinde çevrilebilir altyazı satırı bulunamadı.",
-progressText: "{name}: %{pct} ({cur}/{tot}) · {sec} sn",
-downloadBtn: "⬇ İndir",
-doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
-downloadedToDevice: "Kaydedildi (İndirilenler): {name}",
-errorPrefix: "Çeviri sırasında bir hata oluştu: ",
-modalTitleAdRequired: "Çeviri İçin Reklam İzleme Şartı",
-modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
-watchAdBtnText: "🎬 Reklam İzle ve Çeviriyi Başlat",
-subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
-adWatchingMsg: "Reklam yükleniyor ve gösteriliyor... ({s} sn)",
-adRewardGranted: "Reklam tamamlandı! Çeviri başlatılıyor..."
-},
-en: {
-pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation Across All Languages",
-appTitle: "Subtitle Translator",
-headerSubtitle: "SRT, VTT, ASS/SSA or SUB → Subtitle",
-autoOption: "🌐 Auto",
-themeLight: "☀️ Light",
-themeDark: "🌙 Dark",
-resetBtn: "Reset",
-dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
-dropzoneSub: "Drag and drop files here or choose from device",
-selectFilesBtn: "Choose Files",
-noFileSelected: "No file selected",
-nFilesSelected: "{n} files selected",
-langFilterPlaceholder: "Search language...",
-sourceLangLabel: "Source Language",
-targetLangLabel: "Target Language",
-swapLangsBtn: "⇄ Swap Source & Target Language",
-formatFpsTitle: "⚙️ Output Format & FPS Settings",
-outputFormatLabel: "Output Format",
-sourceFpsLabel: "Source FPS",
-targetFpsLabel: "Target FPS (Timing)",
-translateBtn: "Translate",
-preparing: "Preparing...",
-footerCopyright: "Subtitle Translator — All rights reserved.",
-toggleInfoOpen: "Site Info & Legal Policies ▴",
-toggleInfoClosed: "Site Info & Legal Policies ▾",
-navGuide: "Guide",
-navAbout: "About Us",
-navPrivacy: "Privacy Policy",
-navTerms: "Terms of Use",
-navContact: "Contact",
-infoCenterTitle: "Site Info & Legal Policies",
-guideHeading: "Subtitle Translation & FPS Sync Guide",
-guideDesc: "Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong>, or <strong>.sub</strong> formats.",
-guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, or <code>.sub</code> files.</li><li><strong>2. Set Languages & FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate & Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
-aboutHeading: "About Us",
-aboutP1: "<strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.",
-aboutP2: "Our goal is to provide a clean, accessible and reliable tool right in your browser without heavy desktop software.",
-privacyHeading: "Privacy Policy",
-privacyP1: "This website respects user privacy. Uploaded subtitle files are processed to perform translation and format/FPS conversion and are not sold or published as a permanent database.",
-privacyP2: "Browser cookies or local storage may be used for performance and security.",
-termsHeading: "Terms of Use",
-termsP1: "Subtitle Translator is provided solely as a text and timestamp processing utility. Users are responsible for complying with applicable copyrights and laws.",
-termsP2: "Machine translations may occasionally vary on idioms or technical terms; reviewing output files before use is recommended.",
-contactHeading: "Contact",
-contactP1: "For feedback, bug reports, partnerships, or legal inquiries, reach out via:",
-contactEmailLabel: "Email:",
-contactWebLabel: "Website:",
-alertSelectFile: "Please select at least one subtitle file first.",
-readingFiles: "Reading files and starting translation...",
-unsupportedFile: ""{name}" is not supported. Please select an .srt, .vtt, .ass, .ssa, or .sub file.",
-noLinesFound: "No translatable subtitle lines found in "{name}".",
-progressText: "{name}: {pct}% ({cur}/{tot}) · {sec}s",
-downloadBtn: "⬇ Download",
-doneText: "Translation complete! ({sec}s) You can download your file below.",
-downloadedToDevice: "Saved (Downloads): {name}",
-errorPrefix: "An error occurred during translation: ",
-modalTitleAdRequired: "Ad Required for Translation",
-modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
-watchAdBtnText: "🎬 Watch Ad & Start Translation",
-subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
-adWatchingMsg: "Loading and showing ad... ({s}s)",
-adRewardGranted: "Ad completed! Starting translation..."
-}
-};
-​const sourceLangSelect = document.getElementById("sourceLang");
-const targetLangSelect = document.getElementById("targetLang");
-const sourceLangFilter = document.getElementById("sourceLangFilter");
-const targetLangFilter = document.getElementById("targetLangFilter");
-const uiLangSelect = document.getElementById("uiLangSelect");
-const themeToggleBtn = document.getElementById("themeToggleBtn");
-const brandBadge = document.getElementById("brandBadge");
-const headerSubtitle = document.getElementById("headerSubtitle");
-const dropzone = document.getElementById("dropzone");
-const fileInput = document.getElementById("fileInput");
-const selectFilesBtn = document.getElementById("selectFilesBtn");
-const fileStatusText = document.getElementById("fileStatusText");
-const filePreviewList = document.getElementById("filePreviewList");
-const formatFpsCollapse = document.getElementById("formatFpsCollapse");
-const toggleFormatFpsBtn = document.getElementById("toggleFormatFpsBtn");
-const formatFpsSummary = document.getElementById("formatFpsSummary");
-const resetBtn = document.getElementById("resetBtn");
-const swapLangsBtn = document.getElementById("swapLangsBtn");
-const translateBtn = document.getElementById("translateBtn");
-const statusBox = document.getElementById("statusBox");
-const statusText = document.getElementById("statusText");
-const progressBar = document.getElementById("progressBar");
-const downloadList = document.getElementById("downloadList");
-const infoCenterCard = document.getElementById("bilgi-merkezi");
-const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
-const quotaModal = document.getElementById("quotaModal");
-const closeQuotaModalBtn = document.getElementById("closeQuotaModalBtn");
-const watchAdBtn = document.getElementById("watchAdBtn");
-const adCountdownText = document.getElementById("adCountdownText");
-const activateSubBtn = document.getElementById("activateSubBtn");
-​const translationCache = new Map();
-let selectedFiles = [];
-let currentUiLang = "tr";
-let pendingAdResolver = null;
-let adTimerInterval = null;
-let isTranslatingNow = false;
-​function hasSupportedSubExt(name) {
-const lower = String(name || "").toLowerCase();
-return SUPPORTED_SUB_EXTS.some(ext => lower.endsWith(ext));
-}
-​function decodeBytesBestEffort(arrayBuffer) {
-const bytes = new Uint8Array(arrayBuffer);
-const utf8Text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-if (!utf8Text.includes("\uFFFD")) {
-return utf8Text;
-}
-try {
-return new TextDecoder("windows-1254", { fatal: false }).decode(bytes);
-} catch (_) {
-return utf8Text;
-}
-}
-​function isSubscribed() {
-if (window.AltyaziBridge && typeof window.AltyaziBridge.isSubscribed === "function") {
-return Boolean(window.AltyaziBridge.isSubscribed());
-}
-return false;
-}
-​function setSubscribed(active = true) {
-if (active) {
-if (window.AltyaziBridge && typeof window.AltyaziBridge.setSubscribed === "function") {
-return window.AltyaziBridge.setSubscribed(1);
-}
-} else {
-if (window.AltyaziBridge && typeof window.AltyaziBridge.cancelSubscription === "function") {
-return window.AltyaziBridge.cancelSubscription();
-}
-}
-return false;
-}
-​function cleanupAdTimer() {
-if (adTimerInterval) {
-clearInterval(adTimerInterval);
-adTimerInterval = null;
-}
-}
-​function resolvePendingAd(approved) {
-cleanupAdTimer();
-quotaModal.classList.remove("open");
-watchAdBtn.disabled = false;
-adCountdownText.style.display = "none";
-const resolver = pendingAdResolver;
-pendingAdResolver = null;
-if (typeof resolver === "function") {
-resolver(Boolean(approved));
-}
-}
-​function openQuotaModal(forTranslation = false) {
-document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
-document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
-watchAdBtn.textContent = t("watchAdBtnText");
-activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
-adCountdownText.style.display = "none";
-watchAdBtn.disabled = false;
-quotaModal.dataset.forTranslation = forTranslation ? "1" : "0";
-quotaModal.classList.add("open");
-}
-​function closeQuotaModal(approved = false) {
-resolvePendingAd(approved);
-}
-​function requireAdBeforeTranslation() {
-if (pendingAdResolver) {
-resolvePendingAd(false);
-}
-return new Promise((resolve) => {
-pendingAdResolver = resolve;
-openQuotaModal(true);
-});
-}
-​closeQuotaModalBtn.addEventListener("click", () => closeQuotaModal(false));
-​quotaModal.addEventListener("click", (e) => {
-if (e.target === quotaModal) closeQuotaModal(false);
-});
-​watchAdBtn.addEventListener("click", async () => {
-cleanupAdTimer();
-watchAdBtn.disabled = true;
-adCountdownText.style.display = "block";
-​if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
-try {
-adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
-const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
-if (bridgeRes && bridgeRes.ok) {
-adCountdownText.textContent = t("adRewardGranted");
-setTimeout(() => closeQuotaModal(Boolean(bridgeRes.rewarded)), 350);
-return;
-}
-if (bridgeRes && bridgeRes.reason) {
-adCountdownText.textContent = "AdMob: " + bridgeRes.reason;
-}
-} catch (_) {}
-}
-​let sec = 5;
-const baseMsg = adCountdownText.textContent && adCountdownText.textContent.startsWith("AdMob:")
-? adCountdownText.textContent + " · "
-: "";
-adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
-​adTimerInterval = setInterval(() => {
-sec -= 1;
-if (sec > 0) {
-adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
-} else {
-cleanupAdTimer();
-adCountdownText.textContent = t("adRewardGranted");
-setTimeout(() => {
-closeQuotaModal(true);
-}, 400);
-}
-}, 1000);
-});
-​activateSubBtn.addEventListener("click", () => {
-setSubscribed(true);
-closeQuotaModal(true);
-});
-​function resolveUiLang(selected) {
-if (selected === "auto") {
-const nav = (navigator.language || "tr").toLowerCase().split("-")[0];
-return UI_I18N[nav] ? nav : "en";
-}
-return UI_I18N[selected] ? selected : "tr";
-}
-​function t(key, vars = {}) {
-const dict = UI_I18N[currentUiLang] || UI_I18N.tr;
-let str = dict[key] !== undefined ? dict[key] : (UI_I18N.tr[key] || "");
-Object.entries(vars).forEach(([k, v]) => {
-str = str.replaceAll({${k}}, String(v));
-});
-return str;
-}
-​function getLangDisplayName(langObj) {
-if (currentUiLang === "tr") {
-return langObj.trName || langObj.name;
-}
-return langObj.name;
-}
-​function stripEmojiPrefix(label) {
-return String(label || "")
-.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, "")
-.replace(/^[^\p{L}\p{N}]+\s*/u, "")
-.trim();
-}
-​function buildLanguageOptions(selectEl, filterText, allowAuto, keepValue) {
-const query = String(filterText || "").trim().toLowerCase();
-const seen = new Set();
-const pinned = [];
-const regular = [];
-​LANGUAGES.forEach(lang => {
-if (seen.has(lang.code)) return;
-seen.add(lang.code);
-if (!allowAuto && lang.code === "auto") return;
-const item = { value: lang.code, label: getLangDisplayName(lang) };
-if (lang.code === "auto") {
-pinned.push(item);
-} else {
-regular.push(item);
-}
-});
-​regular.sort((a, b) =>
-stripEmojiPrefix(a.label).localeCompare(stripEmojiPrefix(b.label), currentUiLang || "tr", { sensitivity: "base" })
-);
-​const items = [...pinned, ...regular];
-const filtered = query
-? items.filter(it => it.label.toLowerCase().includes(query) || it.value.toLowerCase().includes(query))
-: items;
-​const listToRender = filtered.length ? filtered : items;
-selectEl.innerHTML = "";
-listToRender.forEach(it => {
-const opt = document.createElement("option");
-opt.value = it.value;
-opt.textContent = it.label;
-selectEl.appendChild(opt);
-});
-​if (Array.from(selectEl.options).some(o => o.value === keepValue)) {
-selectEl.value = keepValue;
-} else if (selectEl.options.length > 0) {
-selectEl.selectedIndex = 0;
-}
-}
-​function populateLanguages() {
-const prevSrc = sourceLangSelect.value || "auto";
-const prevTgt = targetLangSelect.value || "tr";
-buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, prevSrc);
-buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, prevTgt);
-updateLanguageHeader();
-}
-​function updateFormatFpsSummary() {
-const fmt = (document.getElementById("outputFormat").value || "srt").toUpperCase();
-const sFps = document.getElementById("sourceFps").value;
-const dFps = document.getElementById("targetFps").value;
-formatFpsSummary.innerHTML = ${fmt} · ${sFps} →<br>${dFps};
-}
-​async function renderFilePreviews() {
-filePreviewList.innerHTML = "";
-if (!selectedFiles.length) {
-fileStatusText.textContent = t("noFileSelected");
-return;
-}
-fileStatusText.textContent = selectedFiles.length === 1
-? selectedFiles[0].name
-: t("nFilesSelected", { n: selectedFiles.length });
-​const srcFps = document.getElementById("sourceFps").value;
-for (const file of selectedFiles) {
-const row = document.createElement("div");
-row.className = "file-preview-item";
-​const nameEl = document.createElement("span");
-nameEl.textContent = file.name;
-nameEl.style.overflow = "hidden";
-nameEl.style.textOverflow = "ellipsis";
-nameEl.style.whiteSpace = "nowrap";
-​const metaEl = document.createElement("span");
-metaEl.className = "file-preview-meta";
-const ext = (file.name.split(".").pop() || "").toUpperCase();
-​try {
-const txt = decodeBytesBestEffort(await file.arrayBuffer());
-const count = parseSubtitleEntries(txt, file.name, srcFps).length;
-metaEl.textContent = ${ext} · ${count};
-} catch (_) {
-metaEl.textContent = ext;
-}
-​row.appendChild(nameEl);
-row.appendChild(metaEl);
-filePreviewList.appendChild(row);
-}
-}
-​function applyThemeButtonLabel() {
-const isDark = document.body.getAttribute("data-theme") === "dark";
-themeToggleBtn.textContent = isDark ? t("themeLight") : t("themeDark");
-}
-​function applyUILanguage() {
-currentUiLang = resolveUiLang(uiLangSelect.value);
-document.documentElement.lang = currentUiLang;
-document.title = t("pageTitle");
-​const autoOpt = uiLangSelect.querySelector('option[value="auto"]');
-if (autoOpt) autoOpt.textContent = t("autoOption");
-​applyThemeButtonLabel();
-document.getElementById("appTitle").textContent = t("appTitle");
-document.getElementById("resetBtn").textContent = t("resetBtn");
-document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
-document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
-watchAdBtn.textContent = t("watchAdBtnText");
-activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
-document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
-document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
-document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
-sourceLangFilter.placeholder = t("langFilterPlaceholder");
-targetLangFilter.placeholder = t("langFilterPlaceholder");
-document.getElementById("sourceLangLabel").textContent = t("sourceLangLabel");
-document.getElementById("targetLangLabel").textContent = t("targetLangLabel");
-document.getElementById("swapLangsBtn").textContent = t("swapLangsBtn");
-document.getElementById("formatFpsTitle").textContent = t("formatFpsTitle");
-document.getElementById("outputFormatLabel").textContent = t("outputFormatLabel");
-document.getElementById("sourceFpsLabel").textContent = t("sourceFpsLabel");
-document.getElementById("targetFpsLabel").textContent = t("targetFpsLabel");
-document.getElementById("translateBtn").textContent = t("translateBtn");
-if (!statusBox.classList.contains("show")) {
-statusText.textContent = t("preparing");
-}
-​const year = document.getElementById("yearSpan").textContent || "2026";
-document.getElementById("footerCopyright").innerHTML = © <span id="yearSpan">${year}</span> ${t("footerCopyright")};
-​const isInfoOpen = infoCenterCard.classList.contains("open");
-toggleInfoCenterBtn.textContent = isInfoOpen ? t("toggleInfoOpen") : t("toggleInfoClosed");
-​document.getElementById("footGuideLink").textContent = t("navGuide");
-document.getElementById("footAboutLink").textContent = t("navAbout");
-document.getElementById("footPrivacyLink").textContent = t("navPrivacy");
-document.getElementById("footTermsLink").textContent = t("navTerms");
-document.getElementById("footContactLink").textContent = t("navContact");
-​document.getElementById("infoCenterTitle").textContent = t("infoCenterTitle");
-document.getElementById("tabGuideBtn").textContent = t("navGuide");
-document.getElementById("tabAboutBtn").textContent = t("navAbout");
-document.getElementById("tabPrivacyBtn").textContent = t("navPrivacy");
-document.getElementById("tabTermsBtn").textContent = t("navTerms");
-document.getElementById("tabContactBtn").textContent = t("navContact");
-​document.getElementById("guideHeading").textContent = t("guideHeading");
-document.getElementById("guideDesc").innerHTML = t("guideDesc");
-document.getElementById("guideList").innerHTML = t("guideList");
-document.getElementById("aboutHeading").textContent = t("aboutHeading");
-document.getElementById("aboutP1").innerHTML = t("aboutP1");
-document.getElementById("aboutP2").textContent = t("aboutP2");
-document.getElementById("privacyHeading").textContent = t("privacyHeading");
-document.getElementById("privacyP1").textContent = t("privacyP1");
-document.getElementById("privacyP2").textContent = t("privacyP2");
-document.getElementById("termsHeading").textContent = t("termsHeading");
-document.getElementById("termsP1").textContent = t("termsP1");
-document.getElementById("termsP2").textContent = t("termsP2");
-document.getElementById("contactHeading").textContent = t("contactHeading");
-document.getElementById("contactP1").textContent = t("contactP1");
-document.getElementById("contactEmailLabel").textContent = t("contactEmailLabel");
-document.getElementById("contactWebLabel").textContent = t("contactWebLabel");
-​document.querySelectorAll(".download-btn").forEach(btn => {
-btn.textContent = t("downloadBtn");
-});
-​populateLanguages();
-updateFormatFpsSummary();
-renderFilePreviews();
-}
-​function updateLanguageHeader() {
-const targetCode = targetLangSelect.value || "tr";
-brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
-headerSubtitle.textContent = t("headerSubtitle");
-}
-​function setInfoCenterOpen(isOpen) {
-infoCenterCard.classList.toggle("open", isOpen);
-toggleInfoCenterBtn.textContent = isOpen ? t("toggleInfoOpen") : t("toggleInfoClosed");
-}
-​function toggleInfoCenter(defaultTab = "about") {
-const nextState = !infoCenterCard.classList.contains("open");
-setInfoCenterOpen(nextState);
-if (nextState) {
-openPolicyTab(defaultTab, false, true);
-}
-}
-​function openPolicyTab(tabName, forceOpen = true, shouldScroll = true) {
-if (forceOpen) {
-setInfoCenterOpen(true);
-}
-document.querySelectorAll(".tab-btn").forEach(btn => {
-btn.classList.toggle("active", btn.dataset.tab === tabName);
-});
-document.querySelectorAll(".policy-panel").forEach(panel => {
-panel.classList.remove("active");
-});
-const activePanel = document.getElementById("panel-" + tabName);
-if (activePanel) activePanel.classList.add("active");
-​if (shouldScroll && infoCenterCard.classList.contains("open")) {
-setTimeout(() => {
-infoCenterCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}, 30);
-}
-}
-​function resetAll() {
-setSubscribed(false);
-isTranslatingNow = false;
-translateBtn.disabled = false;
-selectedFiles = [];
-fileInput.value = "";
-sourceLangFilter.value = "";
-targetLangFilter.value = "";
-document.getElementById("outputFormat").value = "srt";
-document.getElementById("sourceFps").value = "23.976";
-document.getElementById("targetFps").value = "23.976";
-statusBox.classList.remove("show");
-statusText.textContent = t("preparing");
-progressBar.style.width = "0%";
-downloadList.innerHTML = "";
-buildLanguageOptions(sourceLangSelect, "", true, "auto");
-buildLanguageOptions(targetLangSelect, "", false, "tr");
-updateLanguageHeader();
-updateFormatFpsSummary();
-renderFilePreviews();
-}
-​themeToggleBtn.addEventListener("click", () => {
-const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
-document.body.setAttribute("data-theme", next);
-applyThemeButtonLabel();
-});
-​toggleFormatFpsBtn.addEventListener("click", () => {
-formatFpsCollapse.classList.toggle("open");
-});
-​document.getElementById("outputFormat").addEventListener("change", updateFormatFpsSummary);
-document.getElementById("sourceFps").addEventListener("change", () => {
-updateFormatFpsSummary();
-renderFilePreviews();
-});
-document.getElementById("targetFps").addEventListener("change", updateFormatFpsSummary);
-​sourceLangFilter.addEventListener("input", () => {
-buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, sourceLangSelect.value);
-});
-​targetLangFilter.addEventListener("input", () => {
-buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, targetLangSelect.value);
-updateLanguageHeader();
-});
-​targetLangSelect.addEventListener("change", updateLanguageHeader);
-​selectFilesBtn.addEventListener("click", () => {
-fileInput.value = "";
-fileInput.click();
-});
-​fileInput.addEventListener("change", (e) => {
-const incoming = Array.from(e.target.files || []);
-if (incoming.length) {
-selectedFiles = incoming;
-renderFilePreviews();
-}
-});
-​["dragenter", "dragover"].forEach(evt => {
-dropzone.addEventListener(evt, (e) => {
-e.preventDefault();
-dropzone.classList.add("dragover");
-});
-});
-​["dragleave", "drop"].forEach(evt => {
-dropzone.addEventListener(evt, (e) => {
-e.preventDefault();
-dropzone.classList.remove("dragover");
-});
-});
-​dropzone.addEventListener("drop", (e) => {
-const dropped = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
-if (dropped.length) {
-selectedFiles = dropped;
-renderFilePreviews();
-}
-});
-​uiLangSelect.addEventListener("change", applyUILanguage);
-​swapLangsBtn.addEventListener("click", () => {
-const currentSrc = sourceLangSelect.value;
-const currentTgt = targetLangSelect.value;
-sourceLangFilter.value = "";
-targetLangFilter.value = "";
-if (currentSrc === "auto") {
-const nextTgt = currentTgt === "tr" ? "en" : "tr";
-buildLanguageOptions(targetLangSelect, "", false, nextTgt);
-} else {
-buildLanguageOptions(sourceLangSelect, "", true, currentTgt);
-buildLanguageOptions(targetLangSelect, "", false, currentSrc);
-}
-updateLanguageHeader();
-});
-​resetBtn.addEventListener("click", resetAll);
-​function scaleMs(ms, srcFps, dstFps) {
-const ratio = Number(srcFps) / Number(dstFps);
-if (!isFinite(ratio) || ratio <= 0) return ms;
-return Math.max(0, Math.round(ms * ratio));
-}
-​function parseSrtTime(str) {
-const m = str.trim().match(/(\d{1,2}):(\d{2}):(\d{2}),./);
-if (!m) return 0;
-return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(3, "0"));
-}
-​function formatSrtTime(ms) {
-const h = Math.floor(ms / 3600000);
-const m = Math.floor((ms % 3600000) / 60000);
-const s = Math.floor((ms % 60000) / 1000);
-const milli = Math.floor(ms % 1000);
-return ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(milli).padStart(3, "0")};
-}
-​function formatVttTime(ms) {
-return formatSrtTime(ms).replace(",", ".");
-}
-​function formatAssTime(ms) {
-const h = Math.floor(ms / 3600000);
-const m = Math.floor((ms % 3600000) / 60000);
-const s = Math.floor((ms % 60000) / 1000);
-const cs = Math.floor((ms % 1000) / 10);
-return ${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")};
-}
-​function parseAssTime(str) {
-const m = str.trim().match(/(\d+):(\d{2}):(\d{2}).(\d{1,2})/);
-if (!m) return 0;
-return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(2, "0")) * 10;
-}
-​function parseSubtitleEntries(content, fileName, srcFps) {
-const lower = fileName.toLowerCase();
-const entries = [];
-const cleanText = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-​if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
-const lines = cleanText.split("\n");
-for (const line of lines) {
-if (line.startsWith("Dialogue:")) {
-const parts = line.slice(9).split(",");
-if (parts.length >= 10) {
-const startMs = parseAssTime(parts[1]);
-const endMs = parseAssTime(parts[2]);
-const rawText = parts.slice(9).join(",").replace(/{[^}]*}/g, "").replace(/\N/g, "\n").trim();
-if (rawText) {
-entries.push({ startMs, endMs, text: rawText });
-}
-}
-}
-}
-return entries;
-}
-​if (lower.endsWith(".sub")) {
-const fps = Number(srcFps) || 23.976;
-const lines = cleanText.split("\n");
-for (const line of lines) {
-const m = line.trim().match(/^{(\d+)}{(\d+)}(.+)$/);
-if (m) {
-const startMs = Math.round(((+m[1]) / fps) * 1000);
-const endMs = Math.round(((+m[2]) / fps) * 1000);
-const rawText = m[3].replace(/|/g, "\n").trim();
-if (rawText) {
-entries.push({ startMs, endMs, text: rawText });
-}
-}
-}
-return entries;
-}
-​const blocks = cleanText.split(/\n\s*\n/);
-for (const block of blocks) {
-const lines = block.split("\n").map(l => l.trimEnd()).filter(l => l.trim() !== "");
-if (!lines.length || lines[0].startsWith("WEBVTT") || lines[0].startsWith("NOTE")) continue;
-​let timeLineIdx = lines.findIndex(l => l.includes("-->"));
-if (timeLineIdx === -1) continue;
-​const timeMatch = lines[timeLineIdx].match(/(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})/);
-if (!timeMatch) continue;
-​const startMs = parseSrtTime(timeMatch[1]);
-const endMs = parseSrtTime(timeMatch[2]);
-const text = lines.slice(timeLineIdx + 1).join("\n").replace(/<[^>]+>/g, "").trim();
-if (text) {
-entries.push({ startMs, endMs, text });
-}
-}
-​return entries;
-}
-​function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
-const scaled = entries.map(e => ({
-startMs: scaleMs(e.startMs, srcFps, dstFps),
-endMs: scaleMs(e.endMs, srcFps, dstFps),
-text: e.translatedText || e.text
-}));
-​if (outFormat === "vtt") {
-const body = scaled.map(e => ${formatVttTime(e.startMs)} --> ${formatVttTime(e.endMs)}\n${e.text}).join("\n\n");
-return WEBVTT\n\n${body}\n;
-}
-​if (outFormat === "ass") {
-const header = [
-"[Script Info]",
-"ScriptType: v4.00+",
-"Collisions: Normal",
-"WrapStyle: 0",
-"",
-"[V4+ Styles]",
-"Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-"Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1",
-"",
-"[Events]",
-"Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
-].join("\n");
-​const events = scaled.map(e => {
-const assText = e.text.replace(/\n/g, "\N");
-return Dialogue: 0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0,0,0,,${assText};
-}).join("\n");
-​return ${header}\n${events}\n;
-}
-​if (outFormat === "ssa") {
-const header = [
-"[Script Info]",
-"ScriptType: v4.00",
-"Collisions: Normal",
-"",
-"[V4 Styles]",
-"Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding",
-"Style: Default,Arial,20,16777215,65535,65535,-2147483648,0,0,1,2,1,2,10,10,18,0,1",
-"",
-"[Events]",
-"Format: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
-].join("\n");
-​const events = scaled.map(e => {
-const ssaText = e.text.replace(/\n/g, "\N");
-return Dialogue: Marked=0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0000,0000,0000,,${ssaText};
-}).join("\n");
-​return ${header}\n${events}\n;
-}
-​if (outFormat === "sub") {
-const fps = Number(dstFps) || 23.976;
-return scaled.map(e => {
-const fStart = Math.round((e.startMs / 1000) * fps);
-const fEnd = Math.round((e.endMs / 1000) * fps);
-const subText = e.text.replace(/\n/g, "|");
-return {${fStart}}{${fEnd}}${subText};
-}).join("\n") + "\n";
-}
-​return scaled.map((e, idx) => ${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}).join("\n\n") + "\n";
-}
-​function flattenEntryText(text) {
-return String(text || "")
-.replace(/\s*\n+\s*/g, " ")
-.replace(/\s{2,}/g, " ")
-.trim();
-}
-​function cleanTranslatedSubtitle(text, tl) {
-let out = String(text || "")
-.replace(/[\u200B-\u200F\uFEFF]/g, "")
-.replace(/\s+([,.;:!?…])/g, "$1")
-.replace(/([([{«“])\s+/g, "$1")
-.replace(/\s+([)]}»”])/g, "$1")
-.replace(/\s{2,}/g, " ")
-.trim();
-​const langBase = String(tl || "").toLowerCase().split("-")[0];
-const rtlLangs = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
-​if (out && !rtlLangs.has(langBase) && !/^[a-zçğıöşüà-öø-ÿа-яёіїєґ]/u.test(out)) {
-out = out.charAt(0).toLocaleUpperCase(langBase || undefined) + out.slice(1);
-}
-​return out;
-}
-​let lastTranslationNetworkError = "";
-​async function fetchWithTimeout(url, timeoutMs = 6500) {
-const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-try {
-return await fetch(url, controller ? { signal: controller.signal } : undefined);
-} finally {
-if (timer) clearTimeout(timer);
-}
-}
-​function isMyMemoryQuotaMessage(str) {
-const s = String(str || "").toUpperCase();
-return s.includes("MYMEMORY WARNING") || s.includes("USED ALL AVAILABLE FREE TRANSLATIONS") || s.includes("USAGELIMITS.PHP");
-}
-​async function tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl) {
-const url = https://${host}/translate_a/single?client=${encodeURIComponent(clientParam)}&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)};
-const res = await fetchWithTimeout(url, 6500);
-if (!res.ok) {
-throw new Error(HTTP ${res.status});
-}
-const data = await res.json();
-if (Array.isArray(data) && Array.isArray(data[0])) {
-const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
-if (joined.trim() && !isMyMemoryQuotaMessage(joined)) {
-return joined;
-}
-}
-throw new Error("Invalid translation payload");
-}
-​async function translateChunk(text, sl, tl) {
-if (!text || !text.trim()) return text;
-if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
-​const cacheKey = ${sl}|${tl}|${text};
-if (translationCache.has(cacheKey)) {
-return translationCache.get(cacheKey);
-}
-​const endpoints = [
-["translate.googleapis.com", "gtx"],
-["clients5.google.com", "dict-chrome-ex"]
-];
-​for (const [host, clientParam] of endpoints) {
-try {
-const translated = await tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl);
-translationCache.set(cacheKey, translated);
-lastTranslationNetworkError = "";
-return translated;
-} catch (err) {
-lastTranslationNetworkError = err && err.message ? err.message : String(err);
-}
-}
-​const fallbackSl = sl === "auto" ? "en" : sl;
-const fallbackUrl = https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)};
-try {
-const fbRes = await fetchWithTimeout(fallbackUrl, 6000);
-if (fbRes.ok) {
-const fbData = await fbRes.json();
-const fbText = fbData && fbData.responseData && fbData.responseData.translatedText
-? String(fbData.responseData.translatedText)
-: "";
-if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
-translationCache.set(cacheKey, fbText);
-lastTranslationNetworkError = "";
-return fbText;
-}
-}
-} catch (err) {
-lastTranslationNetworkError = err && err.message ? err.message : String(err);
-}
-​return text;
-}
-​async function translateBatchSlice(slice, sl, tl) {
-const flattenedSlice = slice.map(item => flattenEntryText(item.text));
-const joined = flattenedSlice.join("\n");
-​let translatedJoined = await translateChunk(joined, sl, tl);
-let parts = translatedJoined.split(/\r?\n+/);
-​if (parts.length !== slice.length) {
-const joinedPipe = flattenedSlice.join(" ||| ");
-const translatedPipe = await translateChunk(joinedPipe, sl, tl);
-const pipeParts = translatedPipe.split(/\s*|||\s*/);
-if (pipeParts.length === slice.length) {
-parts = pipeParts;
-} else {
-// Tek batch içinde paralel ama kontrollü çevir (sıralı bekleyip 7 dakika uzamasın)
-parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
-}
-}
-​for (let j = 0; j < slice.length; j++) {
-const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
-slice[j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
-}
-}
-​async function translateEntries(entries, sl, tl, onProgress, startTimeMs = performance.now()) {
-const batchSize = 40;
-const concurrency = 6;
-const batches = [];
-​for (let i = 0; i < entries.length; i += batchSize) {
-batches.push(entries.slice(i, i + batchSize));
-}
-​let completedEntries = 0;
-let nextBatchIdx = 0;
-​async function worker() {
-while (nextBatchIdx < batches.length) {
-const currentIdx = nextBatchIdx++;
-const slice = batches[currentIdx];
-await translateBatchSlice(slice, sl, tl);
-completedEntries += slice.length;
-const pct = Math.min(100, Math.round((completedEntries / entries.length) * 100));
-const sec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
-onProgress(pct, Math.min(completedEntries, entries.length), entries.length, sec);
-}
-}
-​const workers = Array.from({ length: Math.min(concurrency, batches.length) }, () => worker());
-await Promise.all(workers);
-}
-​function textToBase64Utf8(str) {
-const bytes = new TextEncoder().encode("\uFEFF" + str);
-let binary = "";
-for (let i = 0; i < bytes.length; i++) {
-binary += String.fromCharCode(bytes[i]);
-}
-return btoa(binary);
-}
-​function saveBlobViaAnchor(blob, outFileName) {
-const blobUrl = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = blobUrl;
-a.download = outFileName;
-a.rel = "noopener";
-a.style.display = "none";
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
-}
-​// Altyazinin bulundugu klasoru/konumu acar (altyazi metnini acmaz)
-async function openSubtitleFolderLocation(name, folderHint = "İndirilenler/Subtitles") {
-const cap = window.Capacitor;
-const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
-​if (androidBridge) {
-for (const fnName of ["openFolder", "openDownloadsFolder", "openSubtitlesFolder", "showInFolder", "openDirectory"]) {
-if (typeof androidBridge[fnName] === "function") {
-try {
-androidBridge[fnName](folderHint, name);
-statusText.textContent = Klasör açıldı: ${folderHint};
-return;
-} catch (_) {}
-}
-}
-}
-​if (cap) {
-const saver = cap.Plugins && cap.Plugins.SaveDownload;
-if (saver) {
-for (const fnName of ["openFolder", "openDirectory", "showFolder"]) {
-if (typeof saver[fnName] === "function") {
-try {
-await saver[fnName]({ folder: folderHint, name });
-statusText.textContent = Klasör açıldı: ${folderHint};
-return;
-} catch (_) {}
-}
-}
-}
-}
-​statusText.textContent = Dosya konumu: ${folderHint}/${name};
-}
-​// Kaydedilen altyazi icin "Dosya indirildi" bildirimi gosterir; "Ac" butonu klasor konumunu tetikler
-let noticeTimer = null;
-function showDownloadNotice(name, content, folderHint = "İndirilenler/Subtitles") {
-document.getElementById("downloadNotice")?.remove();
-clearTimeout(noticeTimer);
-​const box = document.createElement("div");
-box.id = "downloadNotice";
-box.setAttribute("role", "status");
-box.style.cssText = "position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:99998;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#fff;color:#111;box-shadow:0 8px 28px rgba(0,0,0,.25);";
-​const info = document.createElement("div");
-info.style.cssText = "flex:1;min-width:0;";
-const head = document.createElement("strong");
-head.textContent = "✓ Dosya indirildi";
-const detail = document.createElement("div");
-detail.style.cssText = "font-size:12px;color:#555;overflow-wrap:anywhere;";
-const kb = (new Blob(["\uFEFF", content]).size / 1024).toFixed(2).replace(".", ",");
-detail.textContent = (${kb} KB) ${name};
-info.append(head, detail);
-​const open = document.createElement("button");
-open.type = "button";
-open.textContent = "Aç";
-open.style.cssText = "border:0;background:none;color:#1d4ed8;font-size:16px;font-weight:800;min-width:44px;min-height:44px;";
-open.addEventListener("click", () => {
-box.remove();
-openSubtitleFolderLocation(name, folderHint);
-});
-​box.append(info, open);
-document.body.appendChild(box);
-noticeTimer = setTimeout(() => box.remove(), 7000);
-}
-​async function downloadGeneratedSubtitle(outputContent, outFileName) {
-statusBox.classList.add("show");
-const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
-const base64Data = textToBase64Utf8(outputContent);
-const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
-const cap = window.Capacitor;
-​// 1) Ozel Android / WebView JavascriptInterface koprusu varsa
-const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
-if (androidBridge) {
-for (const fnName of ["saveFile", "saveSubtitle", "downloadFile", "writeDownload", "saveTextFile"]) {
-if (typeof androidBridge[fnName] === "function") {
-try {
-const callRes = androidBridge[fnName](outFileName, base64Data);
-if (callRes !== false) {
-statusText.textContent = t("downloadedToDevice", { name: outFileName });
-showDownloadNotice(outFileName, outputContent, "İndirilenler");
-return;
-}
-} catch (_) {}
-}
-}
-}
-​// 2) Capacitor uygulamasi: dosyayi onbellege yaz, kaydetme/paylasim penceresini ac
-const isNative = !!(cap && (typeof cap.isNativePlatform === "function"
-? cap.isNativePlatform()
-: cap.getPlatform && cap.getPlatform() !== "web"));
-​if (isNative) {
-const getPlugin = name => (cap.Plugins && cap.Plugins[name])
-|| (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
-// Once dogrudan Indirilenler/Subtitles klasorune kaydet
-const saver = cap.Plugins && cap.Plugins.SaveDownload;
-if (saver) {
-try {
-const saved = await saver.save({ name: outFileName, data: base64Data });
-statusText.textContent = Kaydedildi: İndirilenler/Subtitles/${saved.name};
-showDownloadNotice(saved.name, outputContent, "İndirilenler/Subtitles");
-return;
-} catch (_) {
-// Kaydedilemezse asagidaki paylasim penceresi acilir
-}
-}
-​const fsPlugin = getPlugin("Filesystem");
-const sharePlugin = getPlugin("Share");
-​try {
-const written = await fsPlugin.writeFile({
-path: outFileName,
-data: base64Data,
-directory: "CACHE"
-});
-await sharePlugin.share({
-title: outFileName,
-files: [written.uri],
-dialogTitle: "Altyazıyı kaydet veya paylaş"
-});
-statusText.textContent = Dosya hazır: ${outFileName};
-} catch (err) {
-const msg = (err && err.message) || String(err);
-statusText.textContent = /cancel/i.test(msg)
-? Kaydetme/paylaşım iptal edildi: ${outFileName}
-: İndirilemedi: ${msg};
-}
-return;
-}
-​// 3) Normal tarayici: tek bir Blob indirmesi
-try {
-saveBlobViaAnchor(blob, outFileName);
-statusText.textContent = İndirme başlatıldı: ${outFileName};
-} catch (_) {
-statusText.textContent = İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: ${outFileName};
-}
-}
-​translateBtn.addEventListener("click", async () => {
-if (isTranslatingNow) return;
-​if (!selectedFiles.length) {
-alert(t("alertSelectFile"));
-return;
-}
-​isTranslatingNow = true;
-translateBtn.disabled = true;
-​try {
-const adApproved = await requireAdBeforeTranslation();
-if (!adApproved) {
-return;
-}
-​const startTimeMs = performance.now();
-const sl = sourceLangSelect.value;
-const tl = targetLangSelect.value;
-const outFormat = document.getElementById("outputFormat").value;
-const srcFps = document.getElementById("sourceFps").value;
-const dstFps = document.getElementById("targetFps").value;
-​statusBox.classList.add("show");
-downloadList.innerHTML = "";
-progressBar.style.width = "5%";
-statusText.textContent = t("readingFiles");
-​for (const file of selectedFiles) {
-if (!hasSupportedSubExt(file.name)) {
-statusText.textContent = t("unsupportedFile", { name: file.name });
-continue;
-}
-​const rawText = decodeBytesBestEffort(await file.arrayBuffer());
-const entries = parseSubtitleEntries(rawText, file.name, srcFps);
-​if (!entries.length) {
-statusText.textContent = t("noLinesFound", { name: file.name });
-continue;
-}
-​await translateEntries(entries, sl, tl, (pct, cur, tot, sec) => {
-progressBar.style.width = ${pct}%;
-statusText.textContent = t("progressText", { name: file.name, pct, cur, tot, sec });
-}, startTimeMs);
-​const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
-const baseName = file.name.replace(/.[^.]+$/, "");
-const outFileName = ${baseName}.${tl}.${outFormat};
-​const changedLines = entries.filter(e =>
-flattenEntryText(e.translatedText || e.text).toLowerCase() !== flattenEntryText(e.text).toLowerCase()
-).length;
-​const row = document.createElement("div");
-row.className = "download-item";
-​const labelSpan = document.createElement("span");
-labelSpan.className = "download-file-label";
-labelSpan.title = outFileName;
-labelSpan.textContent = ${outFileName} (${changedLines}/${entries.length} satır);
-​const copyBtn = document.createElement("button");
-copyBtn.type = "button";
-copyBtn.className = "copy-sub-btn";
-copyBtn.textContent = "Kopyala";
-​const dlBtn = document.createElement("button");
-dlBtn.type = "button";
-dlBtn.className = "download-btn";
-dlBtn.textContent = t("downloadBtn");
-dlBtn.addEventListener("click", () => {
-downloadGeneratedSubtitle(outputContent, outFileName);
-});
-​const previewArea = document.createElement("textarea");
-previewArea.className = "result-preview-box";
-previewArea.readOnly = true;
-previewArea.value = outputContent;
-​copyBtn.addEventListener("click", async () => {
-try {
-if (navigator.clipboard && navigator.clipboard.writeText) {
-await navigator.clipboard.writeText(outputContent);
-} else {
-previewArea.select();
-document.execCommand("copy");
-}
-copyBtn.textContent = "Kopyalandı ✓";
-setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
-} catch (_) {
-previewArea.select();
-document.execCommand("copy");
-copyBtn.textContent = "Kopyalandı ✓";
-setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
-}
-});
-​row.appendChild(labelSpan);
-row.appendChild(copyBtn);
-row.appendChild(dlBtn);
-downloadList.appendChild(row);
-downloadList.appendChild(previewArea);
-}
-​progressBar.style.width = "100%";
-if (downloadList.children.length > 0) {
-const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
-if (lastTranslationNetworkError) {
-statusText.textContent = Çeviri servisine ulaşılamadı (${lastTranslationNetworkError}). İnternet/DNS veya WebView ağ iznini kontrol et.;
-} else {
-statusText.textContent = t("doneText", { sec: elapsedSec });
-}
-}
-} catch (err) {
-statusBox.classList.add("show");
-statusText.textContent = t("errorPrefix") + (err && err.message ? err.message : err);
-} finally {
-isTranslatingNow = false;
-translateBtn.disabled = false;
-}
-});
-​if ("serviceWorker" in navigator) {
-window.addEventListener("load", () => {
-navigator.serviceWorker.register("/sw.js").catch(() => {});
-});
-}
-​applyUILanguage();
-</script>
-​<script>
-(() => {
-const SUB_KEY = "altyazi_pro_sub_v1";
-const PRICE_TRY = 14.99;
-const ADS = {
-bannerName: "altyazi_alt_banner",
-banner: "ca-app-pub-2667841861418452/4791231904",
-rewardedInterstitialName: "ek_hak_odullu",
-rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
-};
-​function admobPlugin() {
-const cap = window.Capacitor;
-if (cap) {
-if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
-if (typeof cap.registerPlugin === "function") {
-try {
-const p = cap.registerPlugin("AdMob");
-if (p) return p;
-} catch (_) {}
-}
-}
-if (window.AdMob) return window.AdMob;
-return null;
-}
-​function isSubscribed() {
-try {
-const raw = localStorage.getItem(SUB_KEY);
-if (!raw) return false;
-const d = JSON.parse(raw);
-return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
-} catch (_) {
-return false;
-}
-}
-​function setSubscribed(months = 1) {
-const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
-localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt }));
-window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
-detail: { subscribed: true, priceTry: PRICE_TRY, expiresAt }
-}));
-hideBanner();
-return true;
-}
-​function cancelSubscription() {
-localStorage.removeItem(SUB_KEY);
-window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
-detail: { subscribed: false, priceTry: PRICE_TRY }
-}));
-return true;
-}
-​async function initAds() {
-const plugin = admobPlugin();
-if (!plugin) {
-return { ok: false, reason: "plugin_unavailable" };
-}
-try {
-if (typeof plugin.initialize === "function") {
-await plugin.initialize({
-initializeForTesting: false
-});
-}
-return { ok: true };
-} catch (e) {
-return { ok: false, reason: String(e && e.message ? e.message : e) };
-}
-}
-​async function hideBanner() {
-const plugin = admobPlugin();
-if (!plugin || typeof plugin.hideBanner !== "function") {
-return { ok: false, reason: "plugin_unavailable" };
-}
-try {
-await plugin.hideBanner();
-return { ok: true };
-} catch (e) {
-return { ok: false, reason: String(e && e.message ? e.message : e) };
-}
-}
-​async function showRewardedInterstitial() {
-const plugin = admobPlugin();
-if (!plugin) {
-return { ok: false, rewarded: false, reason: "plugin_unavailable" };
-}
-try {
-if (typeof plugin.initialize === "function") {
-await plugin.initialize({ initializeForTesting: false });
-}
-​if (typeof plugin.prepareRewardInterstitialAd === "function" && typeof plugin.showRewardInterstitialAd === "function") {
-await plugin.prepareRewardInterstitialAd({
-adId: ADS.rewardedInterstitial,
-isTesting: false
-});
-const res = await plugin.showRewardInterstitialAd();
-return { ok: true, rewarded: true, raw: res || null };
-}
-​if (typeof plugin.prepareRewardAd === "function" && typeof plugin.showRewardAd === "function") {
-await plugin.prepareRewardAd({
-adId: ADS.rewardedInterstitial,
-isTesting: false
-});
-const res = await plugin.showRewardAd();
-return { ok: true, rewarded: true, raw: res || null };
-}
-​if (typeof plugin.prepareInterstitial === "function" && typeof plugin.showInterstitial === "function") {
-await plugin.prepareInterstitial({
-adId: ADS.rewardedInterstitial,
-isTesting: false
-});
-const res = await plugin.showInterstitial();
-return { ok: true, rewarded: true, raw: res || null };
-}
-​return { ok: false, rewarded: false, reason: "no_reward_or_interstitial_method" };
-} catch (e) {
-return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
-}
-}
-​window.AltyaziBridge = {
-priceTry: PRICE_TRY,
-ads: ADS,
-isSubscribed,
-setSubscribed,
-cancelSubscription,
-initAds,
-hideBanner,
-showRewardedInterstitial
-};
-​window.addEventListener("load", () => {
-initAds();
-});
-})();
-</script>
+  <div class="container">
+    <header class="card header-card-inner">
+      <div class="brand-row">
+        <div class="badge-icon" id="brandBadge">TR</div>
+        <div>
+          <h1 id="appTitle">Altyazı Çevirici</h1>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v16</div>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <button type="button" class="btn btn-soft" id="themeToggleBtn" aria-label="Tema Değiştir">🌙 Koyu</button>
+        <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
+          <option value="auto">🌐 Otomatik</option>
+          <option value="tr" selected>🇹🇷 Türkçe</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="ja">🇯🇵 日本語</option>
+        </select>
+      </div>
+
+      <div class="toolbar-row" style="margin-bottom:0;">
+        <button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
+      </div>
+    </header>
+
+    <main class="card" id="arac">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)</div>
+        <div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz</div>
+        <div class="file-row">
+          <button type="button" class="file-select-btn" id="selectFilesBtn">Dosya Seç</button>
+          <span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".srt,.vtt,.ass,.ssa,.sub,text/plain" style="display:none;" />
+        <div class="file-preview-list" id="filePreviewList"></div>
+      </div>
+
+      <div class="lang-card">
+        <div class="lang-card-header">
+          <label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
+        </div>
+        <input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
+        <select id="sourceLang" class="lang-list-box" size="5"></select>
+      </div>
+
+      <div class="lang-card">
+        <div class="lang-card-header">
+          <label for="targetLang" id="targetLangLabel">Hedef Dil</label>
+        </div>
+        <input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
+        <select id="targetLang" class="lang-list-box" size="5"></select>
+      </div>
+
+      <div class="swap-row">
+        <button type="button" class="swap-btn" id="swapLangsBtn">⇄ Kaynak ve Hedef Dili Değiştir</button>
+      </div>
+
+      <div class="collapse-card" id="formatFpsCollapse">
+        <button type="button" class="collapse-toggle" id="toggleFormatFpsBtn">
+          <span id="formatFpsTitle">⚙️ Çıktı Formatı ve FPS Ayarları</span>
+          <span class="collapse-summary" id="formatFpsSummary">SRT · 23.976 →<br>23.976</span>
+        </button>
+        <div class="collapse-body">
+          <div class="inner-field">
+            <label for="outputFormat" id="outputFormatLabel">Çıktı Formatı</label>
+            <select id="outputFormat" class="ctrl-select">
+              <option value="srt" selected>SRT (.srt)</option>
+              <option value="vtt">WebVTT (.vtt)</option>
+              <option value="ass">ASS (.ass)</option>
+              <option value="ssa">SSA (.ssa)</option>
+              <option value="sub">MicroDVD SUB (.sub)</option>
+            </select>
+          </div>
+
+          <div class="grid-2">
+            <div class="inner-field">
+              <label for="sourceFps" id="sourceFpsLabel">Kaynak FPS</label>
+              <select id="sourceFps" class="ctrl-select">
+                <option value="23.976" selected>23.976 FPS</option>
+                <option value="24">24.000 FPS</option>
+                <option value="25">25.000 FPS</option>
+                <option value="29.97">29.970 FPS</option>
+                <option value="30">30.000 FPS</option>
+                <option value="50">50.000 FPS</option>
+                <option value="59.94">59.940 FPS</option>
+                <option value="60">60.000 FPS</option>
+              </select>
+            </div>
+
+            <div class="inner-field">
+              <label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
+              <select id="targetFps" class="ctrl-select">
+                <option value="23.976" selected>23.976 FPS</option>
+                <option value="24">24.000 FPS</option>
+                <option value="25">25.000 FPS</option>
+                <option value="29.97">29.970 FPS</option>
+                <option value="30">30.000 FPS</option>
+                <option value="50">50.000 FPS</option>
+                <option value="59.94">59.940 FPS</option>
+                <option value="60">60.000 FPS</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="translateBtn">Çevir</button>
+
+      <div class="status-box" id="statusBox">
+        <div id="statusText">Hazırlanıyor...</div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="download-list" id="downloadList"></div>
+      </div>
+    </main>
+
+    <footer>
+      <div id="footerCopyright">© <span id="yearSpan">2026</span> Altyazı Çevirici — Tüm hakları saklıdır.</div>
+      <div class="info-trigger-wrap">
+        <button type="button" class="info-trigger-btn" id="toggleInfoCenterBtn" onclick="toggleInfoCenter('about')">
+          Site Bilgileri ve Yasal Politikalar ▾
+        </button>
+      </div>
+      <div class="footer-links">
+        <a href="#bilgi-merkezi" id="footGuideLink" onclick="openPolicyTab('guide', true)">Rehber</a> ·
+        <a href="#bilgi-merkezi" id="footAboutLink" onclick="openPolicyTab('about', true)">Hakkımızda</a> ·
+        <a href="#bilgi-merkezi" id="footPrivacyLink" onclick="openPolicyTab('privacy', true)">Gizlilik Politikası</a> ·
+        <a href="#bilgi-merkezi" id="footTermsLink" onclick="openPolicyTab('terms', true)">Kullanım Koşulları</a> ·
+        <a href="#bilgi-merkezi" id="footContactLink" onclick="openPolicyTab('contact', true)">İletişim</a>
+      </div>
+    </footer>
+
+    <section class="card info-center-card" id="bilgi-merkezi">
+      <h2 id="infoCenterTitle">Site Bilgileri ve Yasal Politikalar</h2>
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn" data-tab="guide" id="tabGuideBtn" onclick="openPolicyTab('guide', false, false)">Rehber</button>
+        <button type="button" class="tab-btn active" data-tab="about" id="tabAboutBtn" onclick="openPolicyTab('about', false, false)">Hakkımızda</button>
+        <button type="button" class="tab-btn" data-tab="privacy" id="tabPrivacyBtn" onclick="openPolicyTab('privacy', false, false)">Gizlilik Politikası</button>
+        <button type="button" class="tab-btn" data-tab="terms" id="tabTermsBtn" onclick="openPolicyTab('terms', false, false)">Kullanım Koşulları</button>
+        <button type="button" class="tab-btn" data-tab="contact" id="tabContactBtn" onclick="openPolicyTab('contact', false, false)">İletişim</button>
+      </div>
+
+      <div class="policy-panel" id="panel-guide">
+        <h3 id="guideHeading">Altyazı Çeviri ve FPS Senkronizasyon Rehberi</h3>
+        <p id="guideDesc">
+          Altyazı Çevirici, altyazı dosyalarını diller arasında çevirmenize, kaynak ve hedef FPS arasında zamanlamayı ölçeklemenize ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.
+        </p>
+        <ul class="info-list" id="guideList">
+          <li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code> veya <code>.sub</code> dosyalarını seçin.</li>
+          <li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li>
+          <li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>
+        </ul>
+      </div>
+
+      <div class="policy-panel active" id="panel-about">
+        <h3 id="aboutHeading">Hakkımızda</h3>
+        <p id="aboutP1">
+          <strong>Altyazı Çevirici</strong>, içerik üreticileri, dil öğrenenler ve medya arşivleri için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.
+        </p>
+        <p id="aboutP2">
+          Amacımız ağır masaüstü yazılımlara gerek kalmadan doğrudan tarayıcıda temiz, erişilebilir ve güvenilir bir araç sunmaktır.
+        </p>
+      </div>
+
+      <div class="policy-panel" id="panel-privacy">
+        <h3 id="privacyHeading">Gizlilik Politikası</h3>
+        <p id="privacyP1">
+          Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklenen altyazı dosyaları yalnızca çeviri ve format/FPS dönüşümü için işlenir; kalıcı veritabanı olarak satılmaz veya yayınlanmaz.
+        </p>
+        <p id="privacyP2">
+          Performans ve güvenlik için tarayıcı çerezleri veya yerel depolama kullanılabilir.
+        </p>
+      </div>
+
+      <div class="policy-panel" id="panel-terms">
+        <h3 id="termsHeading">Kullanım Koşulları</h3>
+        <p id="termsP1">
+          Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Geçerli telif haklarına ve yasalara uymak kullanıcının sorumluluğundadır.
+        </p>
+        <p id="termsP2">
+          Makine çevirileri deyimlerde veya teknik terimlerde zaman zaman farklılık gösterebilir; kullanım öncesi çıktı dosyalarını kontrol etmeniz önerilir.
+        </p>
+      </div>
+
+      <div class="policy-panel" id="panel-contact">
+        <h3 id="contactHeading">İletişim</h3>
+        <p id="contactP1">
+          Geri bildirim, hata raporu, iş birliği veya yasal talepler için ulaşabilirsiniz:
+        </p>
+        <ul class="info-list">
+          <li><strong id="contactEmailLabel">E-posta:</strong> <a href="mailto:nesihparcaci@gmail.com" id="contactEmail">nesihparcaci@gmail.com</a></li>
+          <li><strong id="contactWebLabel">Web Sitesi:</strong> <a href="https://altyazicevirici.mywire.org" target="_blank" rel="noopener noreferrer">https://altyazicevirici.mywire.org</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="quotaModal" role="dialog" aria-modal="true" aria-labelledby="quotaModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="quotaModalTitle">Çeviri İçin Reklam İzleme Şartı</div>
+      <div class="modal-desc" id="quotaModalDesc">
+        Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için aylık aboneliğe geçin.
+      </div>
+
+      <button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle ve Çeviriyi Başlat</button>
+      <div id="adCountdownText" style="font-size:12.5px;font-weight:700;color:var(--orange);margin-bottom:10px;display:none;"></div>
+
+      <div class="plan-box">
+        <div class="plan-row">
+          <span>⭐ Aylık Sınırsız Abonelik</span>
+          <span>14,99 TL / ay</span>
+        </div>
+        <div class="plan-sub">Her çeviride reklam beklemeden sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu.</div>
+      </div>
+
+      <button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç (14,99 TL/ay)</button>
+      <button type="button" class="btn-close-modal" id="closeQuotaModalBtn">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPPORTED_SUB_EXTS = [".srt", ".vtt", ".ass", ".ssa", ".sub"];
+    const SUBSCRIPTION_PRICE = "14,99 TL";
+
+    const LANGUAGES = [
+      { code: "auto", name: "🌐 Auto", trName: "🌐 Otomatik" },
+      { code: "tr", name: "🇹🇷 Türkçe", trName: "🇹🇷 Türkçe" },
+      { code: "fr", name: "🇫🇷 Français", trName: "🇫🇷 Fransızca" },
+      { code: "en", name: "🇬🇧 English", trName: "🇬🇧 İngilizce" },
+      { code: "de", name: "🇩🇪 Deutsch", trName: "🇩🇪 Almanca" },
+      { code: "es", name: "🇪🇸 Español", trName: "🇪🇸 İspanyolca" },
+      { code: "it", name: "🇮🇹 Italiano", trName: "🇮🇹 İtalyanca" },
+      { code: "ru", name: "🇷🇺 Русский", trName: "🇷🇺 Rusça" },
+      { code: "ja", name: "🇯🇵 日本語", trName: "🇯🇵 Japonca" },
+      { code: "pt", name: "🇵🇹 Português", trName: "🇵🇹 Portekizce" },
+      { code: "ar", name: "🇸🇦 العربية", trName: "🇸🇦 Arapça" },
+      { code: "ko", name: "🇰🇷 한국어", trName: "🇰🇷 Korece" },
+      { code: "zh-CN", name: "🇨🇳 简体中文", trName: "🇨🇳 Basitleştirilmiş Çince" },
+      { code: "zh-TW", name: "🇹🇼 繁體中文", trName: "🇹🇼 Geleneksel Çince" },
+      { code: "az", name: "🇦🇿 Azərbaycan", trName: "🇦🇿 Azerbaycanca" },
+      { code: "ku", name: "🌐 Kurmancî", trName: "🌐 Kürtçe (Kurmancî)" },
+      { code: "fa", name: "🇮🇷 فارسی", trName: "🇮🇷 Farsça" },
+      { code: "hi", name: "🇮🇳 हिन्दी", trName: "🇮🇳 Hintçe" },
+      { code: "bn", name: "🇧🇩 বাংলা", trName: "🇧🇩 Bengalce" },
+      { code: "ur", name: "🇵🇰 اردو", trName: "🇵🇰 Urduca" },
+      { code: "nl", name: "🇳🇱 Nederlands", trName: "🇳🇱 Felemenkçe" },
+      { code: "pl", name: "🇵🇱 Polski", trName: "🇵🇱 Lehçe" },
+      { code: "uk", name: "🇺🇦 Українська", trName: "🇺🇦 Ukraynaca" },
+      { code: "ro", name: "🇷🇴 Română", trName: "🇷🇴 Rumence" },
+      { code: "el", name: "🇬🇷 Ελληνικά", trName: "🇬🇷 Yunanca" },
+      { code: "bg", name: "🇧🇬 Български", trName: "🇧🇬 Bulgarca" },
+      { code: "sr", name: "🇷🇸 Српски", trName: "🇷🇸 Sırpça" },
+      { code: "hr", name: "🇭🇷 Hrvatski", trName: "🇭🇷 Hırvatça" },
+      { code: "bs", name: "🇧🇦 Bosanski", trName: "🇧🇦 Boşnakça" },
+      { code: "sq", name: "🇦🇱 Shqip", trName: "🇦🇱 Arnavutça" },
+      { code: "mk", name: "🇲🇰 Македонски", trName: "🇲🇰 Makedonca" },
+      { code: "cs", name: "🇨🇿 Čeština", trName: "🇨🇿 Çekçe" },
+      { code: "sk", name: "🇸🇰 Slovenčina", trName: "🇸🇰 Slovakça" },
+      { code: "hu", name: "🇭🇺 Magyar", trName: "🇭🇺 Macarca" },
+      { code: "sv", name: "🇸🇪 Svenska", trName: "🇸🇪 İsveççe" },
+      { code: "no", name: "🇳🇴 Norsk", trName: "🇳🇴 Norveççe" },
+      { code: "da", name: "🇩🇰 Dansk", trName: "🇩🇰 Danca" },
+      { code: "fi", name: "🇫🇮 Suomi", trName: "🇫🇮 Fince" },
+      { code: "et", name: "🇪🇪 Eesti", trName: "🇪🇪 Estonca" },
+      { code: "lv", name: "🇱🇻 Latviešu", trName: "🇱🇻 Letonca" },
+      { code: "lt", name: "🇱🇹 Lietuvių", trName: "🇱🇹 Litvanca" },
+      { code: "ka", name: "🇬🇪 ქართული", trName: "🇬🇪 Gürcüce" },
+      { code: "hy", name: "🇦🇲 Հայերեն", trName: "🇦🇲 Ermenice" },
+      { code: "he", name: "🇮🇱 עברית", trName: "🇮🇱 İbranice" },
+      { code: "th", name: "🇹🇭 ไทย", trName: "🇹🇭 Tayca" },
+      { code: "vi", name: "🇻🇳 Tiếng Việt", trName: "🇻🇳 Vietnamca" },
+      { code: "id", name: "🇮🇩 Bahasa Indonesia", trName: "🇮🇩 Endonezce" },
+      { code: "ms", name: "🇲🇾 Bahasa Melayu", trName: "🇲🇾 Malayca" },
+      { code: "tl", name: "🇵🇭 Tagalog", trName: "🇵🇭 Tagalogca" },
+      { code: "sw", name: "🇰🇪 Kiswahili", trName: "🇰🇪 Svahili" },
+      { code: "af", name: "🇿🇦 Afrikaans", trName: "🇿🇦 Afrikanca" },
+      { code: "am", name: "🇪🇹 አማርኛ", trName: "🇪🇹 Amharca" },
+      { code: "eu", name: "🌐 Euskara", trName: "🌐 Baskça" },
+      { code: "be", name: "🇧🇾 Беларуская", trName: "🇧🇾 Belarusça" },
+      { code: "ca", name: "🌐 Català", trName: "🌐 Katalanca" },
+      { code: "cy", name: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Cymraeg", trName: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Galce" },
+      { code: "eo", name: "🌐 Esperanto", trName: "🌐 Esperanto" },
+      { code: "gl", name: "🌐 Galego", trName: "🌐 Galiçyaca" },
+      { code: "gu", name: "🇮🇳 ગુજરાતી", trName: "🇮🇳 Guceratça" },
+      { code: "ha", name: "🇳🇬 Hausa", trName: "🇳🇬 Hausaca" },
+      { code: "is", name: "🇮🇸 Íslenska", trName: "🇮🇸 İzlandaca" },
+      { code: "ig", name: "🇳🇬 Igbo", trName: "🇳🇬 İgboca" },
+      { code: "ga", name: "🇮🇪 Gaeilge", trName: "🇮🇪 İrlandaca" },
+      { code: "jv", name: "🇮🇩 Basa Jawa", trName: "🇮🇩 Cava Dili" },
+      { code: "kn", name: "🇮🇳 ಕನ್ನಡ", trName: "🇮🇳 Kannadaca" },
+      { code: "kk", name: "🇰🇿 Қазақша", trName: "🇰🇿 Kazakça" },
+      { code: "km", name: "🇰🇭 ខ្មែរ", trName: "🇰🇭 Kmerce" },
+      { code: "ky", name: "🇰🇬 Кыргызча", trName: "🇰🇬 Kırgızca" },
+      { code: "lo", name: "🇱🇦 ລາວ", trName: "🇱🇦 Laoca" },
+      { code: "la", name: "🏛️ Latina", trName: "🏛️ Latince" },
+      { code: "lb", name: "🇱🇺 Lëtzebuergesch", trName: "🇱🇺 Lüksemburgca" },
+      { code: "mg", name: "🇲🇬 Malagasy", trName: "🇲🇬 Malgaşça" },
+      { code: "ml", name: "🇮🇳 മലയാളം", trName: "🇮🇳 Malayalamca" },
+      { code: "mt", name: "🇲🇹 Malti", trName: "🇲🇹 Maltaca" },
+      { code: "mi", name: "🇳🇿 Māori", trName: "🇳🇿 Maorice" },
+      { code: "mr", name: "🇮🇳 मराठी", trName: "🇮🇳 Marathice" },
+      { code: "mn", name: "🇲🇳 Монгол", trName: "🇲🇳 Moğolca" },
+      { code: "my", name: "🇲🇲 မြန်မာ", trName: "🇲🇲 Birmanca" },
+      { code: "ne", name: "🇳🇵 नेपाली", trName: "🇳🇵 Nepalce" },
+      { code: "ps", name: "🇦🇫 پښتو", trName: "🇦🇫 Peştuca" },
+      { code: "pa", name: "🇮🇳 ਪੰਜਾਬੀ", trName: "🇮🇳 Pencapça" },
+      { code: "si", name: "🇱🇰 සිංහල", trName: "🇱🇰 Sinhala Dili" },
+      { code: "so", name: "🇸🇴 Soomaali", trName: "🇸🇴 Somalice" },
+      { code: "su", name: "🇮🇩 Basa Sunda", trName: "🇮🇩 Sundaca" },
+      { code: "tg", name: "🇹🇯 Тоҷикӣ", trName: "🇹🇯 Tacikçe" },
+      { code: "ta", name: "🇮🇳 தமிழ்", trName: "🇮🇳 Tamilce" },
+      { code: "te", name: "🇮🇳 తెలుగు", trName: "🇮🇳 Teluguca" },
+      { code: "tk", name: "🇹🇲 Türkmençe", trName: "🇹🇲 Türkmence" },
+      { code: "uz", name: "🇺🇿 Oʻzbek", trName: "🇺🇿 Özbekçe" },
+      { code: "yi", name: "🌐 ייִדיש", trName: "🌐 Yidiş" },
+      { code: "yo", name: "🇳🇬 Yorùbá", trName: "🇳🇬 Yorubaca" },
+      { code: "zu", name: "🇿🇦 isiZulu", trName: "🇿🇦 Zuluca" }
+    ];
+
+    const UI_I18N = {
+      tr: {
+        pageTitle: "Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi",
+        appTitle: "Altyazı Çevirici",
+        headerSubtitle: "SRT, VTT, ASS/SSA veya SUB → Altyazı",
+        autoOption: "🌐 Otomatik",
+        themeLight: "☀️ Açık",
+        themeDark: "🌙 Koyu",
+        resetBtn: "Sıfırla",
+        dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
+        dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
+        selectFilesBtn: "Dosya Seç",
+        noFileSelected: "Dosya seçilmedi",
+        nFilesSelected: "{n} dosya seçildi",
+        langFilterPlaceholder: "Dil ara...",
+        sourceLangLabel: "Kaynak Dil",
+        targetLangLabel: "Hedef Dil",
+        swapLangsBtn: "⇄ Kaynak ve Hedef Dili Değiştir",
+        formatFpsTitle: "⚙️ Çıktı Formatı ve FPS Ayarları",
+        outputFormatLabel: "Çıktı Formatı",
+        sourceFpsLabel: "Kaynak FPS",
+        targetFpsLabel: "Hedef FPS (Zamanlama)",
+        translateBtn: "Çevir",
+        preparing: "Hazırlanıyor...",
+        footerCopyright: "Altyazı Çevirici — Tüm hakları saklıdır.",
+        toggleInfoOpen: "Site Bilgileri ve Yasal Politikalar ▴",
+        toggleInfoClosed: "Site Bilgileri ve Yasal Politikalar ▾",
+        navGuide: "Rehber",
+        navAbout: "Hakkımızda",
+        navPrivacy: "Gizlilik Politikası",
+        navTerms: "Kullanım Koşulları",
+        navContact: "İletişim",
+        infoCenterTitle: "Site Bilgileri ve Yasal Politikalar",
+        guideHeading: "Altyazı Çeviri ve FPS Senkronizasyon Rehberi",
+        guideDesc: "Altyazı Çevirici, altyazı dosyalarını diller arasında çevirmenize, kaynak ve hedef FPS arasında zamanlamayı ölçeklemenize ve <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong> veya <strong>.sub</strong> formatlarında indirmenize yardımcı olan tarayıcı tabanlı bir araçtır.",
+        guideList: "<li><strong>1. Dosya Seçin:</strong> <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code> veya <code>.sub</code> dosyalarını seçin.</li><li><strong>2. Dil ve FPS Ayarlayın:</strong> Kaynak ve hedef dili seçin; senkron kayması varsa <em>Kaynak FPS</em> ve <em>Hedef FPS</em> değerlerini eşleştirin.</li><li><strong>3. Çevirin ve İndirin:</strong> <strong>Çevir</strong> butonuna basın ve işlem bitince yeşil alandaki <strong>İndir</strong> butonunu kullanın.</li>",
+        aboutHeading: "Hakkımızda",
+        aboutP1: "<strong>Altyazı Çevirici</strong>, içerik üreticileri, dil öğrenenler ve medya arşivleri için geliştirilmiş pratik bir altyazı çeviri ve format/FPS dönüştürme aracıdır.",
+        aboutP2: "Amacımız ağır masaüstü yazılımlara gerek kalmadan doğrudan tarayıcıda temiz, erişilebilir ve güvenilir bir araç sunmaktır.",
+        privacyHeading: "Gizlilik Politikası",
+        privacyP1: "Bu web sitesi kullanıcı gizliliğine saygı duyar. Yüklenen altyazı dosyaları yalnızca çeviri ve format/FPS dönüşümü için işlenir; kalıcı veritabanı olarak satılmaz veya yayınlanmaz.",
+        privacyP2: "Performans ve güvenlik için tarayıcı çerezleri veya yerel depolama kullanılabilir.",
+        termsHeading: "Kullanım Koşulları",
+        termsP1: "Altyazı Çevirici yalnızca metin ve zaman damgası işleme aracı olarak sunulur. Geçerli telif haklarına ve yasalara uymak kullanıcının sorumluluğundadır.",
+        termsP2: "Makine çevirileri deyimlerde veya teknik terimlerde zaman zaman farklılık gösterebilir; kullanım öncesi çıktı dosyalarını kontrol etmeniz önerilir.",
+        contactHeading: "İletişim",
+        contactP1: "Geri bildirim, hata raporu, iş birliği veya yasal talepler için ulaşabilirsiniz:",
+        contactEmailLabel: "E-posta:",
+        contactWebLabel: "Web Sitesi:",
+        alertSelectFile: "Lütfen önce en az bir altyazı dosyası seçin.",
+        readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
+        unsupportedFile: "\"{name}\" desteklenmiyor. Lütfen .srt, .vtt, .ass, .ssa veya .sub dosyası seçin.",
+        noLinesFound: "\"{name}\" içinde çevrilebilir altyazı satırı bulunamadı.",
+        progressText: "{name}: %{pct} ({cur}/{tot}) · {sec} sn",
+        downloadBtn: "⬇ İndir",
+        doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
+        downloadedToDevice: "Kaydedildi (İndirilenler): {name}",
+        errorPrefix: "Çeviri sırasında bir hata oluştu: ",
+        modalTitleAdRequired: "Çeviri İçin Reklam İzleme Şartı",
+        modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
+        watchAdBtnText: "🎬 Reklam İzle ve Çeviriyi Başlat",
+        subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
+        adWatchingMsg: "Reklam yükleniyor ve gösteriliyor... ({s} sn)",
+        adRewardGranted: "Reklam tamamlandı! Çeviri başlatılıyor...",
+        savedToFolder: "Kaydedildi: İndirilenler/Subtitles/{name}",
+        shareReady: "Dosya hazır: {name}",
+        shareCancelled: "Kaydetme/paylaşım iptal edildi: {name}",
+        downloadNotSaved: "İndirilemedi: {msg}",
+        downloadStarted: "İndirme başlatıldı: {name}",
+        downloadFailed: "İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: {name}",
+        closeBtnText: "Kapat",
+        shareDialogTitle: "Altyazıyı kaydet veya paylaş"
+      },
+      en: {
+        pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation Across All Languages",
+        appTitle: "Subtitle Translator",
+        headerSubtitle: "SRT, VTT, ASS/SSA or SUB → Subtitle",
+        autoOption: "🌐 Auto",
+        themeLight: "☀️ Light",
+        themeDark: "🌙 Dark",
+        resetBtn: "Reset",
+        dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
+        dropzoneSub: "Drag and drop files here or choose from device",
+        selectFilesBtn: "Choose Files",
+        noFileSelected: "No file selected",
+        nFilesSelected: "{n} files selected",
+        langFilterPlaceholder: "Search language...",
+        sourceLangLabel: "Source Language",
+        targetLangLabel: "Target Language",
+        swapLangsBtn: "⇄ Swap Source & Target Language",
+        formatFpsTitle: "⚙️ Output Format & FPS Settings",
+        outputFormatLabel: "Output Format",
+        sourceFpsLabel: "Source FPS",
+        targetFpsLabel: "Target FPS (Timing)",
+        translateBtn: "Translate",
+        preparing: "Preparing...",
+        footerCopyright: "Subtitle Translator — All rights reserved.",
+        toggleInfoOpen: "Site Info & Legal Policies ▴",
+        toggleInfoClosed: "Site Info & Legal Policies ▾",
+        navGuide: "Guide",
+        navAbout: "About Us",
+        navPrivacy: "Privacy Policy",
+        navTerms: "Terms of Use",
+        navContact: "Contact",
+        infoCenterTitle: "Site Info & Legal Policies",
+        guideHeading: "Subtitle Translation & FPS Sync Guide",
+        guideDesc: "Subtitle Translator is a browser-based tool that helps you translate subtitle files across languages, scale timestamps between source and target FPS, and download in <strong>.srt</strong>, <strong>.vtt</strong>, <strong>.ass</strong>, <strong>.ssa</strong>, or <strong>.sub</strong> formats.",
+        guideList: "<li><strong>1. Select Files:</strong> Choose <code>.srt</code>, <code>.vtt</code>, <code>.ass</code>, <code>.ssa</code>, or <code>.sub</code> files.</li><li><strong>2. Set Languages &amp; FPS:</strong> Pick source and target languages, and match <em>Source FPS</em> and <em>Target FPS</em> if timing drifts.</li><li><strong>3. Translate &amp; Download:</strong> Click <strong>Translate</strong> and use the <strong>Download</strong> button inside the green box when finished.</li>",
+        aboutHeading: "About Us",
+        aboutP1: "<strong>Subtitle Translator</strong> is a practical subtitle translation and format/FPS conversion tool built for creators, language learners, and media libraries.",
+        aboutP2: "Our goal is to provide a clean, accessible and reliable tool right in your browser without heavy desktop software.",
+        privacyHeading: "Privacy Policy",
+        privacyP1: "This website respects user privacy. Uploaded subtitle files are processed to perform translation and format/FPS conversion and are not sold or published as a permanent database.",
+        privacyP2: "Browser cookies or local storage may be used for performance and security.",
+        termsHeading: "Terms of Use",
+        termsP1: "Subtitle Translator is provided solely as a text and timestamp processing utility. Users are responsible for complying with applicable copyrights and laws.",
+        termsP2: "Machine translations may occasionally vary on idioms or technical terms; reviewing output files before use is recommended.",
+        contactHeading: "Contact",
+        contactP1: "For feedback, bug reports, partnerships, or legal inquiries, reach out via:",
+        contactEmailLabel: "Email:",
+        contactWebLabel: "Website:",
+        alertSelectFile: "Please select at least one subtitle file first.",
+        readingFiles: "Reading files and starting translation...",
+        unsupportedFile: "\"{name}\" is not supported. Please select an .srt, .vtt, .ass, .ssa, or .sub file.",
+        noLinesFound: "No translatable subtitle lines found in \"{name}\".",
+        progressText: "{name}: {pct}% ({cur}/{tot}) · {sec}s",
+        downloadBtn: "⬇ Download",
+        doneText: "Translation complete! ({sec}s) You can download your file below.",
+        downloadedToDevice: "Saved (Downloads): {name}",
+        errorPrefix: "An error occurred during translation: ",
+        modalTitleAdRequired: "Ad Required for Translation",
+        modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
+        watchAdBtnText: "🎬 Watch Ad & Start Translation",
+        subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
+        adWatchingMsg: "Loading and showing ad... ({s}s)",
+        adRewardGranted: "Ad completed! Starting translation...",
+        savedToFolder: "Saved: Downloads/Subtitles/{name}",
+        shareReady: "File ready: {name}",
+        shareCancelled: "Save/share cancelled: {name}",
+        downloadNotSaved: "Could not save: {msg}",
+        downloadStarted: "Download started: {name}",
+        downloadFailed: "Could not start the download; use the Copy button: {name}",
+        closeBtnText: "Close",
+        shareDialogTitle: "Save or share the subtitle"
+      }
+    };
+
+    const sourceLangSelect = document.getElementById("sourceLang");
+    const targetLangSelect = document.getElementById("targetLang");
+    const sourceLangFilter = document.getElementById("sourceLangFilter");
+    const targetLangFilter = document.getElementById("targetLangFilter");
+    const uiLangSelect = document.getElementById("uiLangSelect");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const brandBadge = document.getElementById("brandBadge");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const selectFilesBtn = document.getElementById("selectFilesBtn");
+    const fileStatusText = document.getElementById("fileStatusText");
+    const filePreviewList = document.getElementById("filePreviewList");
+    const formatFpsCollapse = document.getElementById("formatFpsCollapse");
+    const toggleFormatFpsBtn = document.getElementById("toggleFormatFpsBtn");
+    const formatFpsSummary = document.getElementById("formatFpsSummary");
+    const resetBtn = document.getElementById("resetBtn");
+    const swapLangsBtn = document.getElementById("swapLangsBtn");
+    const translateBtn = document.getElementById("translateBtn");
+    const statusBox = document.getElementById("statusBox");
+    const statusText = document.getElementById("statusText");
+    const progressBar = document.getElementById("progressBar");
+    const downloadList = document.getElementById("downloadList");
+    const infoCenterCard = document.getElementById("bilgi-merkezi");
+    const toggleInfoCenterBtn = document.getElementById("toggleInfoCenterBtn");
+    const quotaModal = document.getElementById("quotaModal");
+    const closeQuotaModalBtn = document.getElementById("closeQuotaModalBtn");
+    const watchAdBtn = document.getElementById("watchAdBtn");
+    const adCountdownText = document.getElementById("adCountdownText");
+    const activateSubBtn = document.getElementById("activateSubBtn");
+
+    const translationCache = new Map();
+    let selectedFiles = [];
+    let currentUiLang = "tr";
+    let pendingAdResolver = null;
+    let adTimerInterval = null;
+    let isTranslatingNow = false;
+
+    function hasSupportedSubExt(name) {
+      const lower = String(name || "").toLowerCase();
+      return SUPPORTED_SUB_EXTS.some(ext => lower.endsWith(ext));
+    }
+
+    function decodeBytesBestEffort(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const utf8Text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+      if (!utf8Text.includes("\uFFFD")) {
+        return utf8Text;
+      }
+      try {
+        return new TextDecoder("windows-1254", { fatal: false }).decode(bytes);
+      } catch (_) {
+        return utf8Text;
+      }
+    }
+
+    function isSubscribed() {
+      if (window.AltyaziBridge && typeof window.AltyaziBridge.isSubscribed === "function") {
+        return Boolean(window.AltyaziBridge.isSubscribed());
+      }
+      return false;
+    }
+
+    function setSubscribed(active = true) {
+      if (active) {
+        if (window.AltyaziBridge && typeof window.AltyaziBridge.setSubscribed === "function") {
+          return window.AltyaziBridge.setSubscribed(1);
+        }
+      } else {
+        if (window.AltyaziBridge && typeof window.AltyaziBridge.cancelSubscription === "function") {
+          return window.AltyaziBridge.cancelSubscription();
+        }
+      }
+      return false;
+    }
+
+    function cleanupAdTimer() {
+      if (adTimerInterval) {
+        clearInterval(adTimerInterval);
+        adTimerInterval = null;
+      }
+    }
+
+    function resolvePendingAd(approved) {
+      cleanupAdTimer();
+      quotaModal.classList.remove("open");
+      watchAdBtn.disabled = false;
+      adCountdownText.style.display = "none";
+      const resolver = pendingAdResolver;
+      pendingAdResolver = null;
+      if (typeof resolver === "function") {
+        resolver(Boolean(approved));
+      }
+    }
+
+    function openQuotaModal(forTranslation = false) {
+      document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
+      document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
+      watchAdBtn.textContent = t("watchAdBtnText");
+      activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
+      adCountdownText.style.display = "none";
+      watchAdBtn.disabled = false;
+      quotaModal.dataset.forTranslation = forTranslation ? "1" : "0";
+      quotaModal.classList.add("open");
+    }
+
+    function closeQuotaModal(approved = false) {
+      resolvePendingAd(approved);
+    }
+
+    function requireAdBeforeTranslation() {
+      if (pendingAdResolver) {
+        resolvePendingAd(false);
+      }
+      return new Promise((resolve) => {
+        pendingAdResolver = resolve;
+        openQuotaModal(true);
+      });
+    }
+
+    closeQuotaModalBtn.addEventListener("click", () => closeQuotaModal(false));
+
+    quotaModal.addEventListener("click", (e) => {
+      if (e.target === quotaModal) closeQuotaModal(false);
+    });
+
+    watchAdBtn.addEventListener("click", async () => {
+      cleanupAdTimer();
+      watchAdBtn.disabled = true;
+      adCountdownText.style.display = "block";
+
+      if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
+        try {
+          adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
+          const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
+          if (bridgeRes && bridgeRes.ok) {
+            adCountdownText.textContent = t("adRewardGranted");
+            setTimeout(() => closeQuotaModal(Boolean(bridgeRes.rewarded)), 350);
+            return;
+          }
+          if (bridgeRes && bridgeRes.reason) {
+            adCountdownText.textContent = "AdMob: " + bridgeRes.reason;
+          }
+        } catch (_) {}
+      }
+
+      let sec = 5;
+      const baseMsg = adCountdownText.textContent && adCountdownText.textContent.startsWith("AdMob:")
+        ? adCountdownText.textContent + " · "
+        : "";
+      adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
+
+      adTimerInterval = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
+        } else {
+          cleanupAdTimer();
+          adCountdownText.textContent = t("adRewardGranted");
+          setTimeout(() => {
+            closeQuotaModal(true);
+          }, 400);
+        }
+      }, 1000);
+    });
+
+    activateSubBtn.addEventListener("click", () => {
+      setSubscribed(true);
+      closeQuotaModal(true);
+    });
+
+    function resolveUiLang(selected) {
+      if (selected === "auto") {
+        const nav = (navigator.language || "tr").toLowerCase().split("-")[0];
+        return UI_I18N[nav] ? nav : "en";
+      }
+      return UI_I18N[selected] ? selected : "tr";
+    }
+
+    function t(key, vars = {}) {
+      const dict = UI_I18N[currentUiLang] || UI_I18N.tr;
+      let str = dict[key] !== undefined ? dict[key] : (UI_I18N.tr[key] || "");
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replaceAll(`{${k}}`, String(v));
+      });
+      return str;
+    }
+
+    function getLangDisplayName(langObj) {
+      if (currentUiLang === "tr") {
+        return langObj.trName || langObj.name;
+      }
+      return langObj.name;
+    }
+
+    function stripEmojiPrefix(label) {
+      return String(label || "")
+        .replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, "")
+        .replace(/^[^\p{L}\p{N}]+\s*/u, "")
+        .trim();
+    }
+
+    function buildLanguageOptions(selectEl, filterText, allowAuto, keepValue) {
+      const query = String(filterText || "").trim().toLowerCase();
+      const seen = new Set();
+      const pinned = [];
+      const regular = [];
+
+      LANGUAGES.forEach(lang => {
+        if (seen.has(lang.code)) return;
+        seen.add(lang.code);
+        if (!allowAuto && lang.code === "auto") return;
+        const item = { value: lang.code, label: getLangDisplayName(lang) };
+        if (lang.code === "auto") {
+          pinned.push(item);
+        } else {
+          regular.push(item);
+        }
+      });
+
+      regular.sort((a, b) =>
+        stripEmojiPrefix(a.label).localeCompare(stripEmojiPrefix(b.label), currentUiLang || "tr", { sensitivity: "base" })
+      );
+
+      const items = [...pinned, ...regular];
+      const filtered = query
+        ? items.filter(it => it.label.toLowerCase().includes(query) || it.value.toLowerCase().includes(query))
+        : items;
+
+      const listToRender = filtered.length ? filtered : items;
+      selectEl.innerHTML = "";
+      listToRender.forEach(it => {
+        const opt = document.createElement("option");
+        opt.value = it.value;
+        opt.textContent = it.label;
+        selectEl.appendChild(opt);
+      });
+
+      if (Array.from(selectEl.options).some(o => o.value === keepValue)) {
+        selectEl.value = keepValue;
+      } else if (selectEl.options.length > 0) {
+        selectEl.selectedIndex = 0;
+      }
+    }
+
+    function populateLanguages() {
+      const prevSrc = sourceLangSelect.value || "auto";
+      const prevTgt = targetLangSelect.value || "tr";
+      buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, prevSrc);
+      buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, prevTgt);
+      updateLanguageHeader();
+    }
+
+    function updateFormatFpsSummary() {
+      const fmt = (document.getElementById("outputFormat").value || "srt").toUpperCase();
+      const sFps = document.getElementById("sourceFps").value;
+      const dFps = document.getElementById("targetFps").value;
+      formatFpsSummary.innerHTML = `${fmt} · ${sFps} →<br>${dFps}`;
+    }
+
+    async function renderFilePreviews() {
+      filePreviewList.innerHTML = "";
+      if (!selectedFiles.length) {
+        fileStatusText.textContent = t("noFileSelected");
+        return;
+      }
+      fileStatusText.textContent = selectedFiles.length === 1
+        ? selectedFiles[0].name
+        : t("nFilesSelected", { n: selectedFiles.length });
+
+      const srcFps = document.getElementById("sourceFps").value;
+      for (const file of selectedFiles) {
+        const row = document.createElement("div");
+        row.className = "file-preview-item";
+
+        const nameEl = document.createElement("span");
+        nameEl.textContent = file.name;
+        nameEl.style.overflow = "hidden";
+        nameEl.style.textOverflow = "ellipsis";
+        nameEl.style.whiteSpace = "nowrap";
+
+        const metaEl = document.createElement("span");
+        metaEl.className = "file-preview-meta";
+        const ext = (file.name.split(".").pop() || "").toUpperCase();
+
+        try {
+          const txt = decodeBytesBestEffort(await file.arrayBuffer());
+          const count = parseSubtitleEntries(txt, file.name, srcFps).length;
+          metaEl.textContent = `${ext} · ${count}`;
+        } catch (_) {
+          metaEl.textContent = ext;
+        }
+
+        row.appendChild(nameEl);
+        row.appendChild(metaEl);
+        filePreviewList.appendChild(row);
+      }
+    }
+
+    function applyThemeButtonLabel() {
+      const isDark = document.body.getAttribute("data-theme") === "dark";
+      themeToggleBtn.textContent = isDark ? t("themeLight") : t("themeDark");
+    }
+
+    function applyUILanguage() {
+      currentUiLang = resolveUiLang(uiLangSelect.value);
+      document.documentElement.lang = currentUiLang;
+      document.title = t("pageTitle");
+
+      const autoOpt = uiLangSelect.querySelector('option[value="auto"]');
+      if (autoOpt) autoOpt.textContent = t("autoOption");
+
+      applyThemeButtonLabel();
+      document.getElementById("appTitle").textContent = t("appTitle");
+      document.getElementById("resetBtn").textContent = t("resetBtn");
+      document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
+      document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
+      watchAdBtn.textContent = t("watchAdBtnText");
+      activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
+      document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
+      document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
+      document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
+      sourceLangFilter.placeholder = t("langFilterPlaceholder");
+      targetLangFilter.placeholder = t("langFilterPlaceholder");
+      document.getElementById("sourceLangLabel").textContent = t("sourceLangLabel");
+      document.getElementById("targetLangLabel").textContent = t("targetLangLabel");
+      document.getElementById("swapLangsBtn").textContent = t("swapLangsBtn");
+      document.getElementById("formatFpsTitle").textContent = t("formatFpsTitle");
+      document.getElementById("outputFormatLabel").textContent = t("outputFormatLabel");
+      document.getElementById("sourceFpsLabel").textContent = t("sourceFpsLabel");
+      document.getElementById("targetFpsLabel").textContent = t("targetFpsLabel");
+      document.getElementById("translateBtn").textContent = t("translateBtn");
+      if (!statusBox.classList.contains("show")) {
+        statusText.textContent = t("preparing");
+      }
+
+      const year = document.getElementById("yearSpan").textContent || "2026";
+      document.getElementById("footerCopyright").innerHTML = `© <span id="yearSpan">${year}</span> ${t("footerCopyright")}`;
+
+      const isInfoOpen = infoCenterCard.classList.contains("open");
+      toggleInfoCenterBtn.textContent = isInfoOpen ? t("toggleInfoOpen") : t("toggleInfoClosed");
+
+      document.getElementById("footGuideLink").textContent = t("navGuide");
+      document.getElementById("footAboutLink").textContent = t("navAbout");
+      document.getElementById("footPrivacyLink").textContent = t("navPrivacy");
+      document.getElementById("footTermsLink").textContent = t("navTerms");
+      document.getElementById("footContactLink").textContent = t("navContact");
+
+      document.getElementById("infoCenterTitle").textContent = t("infoCenterTitle");
+      document.getElementById("tabGuideBtn").textContent = t("navGuide");
+      document.getElementById("tabAboutBtn").textContent = t("navAbout");
+      document.getElementById("tabPrivacyBtn").textContent = t("navPrivacy");
+      document.getElementById("tabTermsBtn").textContent = t("navTerms");
+      document.getElementById("tabContactBtn").textContent = t("navContact");
+
+      document.getElementById("guideHeading").textContent = t("guideHeading");
+      document.getElementById("guideDesc").innerHTML = t("guideDesc");
+      document.getElementById("guideList").innerHTML = t("guideList");
+      document.getElementById("aboutHeading").textContent = t("aboutHeading");
+      document.getElementById("aboutP1").innerHTML = t("aboutP1");
+      document.getElementById("aboutP2").textContent = t("aboutP2");
+      document.getElementById("privacyHeading").textContent = t("privacyHeading");
+      document.getElementById("privacyP1").textContent = t("privacyP1");
+      document.getElementById("privacyP2").textContent = t("privacyP2");
+      document.getElementById("termsHeading").textContent = t("termsHeading");
+      document.getElementById("termsP1").textContent = t("termsP1");
+      document.getElementById("termsP2").textContent = t("termsP2");
+      document.getElementById("contactHeading").textContent = t("contactHeading");
+      document.getElementById("contactP1").textContent = t("contactP1");
+      document.getElementById("contactEmailLabel").textContent = t("contactEmailLabel");
+      document.getElementById("contactWebLabel").textContent = t("contactWebLabel");
+
+      document.querySelectorAll(".download-btn").forEach(btn => {
+        btn.textContent = t("downloadBtn");
+      });
+
+      populateLanguages();
+      updateFormatFpsSummary();
+      renderFilePreviews();
+    }
+
+    function updateLanguageHeader() {
+      const targetCode = targetLangSelect.value || "tr";
+      brandBadge.textContent = targetCode.slice(0, 2).toUpperCase();
+      headerSubtitle.textContent = t("headerSubtitle");
+    }
+
+    function setInfoCenterOpen(isOpen) {
+      infoCenterCard.classList.toggle("open", isOpen);
+      toggleInfoCenterBtn.textContent = isOpen ? t("toggleInfoOpen") : t("toggleInfoClosed");
+    }
+
+    function toggleInfoCenter(defaultTab = "about") {
+      const nextState = !infoCenterCard.classList.contains("open");
+      setInfoCenterOpen(nextState);
+      if (nextState) {
+        openPolicyTab(defaultTab, false, true);
+      }
+    }
+
+    function openPolicyTab(tabName, forceOpen = true, shouldScroll = true) {
+      if (forceOpen) {
+        setInfoCenterOpen(true);
+      }
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".policy-panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+      const activePanel = document.getElementById("panel-" + tabName);
+      if (activePanel) activePanel.classList.add("active");
+
+      if (shouldScroll && infoCenterCard.classList.contains("open")) {
+        setTimeout(() => {
+          infoCenterCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 30);
+      }
+    }
+
+    function resetAll() {
+      isTranslatingNow = false;
+      translateBtn.disabled = false;
+      selectedFiles = [];
+      fileInput.value = "";
+      sourceLangFilter.value = "";
+      targetLangFilter.value = "";
+      document.getElementById("outputFormat").value = "srt";
+      document.getElementById("sourceFps").value = "23.976";
+      document.getElementById("targetFps").value = "23.976";
+      statusBox.classList.remove("show");
+      statusText.textContent = t("preparing");
+      progressBar.style.width = "0%";
+      downloadList.innerHTML = "";
+      buildLanguageOptions(sourceLangSelect, "", true, "auto");
+      buildLanguageOptions(targetLangSelect, "", false, "tr");
+      updateLanguageHeader();
+      updateFormatFpsSummary();
+      renderFilePreviews();
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.body.setAttribute("data-theme", next);
+      applyThemeButtonLabel();
+    });
+
+    toggleFormatFpsBtn.addEventListener("click", () => {
+      formatFpsCollapse.classList.toggle("open");
+    });
+
+    document.getElementById("outputFormat").addEventListener("change", updateFormatFpsSummary);
+    document.getElementById("sourceFps").addEventListener("change", () => {
+      updateFormatFpsSummary();
+      renderFilePreviews();
+    });
+    document.getElementById("targetFps").addEventListener("change", updateFormatFpsSummary);
+
+    sourceLangFilter.addEventListener("input", () => {
+      buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, sourceLangSelect.value);
+    });
+
+    targetLangFilter.addEventListener("input", () => {
+      buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, targetLangSelect.value);
+      updateLanguageHeader();
+    });
+
+    targetLangSelect.addEventListener("change", updateLanguageHeader);
+
+    selectFilesBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const incoming = Array.from(e.target.files || []);
+      if (incoming.length) {
+        selectedFiles = incoming;
+        renderFilePreviews();
+      }
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      const dropped = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if (dropped.length) {
+        selectedFiles = dropped;
+        renderFilePreviews();
+      }
+    });
+
+    uiLangSelect.addEventListener("change", applyUILanguage);
+
+    swapLangsBtn.addEventListener("click", () => {
+      const currentSrc = sourceLangSelect.value;
+      const currentTgt = targetLangSelect.value;
+      sourceLangFilter.value = "";
+      targetLangFilter.value = "";
+      if (currentSrc === "auto") {
+        const nextTgt = currentTgt === "tr" ? "en" : "tr";
+        buildLanguageOptions(targetLangSelect, "", false, nextTgt);
+      } else {
+        buildLanguageOptions(sourceLangSelect, "", true, currentTgt);
+        buildLanguageOptions(targetLangSelect, "", false, currentSrc);
+      }
+      updateLanguageHeader();
+    });
+
+    resetBtn.addEventListener("click", resetAll);
+
+    function scaleMs(ms, srcFps, dstFps) {
+      const ratio = Number(srcFps) / Number(dstFps);
+      if (!isFinite(ratio) || ratio <= 0) return ms;
+      return Math.max(0, Math.round(ms * ratio));
+    }
+
+    function parseSrtTime(str) {
+      const m = str.trim().match(/(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/);
+      if (!m) return 0;
+      return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(3, "0"));
+    }
+
+    function formatSrtTime(ms) {
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const milli = Math.floor(ms % 1000);
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(milli).padStart(3, "0")}`;
+    }
+
+    function formatVttTime(ms) {
+      return formatSrtTime(ms).replace(",", ".");
+    }
+
+    function formatAssTime(ms) {
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const cs = Math.floor((ms % 1000) / 10);
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+    }
+
+    function parseAssTime(str) {
+      const m = str.trim().match(/(\d+):(\d{2}):(\d{2})\.(\d{1,2})/);
+      if (!m) return 0;
+      return (+m[1]) * 3600000 + (+m[2]) * 60000 + (+m[3]) * 1000 + (+m[4].padEnd(2, "0")) * 10;
+    }
+
+    function parseSubtitleEntries(content, fileName, srcFps) {
+      const lower = fileName.toLowerCase();
+      const entries = [];
+      const cleanText = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+      if (lower.endsWith(".ass") || lower.endsWith(".ssa")) {
+        const lines = cleanText.split("\n");
+        for (const line of lines) {
+          if (line.startsWith("Dialogue:")) {
+            const payload = line.slice(9).replace(/^\s*Marked=\d+\s*,\s*/i, "");
+            const parts = payload.split(",");
+            if (parts.length >= 10) {
+              const startMs = parseAssTime(parts[1]);
+              const endMs = parseAssTime(parts[2]);
+              const rawText = parts.slice(9).join(",").replace(/\{[^}]*\}/g, "").replace(/\\N/g, "\n").trim();
+              if (rawText) {
+                entries.push({ startMs, endMs, text: rawText });
+              }
+            }
+          }
+        }
+        return entries;
+      }
+
+      if (lower.endsWith(".sub")) {
+        const fps = Number(srcFps) || 23.976;
+        const lines = cleanText.split("\n");
+        for (const line of lines) {
+          const m = line.trim().match(/^\{(\d+)\}\{(\d+)\}(.+)$/);
+          if (m) {
+            const startMs = Math.round(((+m[1]) / fps) * 1000);
+            const endMs = Math.round(((+m[2]) / fps) * 1000);
+            const rawText = m[3].replace(/\|/g, "\n").trim();
+            if (rawText) {
+              entries.push({ startMs, endMs, text: rawText });
+            }
+          }
+        }
+        return entries;
+      }
+
+      const blocks = cleanText.split(/\n\s*\n/);
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trimEnd()).filter(l => l.trim() !== "");
+        if (!lines.length || lines[0].startsWith("WEBVTT") || lines[0].startsWith("NOTE")) continue;
+
+        let timeLineIdx = lines.findIndex(l => l.includes("-->"));
+        if (timeLineIdx === -1) continue;
+
+        const timeMatch = lines[timeLineIdx].match(/(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})/);
+        if (!timeMatch) continue;
+
+        const startMs = parseSrtTime(timeMatch[1]);
+        const endMs = parseSrtTime(timeMatch[2]);
+        const text = lines.slice(timeLineIdx + 1).join("\n").replace(/<[^>]+>/g, "").trim();
+        if (text) {
+          entries.push({ startMs, endMs, text });
+        }
+      }
+
+      return entries;
+    }
+
+    function buildSubtitleOutput(entries, outFormat, srcFps, dstFps) {
+      const scaled = entries.map(e => ({
+        startMs: scaleMs(e.startMs, srcFps, dstFps),
+        endMs: scaleMs(e.endMs, srcFps, dstFps),
+        text: e.translatedText || e.text
+      }));
+
+      if (outFormat === "vtt") {
+        const body = scaled.map(e => `${formatVttTime(e.startMs)} --> ${formatVttTime(e.endMs)}\n${e.text}`).join("\n\n");
+        return `WEBVTT\n\n${body}\n`;
+      }
+
+      if (outFormat === "ass") {
+        const header = [
+          "[Script Info]",
+          "ScriptType: v4.00+",
+          "Collisions: Normal",
+          "WrapStyle: 0",
+          "",
+          "[V4+ Styles]",
+          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+          "Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1",
+          "",
+          "[Events]",
+          "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        ].join("\n");
+
+        const events = scaled.map(e => {
+          const assText = e.text.replace(/\n/g, "\\N");
+          return `Dialogue: 0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0,0,0,,${assText}`;
+        }).join("\n");
+
+        return `${header}\n${events}\n`;
+      }
+
+      if (outFormat === "ssa") {
+        const header = [
+          "[Script Info]",
+          "ScriptType: v4.00",
+          "Collisions: Normal",
+          "",
+          "[V4 Styles]",
+          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding",
+          "Style: Default,Arial,20,16777215,65535,65535,-2147483648,0,0,1,2,1,2,10,10,18,0,1",
+          "",
+          "[Events]",
+          "Format: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        ].join("\n");
+
+        const events = scaled.map(e => {
+          const ssaText = e.text.replace(/\n/g, "\\N");
+          return `Dialogue: Marked=0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0000,0000,0000,,${ssaText}`;
+        }).join("\n");
+
+        return `${header}\n${events}\n`;
+      }
+
+      if (outFormat === "sub") {
+        const fps = Number(dstFps) || 23.976;
+        return scaled.map(e => {
+          const fStart = Math.round((e.startMs / 1000) * fps);
+          const fEnd = Math.round((e.endMs / 1000) * fps);
+          const subText = e.text.replace(/\n/g, "|");
+          return `{${fStart}}{${fEnd}}${subText}`;
+        }).join("\n") + "\n";
+      }
+
+      return scaled.map((e, idx) => `${idx + 1}\n${formatSrtTime(e.startMs)} --> ${formatSrtTime(e.endMs)}\n${e.text}`).join("\n\n") + "\n";
+    }
+
+    function flattenEntryText(text) {
+      return String(text || "")
+        .replace(/\s*\n+\s*/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
+    function cleanTranslatedSubtitle(text, tl) {
+      let out = String(text || "")
+        .replace(/[\u200B-\u200F\uFEFF]/g, "")
+        .replace(/\s+([,.;:!?…])/g, "$1")
+        .replace(/([([{«“])\s+/g, "$1")
+        .replace(/\s+([)\]}»”])/g, "$1")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+
+      const langBase = String(tl || "").toLowerCase().split("-")[0];
+      const rtlLangs = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
+
+      if (out && !rtlLangs.has(langBase) && !/^[a-zçğıöşüà-öø-ÿа-яёіїєґ]/u.test(out)) {
+        out = out.charAt(0).toLocaleUpperCase(langBase || undefined) + out.slice(1);
+      }
+
+      return out;
+    }
+
+    let lastTranslationNetworkError = "";
+
+    async function fetchWithTimeout(url, timeoutMs = 6500) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, controller ? { signal: controller.signal } : undefined);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function isMyMemoryQuotaMessage(str) {
+      const s = String(str || "").toUpperCase();
+      return s.includes("MYMEMORY WARNING") || s.includes("USED ALL AVAILABLE FREE TRANSLATIONS") || s.includes("USAGELIMITS.PHP");
+    }
+
+    async function tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl) {
+      const url = `https://${host}/translate_a/single?client=${encodeURIComponent(clientParam)}&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetchWithTimeout(url, 6500);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
+        if (joined.trim() && !isMyMemoryQuotaMessage(joined)) {
+          return joined;
+        }
+      }
+      throw new Error("Invalid translation payload");
+    }
+
+    async function translateChunk(text, sl, tl) {
+      if (!text || !text.trim()) return text;
+      if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
+
+      const cacheKey = `${sl}|${tl}|${text}`;
+      if (translationCache.has(cacheKey)) {
+        return translationCache.get(cacheKey);
+      }
+
+      let translated = null;
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3 && translated === null; attempt++) {
+        try {
+          translated = await tryGoogleTranslateEndpoint("translate.googleapis.com", "gtx", text, sl, tl);
+        } catch (err) {
+          lastErr = err;
+          await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
+        }
+      }
+      lastTranslationNetworkError = lastErr && lastErr.message ? lastErr.message : String(lastErr || "");
+
+      if (translated !== null) {
+        translationCache.set(cacheKey, translated);
+        lastTranslationNetworkError = "";
+        return translated;
+      }
+
+      const fallbackSl = sl === "auto" ? "en" : sl;
+      const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
+      try {
+        const fbRes = await fetchWithTimeout(fallbackUrl, 6000);
+        if (fbRes.ok) {
+          const fbData = await fbRes.json();
+          const fbText = fbData && fbData.responseData && fbData.responseData.translatedText
+            ? String(fbData.responseData.translatedText)
+            : "";
+          if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
+            translationCache.set(cacheKey, fbText);
+            lastTranslationNetworkError = "";
+            return fbText;
+          }
+        }
+      } catch (err) {
+        lastTranslationNetworkError = err && err.message ? err.message : String(err);
+      }
+
+      return text;
+    }
+
+    async function translateBatchSlice(slice, sl, tl) {
+      const flattenedSlice = slice.map(item => flattenEntryText(item.text));
+      const joined = flattenedSlice.join("\n");
+
+      let translatedJoined = await translateChunk(joined, sl, tl);
+      let parts = translatedJoined.split(/\r?\n+/);
+
+      if (parts.length !== slice.length) {
+        const joinedPipe = flattenedSlice.join(" ||| ");
+        const translatedPipe = await translateChunk(joinedPipe, sl, tl);
+        const pipeParts = translatedPipe.split(/\s*\|\|\|\s*/);
+        if (pipeParts.length === slice.length) {
+          parts = pipeParts;
+        } else {
+          // Tek batch içinde paralel ama kontrollü çevir (sıralı bekleyip 7 dakika uzamasın)
+          parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
+        }
+      }
+
+      for (let j = 0; j < slice.length; j++) {
+        const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
+        slice[j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
+      }
+    }
+
+    async function translateEntries(entries, sl, tl, onProgress, startTimeMs = performance.now()) {
+      const batchSize = 40;
+      const concurrency = 6;
+      const batches = [];
+
+      for (let i = 0; i < entries.length; i += batchSize) {
+        batches.push(entries.slice(i, i + batchSize));
+      }
+
+      let completedEntries = 0;
+      let nextBatchIdx = 0;
+
+      async function worker() {
+        while (nextBatchIdx < batches.length) {
+          const currentIdx = nextBatchIdx++;
+          const slice = batches[currentIdx];
+          await translateBatchSlice(slice, sl, tl);
+          completedEntries += slice.length;
+          const pct = Math.min(100, Math.round((completedEntries / entries.length) * 100));
+          const sec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
+          onProgress(pct, Math.min(completedEntries, entries.length), entries.length, sec);
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(concurrency, batches.length) }, () => worker());
+      await Promise.all(workers);
+    }
+
+    function textToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode("\uFEFF" + str);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function saveBlobViaAnchor(blob, outFileName) {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = outFileName;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+    }
+
+    // Kaydedilen altyaziyi uygulama icinde tam ekran metin olarak gosterir
+    function showSubtitleText(name, content) {
+      const view = document.createElement("div");
+      view.id = "subtitleViewer";
+      view.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#fff;color:#111;";
+
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #ccc;";
+
+      const title = document.createElement("strong");
+      title.style.cssText = "min-width:0;overflow-wrap:anywhere;font-size:14px;";
+      title.textContent = name;
+
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = t("closeBtnText");
+      close.style.cssText = "padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;";
+      close.addEventListener("click", () => view.remove());
+
+      const body = document.createElement("pre");
+      body.style.cssText = "flex:1;overflow:auto;margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;";
+      body.textContent = content;
+
+      bar.append(title, close);
+      view.append(bar, body);
+      document.body.appendChild(view);
+    }
+
+    async function downloadGeneratedSubtitle(outputContent, outFileName) {
+      statusBox.classList.add("show");
+      const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const base64Data = textToBase64Utf8(outputContent);
+      const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
+      const cap = window.Capacitor;
+
+      // 1) Ozel Android / WebView JavascriptInterface koprusu varsa
+      const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
+      if (androidBridge) {
+        for (const fnName of ["saveFile", "saveSubtitle", "downloadFile", "writeDownload", "saveTextFile"]) {
+          if (typeof androidBridge[fnName] === "function") {
+            try {
+              const callRes = androidBridge[fnName](outFileName, base64Data);
+              if (callRes !== false) {
+                statusText.textContent = t("downloadedToDevice", { name: outFileName });
+                return;
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      // 2) Capacitor uygulamasi: dosyayi onbellege yaz, kaydetme/paylasim penceresini ac
+      const isNative = !!(cap && (typeof cap.isNativePlatform === "function"
+        ? cap.isNativePlatform()
+        : cap.getPlatform && cap.getPlatform() !== "web"));
+
+      if (isNative) {
+        const getPlugin = name => (cap.Plugins && cap.Plugins[name])
+          || (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
+        // Once dogrudan Indirilenler/Subtitles klasorune kaydet
+        const saver = cap.Plugins && cap.Plugins.SaveDownload;
+        if (saver) {
+          try {
+            const saved = await saver.save({ name: outFileName, data: base64Data });
+            statusText.textContent = t("savedToFolder", { name: saved.name });
+            showSubtitleText(saved.name, outputContent);
+            return;
+          } catch (_) {
+            // Kaydedilemezse asagidaki paylasim penceresi acilir
+          }
+        }
+
+        const fsPlugin = getPlugin("Filesystem");
+        const sharePlugin = getPlugin("Share");
+
+        try {
+          const written = await fsPlugin.writeFile({
+            path: outFileName,
+            data: base64Data,
+            directory: "CACHE"
+          });
+          await sharePlugin.share({
+            title: outFileName,
+            files: [written.uri],
+            dialogTitle: t("shareDialogTitle")
+          });
+          statusText.textContent = t("shareReady", { name: outFileName });
+        } catch (err) {
+          const msg = (err && err.message) || String(err);
+          statusText.textContent = /cancel/i.test(msg)
+            ? t("shareCancelled", { name: outFileName })
+            : t("downloadNotSaved", { msg });
+        }
+        return;
+      }
+
+      // 3) Normal tarayici: tek bir Blob indirmesi
+      try {
+        saveBlobViaAnchor(blob, outFileName);
+        statusText.textContent = t("downloadStarted", { name: outFileName });
+      } catch (_) {
+        statusText.textContent = t("downloadFailed", { name: outFileName });
+      }
+    }
+
+    translateBtn.addEventListener("click", async () => {
+      if (isTranslatingNow) return;
+
+      if (!selectedFiles.length) {
+        alert(t("alertSelectFile"));
+        return;
+      }
+
+      isTranslatingNow = true;
+      translateBtn.disabled = true;
+
+      try {
+        const adApproved = await requireAdBeforeTranslation();
+        if (!adApproved) {
+          return;
+        }
+
+        const startTimeMs = performance.now();
+        const sl = sourceLangSelect.value;
+        const tl = targetLangSelect.value;
+        const outFormat = document.getElementById("outputFormat").value;
+        const srcFps = document.getElementById("sourceFps").value;
+        const dstFps = document.getElementById("targetFps").value;
+
+        statusBox.classList.add("show");
+        downloadList.innerHTML = "";
+        progressBar.style.width = "5%";
+        statusText.textContent = t("readingFiles");
+
+        for (const file of selectedFiles) {
+          if (!hasSupportedSubExt(file.name)) {
+            statusText.textContent = t("unsupportedFile", { name: file.name });
+            continue;
+          }
+
+          const rawText = decodeBytesBestEffort(await file.arrayBuffer());
+          const entries = parseSubtitleEntries(rawText, file.name, srcFps);
+
+          if (!entries.length) {
+            statusText.textContent = t("noLinesFound", { name: file.name });
+            continue;
+          }
+
+          await translateEntries(entries, sl, tl, (pct, cur, tot, sec) => {
+            progressBar.style.width = `${pct}%`;
+            statusText.textContent = t("progressText", { name: file.name, pct, cur, tot, sec });
+          }, startTimeMs);
+
+          const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          const outFileName = `${baseName}.${tl}.${outFormat}`;
+
+          const changedLines = entries.filter(e =>
+            flattenEntryText(e.translatedText || e.text).toLowerCase() !== flattenEntryText(e.text).toLowerCase()
+          ).length;
+
+          const row = document.createElement("div");
+          row.className = "download-item";
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "download-file-label";
+          labelSpan.title = outFileName;
+          labelSpan.textContent = `${outFileName} (${changedLines}/${entries.length} satır)`;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-sub-btn";
+          copyBtn.textContent = "Kopyala";
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "download-btn";
+          dlBtn.textContent = t("downloadBtn");
+          dlBtn.addEventListener("click", () => {
+            downloadGeneratedSubtitle(outputContent, outFileName);
+          });
+
+          const previewArea = document.createElement("textarea");
+          previewArea.className = "result-preview-box";
+          previewArea.readOnly = true;
+          previewArea.value = outputContent;
+
+          copyBtn.addEventListener("click", async () => {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(outputContent);
+              } else {
+                previewArea.select();
+                document.execCommand("copy");
+              }
+              copyBtn.textContent = "Kopyalandı ✓";
+              setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
+            } catch (_) {
+              previewArea.select();
+              document.execCommand("copy");
+              copyBtn.textContent = "Kopyalandı ✓";
+              setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
+            }
+          });
+
+          row.appendChild(labelSpan);
+          row.appendChild(copyBtn);
+          row.appendChild(dlBtn);
+          downloadList.appendChild(row);
+          downloadList.appendChild(previewArea);
+        }
+
+        progressBar.style.width = "100%";
+        if (downloadList.children.length > 0) {
+          const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
+          if (lastTranslationNetworkError) {
+            statusText.textContent = `Çeviri servisine ulaşılamadı (${lastTranslationNetworkError}). İnternet/DNS veya WebView ağ iznini kontrol et.`;
+          } else {
+            statusText.textContent = t("doneText", { sec: elapsedSec });
+          }
+        }
+      } catch (err) {
+        statusBox.classList.add("show");
+        statusText.textContent = t("errorPrefix") + (err && err.message ? err.message : err);
+      } finally {
+        isTranslatingNow = false;
+        translateBtn.disabled = false;
+      }
+    });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", async () => {
+        try {
+          const check = await fetch("/sw.js", { method: "HEAD", cache: "no-store" });
+          if (check.ok) {
+            await navigator.serviceWorker.register("/sw.js");
+          }
+        } catch (_) {}
+      });
+    }
+
+    applyUILanguage();
+  </script>
+
+  <script>
+  (() => {
+    const SUB_KEY = "altyazi_pro_sub_v1";
+    const PRICE_TRY = 14.99;
+    const ADS = {
+      bannerName: "altyazi_alt_banner",
+      banner: "ca-app-pub-2667841861418452/4791231904",
+      rewardedInterstitialName: "ek_hak_odullu",
+      rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
+    };
+
+    function admobPlugin() {
+      const cap = window.Capacitor;
+      if (cap) {
+        if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
+        if (typeof cap.registerPlugin === "function") {
+          try {
+            const p = cap.registerPlugin("AdMob");
+            if (p) return p;
+          } catch (_) {}
+        }
+      }
+      if (window.AdMob) return window.AdMob;
+      return null;
+    }
+
+    function isSubscribed() {
+      try {
+        const raw = localStorage.getItem(SUB_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function setSubscribed(months = 1) {
+      const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
+      localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt }));
+      window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
+        detail: { subscribed: true, priceTry: PRICE_TRY, expiresAt }
+      }));
+      hideBanner();
+      return true;
+    }
+
+    function cancelSubscription() {
+      localStorage.removeItem(SUB_KEY);
+      window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
+        detail: { subscribed: false, priceTry: PRICE_TRY }
+      }));
+      return true;
+    }
+
+    async function initAds() {
+      const plugin = admobPlugin();
+      if (!plugin) {
+        return { ok: false, reason: "plugin_unavailable" };
+      }
+      try {
+        if (typeof plugin.initialize === "function") {
+          await plugin.initialize({
+            initializeForTesting: false
+          });
+        }
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    async function hideBanner() {
+      const plugin = admobPlugin();
+      if (!plugin || typeof plugin.hideBanner !== "function") {
+        return { ok: false, reason: "plugin_unavailable" };
+      }
+      try {
+        await plugin.hideBanner();
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    async function showRewardedInterstitial() {
+      const plugin = admobPlugin();
+      if (!plugin) {
+        return { ok: false, rewarded: false, reason: "plugin_unavailable" };
+      }
+      try {
+        if (typeof plugin.initialize === "function") {
+          await plugin.initialize({ initializeForTesting: false });
+        }
+
+        if (typeof plugin.prepareRewardInterstitialAd === "function" && typeof plugin.showRewardInterstitialAd === "function") {
+          await plugin.prepareRewardInterstitialAd({
+            adId: ADS.rewardedInterstitial,
+            isTesting: false
+          });
+          const res = await plugin.showRewardInterstitialAd();
+          return { ok: true, rewarded: true, raw: res || null };
+        }
+
+        if (typeof plugin.prepareRewardAd === "function" && typeof plugin.showRewardAd === "function") {
+          await plugin.prepareRewardAd({
+            adId: ADS.rewardedInterstitial,
+            isTesting: false
+          });
+          const res = await plugin.showRewardAd();
+          return { ok: true, rewarded: true, raw: res || null };
+        }
+
+        if (typeof plugin.prepareInterstitial === "function" && typeof plugin.showInterstitial === "function") {
+          await plugin.prepareInterstitial({
+            adId: ADS.rewardedInterstitial,
+            isTesting: false
+          });
+          const res = await plugin.showInterstitial();
+          return { ok: true, rewarded: true, raw: res || null };
+        }
+
+        return { ok: false, rewarded: false, reason: "no_reward_or_interstitial_method" };
+      } catch (e) {
+        return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
+      }
+    }
+
+    window.AltyaziBridge = {
+      priceTry: PRICE_TRY,
+      ads: ADS,
+      isSubscribed,
+      setSubscribed,
+      cancelSubscription,
+      initAds,
+      hideBanner,
+      showRewardedInterstitial
+    };
+
+    window.addEventListener("load", () => {
+      initAds();
+    });
+  })();
+  </script>
 </body>
 </html>
