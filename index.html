@@ -1362,9 +1362,6 @@
     }
 
     function requireAdBeforeTranslation() {
-      if (isSubscribed()) {
-        return Promise.resolve(true);
-      }
       if (pendingAdResolver) {
         resolvePendingAd(false);
       }
@@ -2231,7 +2228,6 @@
     }
 
     async function showRewardedInterstitial() {
-      if (isSubscribed()) return { ok: true, rewarded: true, bypassedForPro: true };
       const plugin = admobPlugin();
       if (!plugin) {
         return { ok: false, rewarded: false, reason: "plugin_unavailable" };
@@ -2246,7 +2242,7 @@
             adId: ADS.rewardedInterstitial,
             isTesting: false
           });
-          const res = await plugin.showRewardedInterstitialAd();
+          const res = await plugin.showRewardInterstitialAd();
           return { ok: true, rewarded: true, raw: res || null };
         }
 
