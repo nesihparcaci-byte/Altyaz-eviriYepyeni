@@ -2,10 +2,9 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi</title>
   <meta name="description" content="Translate SRT, VTT, ASS/SSA and SUB subtitle files across all languages, sync FPS timing, and download in your preferred format." />
-  <link rel="manifest" href="/manifest.json" />
   <style>
     :root {
       --bg-grad: linear-gradient(90deg, #dcfce7 0%, #fef9c3 16%, #f8fafc 32%, #f8fafc 68%, #fef9c3 84%, #dcfce7 100%);
@@ -22,8 +21,8 @@
       --teal: #0d9488;
       --orange: #ea580c;
       --success: #16a34a;
-      --radius: 20px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
     body[data-theme="dark"] {
@@ -33,95 +32,88 @@
       --soft-blue: #172554;
       --soft-drop: #0c4a6e;
       --input-bg: #0f172a;
-      --border: rgba(148, 163, 184, 0.24);
+      --border: rgba(148, 163, 184, 0.28);
       --text: #f8fafc;
-      --muted: #cbd5e1;
+      --muted: #94a3b8;
       --accent: #3b82f6;
       --sky: #22d3ee;
       --teal: #2dd4bf;
       --orange: #fb923c;
       --success: #22c55e;
-      --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg-grad);
       color: var(--text);
       line-height: 1.5;
-      padding: 14px 12px 48px;
+      padding: 16px 14px 56px;
       min-height: 100vh;
     }
 
     .container {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
+      width: 100%;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 16px;
+      padding: 20px 18px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
 
-    .header-card-inner {
+    /* ===== HEADER ===== */
+    .header-card {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
+      gap: 14px;
     }
 
     .brand-row {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 10px;
-      margin-bottom: 14px;
       width: 100%;
     }
 
     .badge-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
       background: linear-gradient(135deg, #0ea5a4 0%, #7c8a6e 52%, #e67e22 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
-      color: #ffffff;
+      font-size: 17px;
+      color: #fff;
       flex-shrink: 0;
     }
 
     h1 {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       line-height: 1.25;
       color: var(--text);
-      text-align: center;
     }
 
     .subtitle {
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
       font-weight: 500;
-      text-align: center;
     }
 
     .toolbar-row {
@@ -130,13 +122,13 @@
       justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
       width: 100%;
     }
 
+    /* ===== BUTTONS ===== */
     .btn {
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 10px 16px;
       font-size: 14px;
       font-weight: 700;
@@ -145,95 +137,91 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       min-height: 44px;
       background: var(--soft-blue);
       color: var(--text);
+      text-align: center;
+      white-space: nowrap;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-soft {
       background: var(--soft-blue);
       border-color: #dbeafe;
-      color: var(--text);
     }
-
     body[data-theme="dark"] .btn-soft {
-      border-color: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.25);
     }
 
     .ui-lang-select {
-      width: auto;
-      min-width: 145px;
+      min-width: 148px;
       min-height: 44px;
-      padding: 9px 14px;
+      padding: 9px 12px;
       font-size: 14px;
       font-weight: 700;
-      border-radius: 13px;
+      border-radius: 12px;
       background: var(--soft-blue);
       color: var(--text);
       border: 1px solid #dbeafe;
       cursor: pointer;
       text-align: center;
     }
+    body[data-theme="dark"] .ui-lang-select {
+      border-color: rgba(148, 163, 184, 0.25);
+    }
 
     .btn-primary {
       width: 100%;
       padding: 15px 20px;
-      min-height: 52px;
+      min-height: 54px;
       font-size: 16.5px;
       font-weight: 800;
-      color: #ffffff;
+      color: #fff;
       border: none;
-      border-radius: 15px;
+      border-radius: 14px;
       background: linear-gradient(90deg, #06b6d4 0%, #2563eb 52%, #3b82f6 100%);
-      margin-top: 12px;
+      margin-top: 14px;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
+    /* ===== DROPZONE ===== */
     .dropzone {
       border: 2px dashed #7dd3fc;
-      border-radius: 17px;
-      padding: 20px 14px;
+      border-radius: 16px;
+      padding: 22px 16px;
       text-align: center;
       background: var(--soft-drop);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       transition: all 0.15s ease;
     }
-
     .dropzone.dragover {
       border-color: var(--accent);
       background: #e0f2fe;
       transform: scale(1.01);
+    }
+    body[data-theme="dark"] .dropzone.dragover {
+      background: #0c4a6e;
     }
 
     .dropzone-title {
       font-size: 15px;
       font-weight: 800;
       margin-bottom: 6px;
-      text-align: center;
       color: var(--text);
     }
-
     .dropzone-sub {
       font-size: 13px;
       color: #2563eb;
-      margin-bottom: 14px;
-      text-align: center;
+      margin-bottom: 16px;
       font-weight: 500;
     }
-
-    body[data-theme="dark"] .dropzone-sub {
-      color: #7dd3fc;
-    }
+    body[data-theme="dark"] .dropzone-sub { color: #7dd3fc; }
 
     .file-row {
       display: flex;
@@ -244,30 +232,37 @@
     }
 
     .file-select-btn {
-      background: #ffffff;
+      background: #fff;
       color: #0284c7;
       border: 1px solid #7dd3fc;
       border-radius: 12px;
-      padding: 10px 16px;
+      padding: 10px 18px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body[data-theme="dark"] .file-select-btn {
+      background: var(--input-bg);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     .file-name {
       font-size: 13.5px;
       color: var(--muted);
-      background: #ffffff;
+      background: #fff;
       border: 1px solid #e2e8f0;
-      padding: 10px 15px;
+      padding: 10px 14px;
       border-radius: 12px;
       word-break: break-all;
       text-align: center;
       font-weight: 600;
+      max-width: 100%;
     }
-
-    body[data-theme="dark"] .file-select-btn,
     body[data-theme="dark"] .file-name {
       background: var(--input-bg);
       color: var(--text);
@@ -275,68 +270,60 @@
     }
 
     .file-preview-list {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       text-align: left;
-      max-height: 200px;
+      max-height: 180px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-
-    .file-preview-list:empty {
-      display: none;
-      margin-top: 0;
-    }
+    .file-preview-list:empty { display: none; margin-top: 0; }
 
     .file-preview-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #ffffff;
+      background: #fff;
       border: 1px solid #bae6fd;
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       font-size: 13px;
       min-height: 42px;
       font-weight: 600;
     }
-
     body[data-theme="dark"] .file-preview-item {
       background: var(--input-bg);
       border-color: var(--border);
     }
-
     .file-preview-meta {
       color: #0284c7;
       font-size: 12px;
       white-space: nowrap;
       font-weight: 700;
     }
+    body[data-theme="dark"] .file-preview-meta { color: #7dd3fc; }
 
+    /* ===== LANGUAGE CARDS ===== */
     .lang-card {
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
-      border-radius: 17px;
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
     }
-
     body[data-theme="dark"] .lang-card {
-      border-color: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.25);
     }
 
     .lang-card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
-
     .lang-card-header label {
       font-size: 14.5px;
       color: var(--text);
@@ -348,14 +335,13 @@
       min-height: 44px;
       padding: 10px 14px;
       font-size: 14px;
-      margin-bottom: 10px;
-      background: #ffffff;
+      margin-bottom: 8px;
+      background: #fff;
       color: var(--text);
       border: 1px solid #dbeafe;
-      border-radius: 13px;
+      border-radius: 12px;
       outline: none;
     }
-
     body[data-theme="dark"] .lang-filter-input {
       background: var(--input-bg);
       border-color: var(--border);
@@ -363,65 +349,72 @@
 
     .lang-list-box {
       width: 100%;
-      height: 118px;
-      background: #ffffff;
+      height: 120px;
+      background: #fff;
       color: var(--text);
       border: 1px solid #dbeafe;
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 6px;
       font-size: 14px;
       outline: none;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
     }
-
     body[data-theme="dark"] .lang-list-box {
       background: var(--input-bg);
       border-color: var(--border);
     }
-
     .lang-list-box option {
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
       margin-bottom: 2px;
       cursor: pointer;
     }
-
     .lang-list-box option:checked {
       background: #dbeafe;
       color: #1e3a8a;
       font-weight: 700;
     }
+    body[data-theme="dark"] .lang-list-box option:checked {
+      background: #1e3a8a;
+      color: #e0f2fe;
+    }
 
     .swap-row {
       display: flex;
       justify-content: center;
-      margin: 4px 0 12px;
+      margin: 6px 0 14px;
     }
-
     .swap-btn {
       background: linear-gradient(90deg, #cffafe 0%, #ffedd5 100%);
       color: var(--text);
       border: 1px solid #fed7aa;
-      border-radius: 13px;
-      padding: 10px 18px;
+      border-radius: 12px;
+      padding: 10px 20px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       box-shadow: 0 3px 10px rgba(234, 88, 12, 0.08);
     }
+    body[data-theme="dark"] .swap-btn {
+      background: linear-gradient(90deg, #0e7490 0%, #9a3412 100%);
+      border-color: #fb923c;
+      color: #fff;
+    }
 
+    /* ===== COLLAPSE ===== */
     .collapse-card {
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
-      border-radius: 17px;
-      margin-bottom: 10px;
+      border-radius: 16px;
+      margin-bottom: 12px;
       overflow: hidden;
     }
-
     body[data-theme="dark"] .collapse-card {
-      border-color: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.25);
     }
 
     .collapse-toggle {
@@ -435,37 +428,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
       min-height: 54px;
       text-align: left;
     }
-
     .collapse-summary {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #2563eb;
       font-weight: 700;
       text-align: right;
-      line-height: 1.3;
+      line-height: 1.35;
+      flex-shrink: 0;
     }
-
-    body[data-theme="dark"] .collapse-summary {
-      color: #60a5fa;
-    }
+    body[data-theme="dark"] .collapse-summary { color: #60a5fa; }
 
     .collapse-body {
       display: none;
-      padding: 0 14px 14px;
+      padding: 0 14px 16px;
     }
+    .collapse-card.open .collapse-body { display: block; }
 
-    .collapse-card.open .collapse-body {
-      display: block;
-    }
-
-    .inner-field {
-      margin-top: 8px;
-    }
-
+    .inner-field { margin-top: 10px; }
     .inner-field label {
       display: block;
       font-size: 13px;
@@ -477,14 +461,14 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
       margin-top: 10px;
     }
 
     select.ctrl-select {
       width: 100%;
       min-height: 44px;
-      background: #ffffff;
+      background: #fff;
       color: var(--text);
       border: 1px solid #dbeafe;
       border-radius: 12px;
@@ -492,47 +476,49 @@
       font-size: 14px;
       outline: none;
     }
-
     body[data-theme="dark"] select.ctrl-select {
       background: var(--input-bg);
       border-color: var(--border);
     }
 
+    /* ===== STATUS / PROGRESS ===== */
     .status-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 15px;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
       font-size: 13.5px;
       display: none;
     }
-
-    .status-box.show {
-      display: block;
+    body[data-theme="dark"] .status-box {
+      border-color: rgba(148, 163, 184, 0.25);
     }
+    .status-box.show { display: block; }
 
     .progress-wrap {
       width: 100%;
-      height: 9px;
+      height: 10px;
       background: #dbeafe;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 10px;
+      margin-top: 12px;
     }
+    body[data-theme="dark"] .progress-wrap { background: #1e3a8a; }
 
     .progress-bar {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #06b6d4, #2563eb);
-      transition: width 0.2s ease;
+      transition: width 0.25s ease;
+      border-radius: 999px;
     }
 
     .download-list {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
     .download-item {
@@ -540,14 +526,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(22, 163, 74, 0.12);
-      border: 1px solid rgba(22, 163, 74, 0.35);
+      background: rgba(22, 163, 74, 0.1);
+      border: 1px solid rgba(22, 163, 74, 0.3);
       color: var(--text);
-      padding: 10px 13px;
+      padding: 12px 14px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
     .download-file-label {
@@ -555,29 +542,17 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 120px;
     }
 
-    .download-btn {
+    .download-actions {
+      display: flex;
+      gap: 8px;
       flex-shrink: 0;
-      background: var(--success);
-      color: #ffffff;
-      border: none;
-      text-decoration: none;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
     }
 
-    .copy-sub-btn {
+    .download-btn, .copy-sub-btn {
       flex-shrink: 0;
-      background: #2563eb;
-      color: #ffffff;
       border: none;
       padding: 8px 12px;
       border-radius: 10px;
@@ -585,16 +560,21 @@
       font-weight: 700;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       cursor: pointer;
+      min-height: 36px;
+      color: #fff;
     }
+    .download-btn { background: var(--success); }
+    .copy-sub-btn { background: #2563eb; }
 
     .result-preview-box {
       width: 100%;
-      min-height: 150px;
-      max-height: 240px;
-      margin-top: 8px;
-      padding: 10px 12px;
+      min-height: 140px;
+      max-height: 220px;
+      margin-top: 6px;
+      padding: 12px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: var(--input-bg);
@@ -604,29 +584,30 @@
       line-height: 1.45;
       resize: vertical;
     }
+    body[data-theme="dark"] .result-preview-box {
+      border-color: var(--border);
+    }
 
+    /* ===== MODAL ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.62);
+      background: rgba(15, 23, 42, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 999;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px 18px;
+      border-radius: 20px;
+      padding: 22px 20px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
       text-align: center;
     }
@@ -637,26 +618,24 @@
       color: var(--text);
       margin-bottom: 8px;
     }
-
     .modal-desc {
       font-size: 13.5px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      line-height: 1.45;
     }
 
     .plan-box {
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
-      border-radius: 15px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
       text-align: left;
     }
-
     body[data-theme="dark"] .plan-box {
-      border-color: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.25);
     }
-
     .plan-row {
       display: flex;
       justify-content: space-between;
@@ -665,39 +644,44 @@
       font-weight: 700;
       color: var(--text);
       margin-bottom: 4px;
+      gap: 8px;
     }
-
     .plan-sub {
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .btn-ad {
       width: 100%;
-      min-height: 48px;
+      min-height: 50px;
       border: none;
-      border-radius: 14px;
+      border-radius: 13px;
       background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
-      color: #ffffff;
+      color: #fff;
       font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
     .btn-sub {
       width: 100%;
-      min-height: 48px;
+      min-height: 50px;
       border: none;
-      border-radius: 14px;
+      border-radius: 13px;
       background: linear-gradient(90deg, #16a34a 0%, #0d9488 100%);
-      color: #ffffff;
+      color: #fff;
       font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
     .btn-close-modal {
       width: 100%;
       min-height: 42px;
@@ -708,21 +692,22 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
+    /* ===== FOOTER & INFO ===== */
     footer {
       text-align: center;
       font-size: 13px;
       color: var(--muted);
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
-    .info-trigger-wrap {
-      margin-top: 10px;
-    }
-
+    .info-trigger-wrap { margin-top: 12px; }
     .info-trigger-btn {
-      background: #ffffff;
+      background: #fff;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -732,57 +717,54 @@
       cursor: pointer;
       min-height: 42px;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-
     body[data-theme="dark"] .info-trigger-btn {
       background: var(--card);
     }
 
     .footer-links {
       margin-top: 12px;
-      line-height: 1.8;
+      line-height: 1.9;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 2px;
     }
-
     .footer-links a {
       color: #2563eb;
       text-decoration: none;
-      margin: 0 5px;
+      margin: 0 4px;
       font-weight: 600;
     }
-
-    body[data-theme="dark"] .footer-links a {
-      color: #60a5fa;
-    }
+    body[data-theme="dark"] .footer-links a { color: #60a5fa; }
 
     h2 {
       font-size: 18px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       color: var(--text);
       text-align: center;
     }
-
     h3 {
       font-size: 15px;
       margin: 12px 0 6px;
       color: var(--text);
     }
-
     p {
       font-size: 13.5px;
       color: var(--muted);
       margin-bottom: 10px;
+      line-height: 1.5;
     }
-
     ul.info-list {
       padding-left: 18px;
       margin-bottom: 10px;
       color: var(--muted);
       font-size: 13.5px;
     }
-
-    ul.info-list li {
-      margin-bottom: 6px;
-    }
+    ul.info-list li { margin-bottom: 6px; }
 
     .tabs-bar {
       display: flex;
@@ -791,7 +773,6 @@
       justify-content: center;
       margin-bottom: 16px;
     }
-
     .tab-btn {
       background: var(--soft-blue);
       color: var(--text);
@@ -802,41 +783,45 @@
       font-weight: 600;
       cursor: pointer;
       min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-
     .tab-btn.active {
       background: #2563eb;
-      color: #ffffff;
+      color: #fff;
       border-color: #2563eb;
       font-weight: 700;
     }
 
-    .policy-panel {
-      display: none;
-    }
-
-    .policy-panel.active {
-      display: block;
-    }
+    .policy-panel { display: none; }
+    .policy-panel.active { display: block; }
 
     .info-center-card {
       display: none;
       margin-top: 14px;
     }
+    .info-center-card.open { display: block; }
 
-    .info-center-card.open {
-      display: block;
+    /* small screens */
+    @media (max-width: 420px) {
+      body { padding: 12px 10px 48px; }
+      .card { padding: 16px 14px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .download-item { flex-direction: column; align-items: stretch; }
+      .download-actions { width: 100%; }
+      .download-btn, .copy-sub-btn { flex: 1; }
     }
   </style>
 </head>
 <body data-theme="light">
   <div class="container">
-    <header class="card header-card-inner">
+    <header class="card header-card">
       <div class="brand-row">
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v16</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v17</div>
         </div>
       </div>
 
@@ -845,8 +830,8 @@
         <select id="uiLangSelect" class="ui-lang-select" aria-label="Arayüz Dili">
           <option value="auto">🌐 Otomatik</option>
           <option value="tr" selected>🇹🇷 Türkçe</option>
-          <option value="fr">🇫🇷 Français</option>
           <option value="en">🇬🇧 English</option>
+          <option value="fr">🇫🇷 Français</option>
           <option value="de">🇩🇪 Deutsch</option>
           <option value="es">🇪🇸 Español</option>
           <option value="it">🇮🇹 Italiano</option>
@@ -855,7 +840,7 @@
         </select>
       </div>
 
-      <div class="toolbar-row" style="margin-bottom:0;">
+      <div class="toolbar-row">
         <button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
       </div>
     </header>
@@ -908,7 +893,6 @@
               <option value="sub">MicroDVD SUB (.sub)</option>
             </select>
           </div>
-
           <div class="grid-2">
             <div class="inner-field">
               <label for="sourceFps" id="sourceFpsLabel">Kaynak FPS</label>
@@ -923,7 +907,6 @@
                 <option value="60">60.000 FPS</option>
               </select>
             </div>
-
             <div class="inner-field">
               <label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
               <select id="targetFps" class="ctrl-select">
@@ -955,27 +938,27 @@
     <footer>
       <div id="footerCopyright">© <span id="yearSpan">2026</span> Altyazı Çevirici — Tüm hakları saklıdır.</div>
       <div class="info-trigger-wrap">
-        <button type="button" class="info-trigger-btn" id="toggleInfoCenterBtn" onclick="toggleInfoCenter('about')">
+        <button type="button" class="info-trigger-btn" id="toggleInfoCenterBtn">
           Site Bilgileri ve Yasal Politikalar ▾
         </button>
       </div>
       <div class="footer-links">
-        <a href="#bilgi-merkezi" id="footGuideLink" onclick="openPolicyTab('guide', true)">Rehber</a> ·
-        <a href="#bilgi-merkezi" id="footAboutLink" onclick="openPolicyTab('about', true)">Hakkımızda</a> ·
-        <a href="#bilgi-merkezi" id="footPrivacyLink" onclick="openPolicyTab('privacy', true)">Gizlilik Politikası</a> ·
-        <a href="#bilgi-merkezi" id="footTermsLink" onclick="openPolicyTab('terms', true)">Kullanım Koşulları</a> ·
-        <a href="#bilgi-merkezi" id="footContactLink" onclick="openPolicyTab('contact', true)">İletişim</a>
+        <a href="#bilgi-merkezi" id="footGuideLink">Rehber</a> ·
+        <a href="#bilgi-merkezi" id="footAboutLink">Hakkımızda</a> ·
+        <a href="#bilgi-merkezi" id="footPrivacyLink">Gizlilik Politikası</a> ·
+        <a href="#bilgi-merkezi" id="footTermsLink">Kullanım Koşulları</a> ·
+        <a href="#bilgi-merkezi" id="footContactLink">İletişim</a>
       </div>
     </footer>
 
     <section class="card info-center-card" id="bilgi-merkezi">
       <h2 id="infoCenterTitle">Site Bilgileri ve Yasal Politikalar</h2>
       <div class="tabs-bar" role="tablist">
-        <button type="button" class="tab-btn" data-tab="guide" id="tabGuideBtn" onclick="openPolicyTab('guide', false, false)">Rehber</button>
-        <button type="button" class="tab-btn active" data-tab="about" id="tabAboutBtn" onclick="openPolicyTab('about', false, false)">Hakkımızda</button>
-        <button type="button" class="tab-btn" data-tab="privacy" id="tabPrivacyBtn" onclick="openPolicyTab('privacy', false, false)">Gizlilik Politikası</button>
-        <button type="button" class="tab-btn" data-tab="terms" id="tabTermsBtn" onclick="openPolicyTab('terms', false, false)">Kullanım Koşulları</button>
-        <button type="button" class="tab-btn" data-tab="contact" id="tabContactBtn" onclick="openPolicyTab('contact', false, false)">İletişim</button>
+        <button type="button" class="tab-btn" data-tab="guide" id="tabGuideBtn">Rehber</button>
+        <button type="button" class="tab-btn active" data-tab="about" id="tabAboutBtn">Hakkımızda</button>
+        <button type="button" class="tab-btn" data-tab="privacy" id="tabPrivacyBtn">Gizlilik Politikası</button>
+        <button type="button" class="tab-btn" data-tab="terms" id="tabTermsBtn">Kullanım Koşulları</button>
+        <button type="button" class="tab-btn" data-tab="contact" id="tabContactBtn">İletişim</button>
       </div>
 
       <div class="policy-panel" id="panel-guide">
@@ -1039,10 +1022,8 @@
       <div class="modal-desc" id="quotaModalDesc">
         Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için aylık aboneliğe geçin.
       </div>
-
       <button type="button" class="btn-ad" id="watchAdBtn">🎬 Reklam İzle ve Çeviriyi Başlat</button>
       <div id="adCountdownText" style="font-size:12.5px;font-weight:700;color:var(--orange);margin-bottom:10px;display:none;"></div>
-
       <div class="plan-box">
         <div class="plan-row">
           <span>⭐ Aylık Sınırsız Abonelik</span>
@@ -1050,7 +1031,6 @@
         </div>
         <div class="plan-sub">Her çeviride reklam beklemeden sınırsız SRT, VTT, ASS/SSA, SUB çeviri ve FPS senkronizasyonu.</div>
       </div>
-
       <button type="button" class="btn-sub" id="activateSubBtn">⭐ Sınırsız Aboneliğe Geç (14,99 TL/ay)</button>
       <button type="button" class="btn-close-modal" id="closeQuotaModalBtn">Kapat</button>
     </div>
@@ -1059,6 +1039,7 @@
   <script>
     const SUPPORTED_SUB_EXTS = [".srt", ".vtt", ".ass", ".ssa", ".sub"];
     const SUBSCRIPTION_PRICE = "14,99 TL";
+    const SUB_KEY = "altyazi_pro_sub_v1";
 
     const LANGUAGES = [
       { code: "auto", name: "🌐 Auto", trName: "🌐 Otomatik" },
@@ -1155,6 +1136,7 @@
       { code: "zu", name: "🇿🇦 isiZulu", trName: "🇿🇦 Zuluca" }
     ];
 
+    // Minimal i18n – full for tr/en, fallback for others
     const UI_I18N = {
       tr: {
         pageTitle: "Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi",
@@ -1210,6 +1192,8 @@
         noLinesFound: "\"{name}\" içinde çevrilebilir altyazı satırı bulunamadı.",
         progressText: "{name}: %{pct} ({cur}/{tot}) · {sec} sn",
         downloadBtn: "⬇ İndir",
+        copyBtn: "Kopyala",
+        copiedBtn: "Kopyalandı ✓",
         doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
         downloadedToDevice: "Kaydedildi (İndirilenler): {name}",
         errorPrefix: "Çeviri sırasında bir hata oluştu: ",
@@ -1219,19 +1203,11 @@
         subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
         adWatchingMsg: "Reklam yükleniyor ve gösteriliyor... ({s} sn)",
         adRewardGranted: "Reklam tamamlandı! Çeviri başlatılıyor...",
-        savedToFolder: "Kaydedildi: İndirilenler/Subtitles/{name}",
-        shareReady: "Dosya hazır: {name}",
-        shareCancelled: "Kaydetme/paylaşım iptal edildi: {name}",
-        downloadNotSaved: "İndirilemedi: {msg}",
-        downloadStarted: "İndirme başlatıldı: {name}",
-        downloadFailed: "İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: {name}",
-        closeBtnText: "Kapat",
-        shareDialogTitle: "Altyazıyı kaydet veya paylaş",
-        notTranslatedWarning: "⚠ {name} — 0/{total} satır çevrilebildi. Çeviri servislerine ulaşılamadı; çıktı kaynak dilde kaldı.",
-        serviceUnreachable: "Çeviri servisine ulaşılamadı ({err}). İnternet/DNS veya WebView ağ iznini kontrol et."
+        networkError: "Çeviri servisine ulaşılamadı ({err}). İnternet bağlantınızı kontrol edin.",
+        closeBtn: "Kapat"
       },
       en: {
-        pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation Across All Languages",
+        pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation",
         appTitle: "Subtitle Translator",
         headerSubtitle: "SRT, VTT, ASS/SSA or SUB → Subtitle",
         autoOption: "🌐 Auto",
@@ -1284,6 +1260,8 @@
         noLinesFound: "No translatable subtitle lines found in \"{name}\".",
         progressText: "{name}: {pct}% ({cur}/{tot}) · {sec}s",
         downloadBtn: "⬇ Download",
+        copyBtn: "Copy",
+        copiedBtn: "Copied ✓",
         doneText: "Translation complete! ({sec}s) You can download your file below.",
         downloadedToDevice: "Saved (Downloads): {name}",
         errorPrefix: "An error occurred during translation: ",
@@ -1293,19 +1271,12 @@
         subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
         adWatchingMsg: "Loading and showing ad... ({s}s)",
         adRewardGranted: "Ad completed! Starting translation...",
-        savedToFolder: "Saved: Downloads/Subtitles/{name}",
-        shareReady: "File ready: {name}",
-        shareCancelled: "Save/share cancelled: {name}",
-        downloadNotSaved: "Could not save: {msg}",
-        downloadStarted: "Download started: {name}",
-        downloadFailed: "Could not start the download; use the Copy button: {name}",
-        closeBtnText: "Close",
-        shareDialogTitle: "Save or share the subtitle",
-        notTranslatedWarning: "⚠ {name} — 0/{total} lines translated. No translation service responded; output kept the source language.",
-        serviceUnreachable: "Translation service unreachable ({err}). Check internet/DNS or WebView network permission."
+        networkError: "Could not reach translation service ({err}). Check your internet connection.",
+        closeBtn: "Close"
       }
     };
 
+    // Elements
     const sourceLangSelect = document.getElementById("sourceLang");
     const targetLangSelect = document.getElementById("targetLang");
     const sourceLangFilter = document.getElementById("sourceLangFilter");
@@ -1343,7 +1314,44 @@
     let pendingAdResolver = null;
     let adTimerInterval = null;
     let isTranslatingNow = false;
+    let lastTranslationNetworkError = "";
 
+    // ===== Subscription (unified localStorage) =====
+    function isSubscribed() {
+      try {
+        if (window.AltyaziBridge && typeof window.AltyaziBridge.isSubscribed === "function") {
+          return Boolean(window.AltyaziBridge.isSubscribed());
+        }
+        const raw = localStorage.getItem(SUB_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function setSubscribed(active = true) {
+      if (window.AltyaziBridge) {
+        if (active && typeof window.AltyaziBridge.setSubscribed === "function") {
+          window.AltyaziBridge.setSubscribed(1);
+          return true;
+        }
+        if (!active && typeof window.AltyaziBridge.cancelSubscription === "function") {
+          window.AltyaziBridge.cancelSubscription();
+          return true;
+        }
+      }
+      if (active) {
+        const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+        localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, expiresAt }));
+      } else {
+        localStorage.removeItem(SUB_KEY);
+      }
+      return true;
+    }
+
+    // ===== Utils =====
     function hasSupportedSubExt(name) {
       const lower = String(name || "").toLowerCase();
       return SUPPORTED_SUB_EXTS.some(ext => lower.endsWith(ext));
@@ -1351,143 +1359,27 @@
 
     function decodeBytesBestEffort(arrayBuffer) {
       const bytes = new Uint8Array(arrayBuffer);
-      const utf8Text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-      if (!utf8Text.includes("\uFFFD")) {
-        return utf8Text;
-      }
-      try {
-        return new TextDecoder("windows-1254", { fatal: false }).decode(bytes);
-      } catch (_) {
-        return utf8Text;
-      }
-    }
-
-    function isSubscribed() {
-      if (window.AltyaziBridge && typeof window.AltyaziBridge.isSubscribed === "function") {
-        return Boolean(window.AltyaziBridge.isSubscribed());
-      }
-      return false;
-    }
-
-    function setSubscribed(active = true) {
-      if (active) {
-        if (window.AltyaziBridge && typeof window.AltyaziBridge.setSubscribed === "function") {
-          return window.AltyaziBridge.setSubscribed(1);
-        }
-      } else {
-        if (window.AltyaziBridge && typeof window.AltyaziBridge.cancelSubscription === "function") {
-          return window.AltyaziBridge.cancelSubscription();
-        }
-      }
-      return false;
-    }
-
-    function cleanupAdTimer() {
-      if (adTimerInterval) {
-        clearInterval(adTimerInterval);
-        adTimerInterval = null;
-      }
-    }
-
-    function resolvePendingAd(approved) {
-      cleanupAdTimer();
-      quotaModal.classList.remove("open");
-      watchAdBtn.disabled = false;
-      adCountdownText.style.display = "none";
-      const resolver = pendingAdResolver;
-      pendingAdResolver = null;
-      if (typeof resolver === "function") {
-        resolver(Boolean(approved));
-      }
-    }
-
-    function openQuotaModal(forTranslation = false) {
-      document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
-      document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
-      watchAdBtn.textContent = t("watchAdBtnText");
-      activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
-      adCountdownText.style.display = "none";
-      watchAdBtn.disabled = false;
-      quotaModal.dataset.forTranslation = forTranslation ? "1" : "0";
-      quotaModal.classList.add("open");
-    }
-
-    function closeQuotaModal(approved = false) {
-      resolvePendingAd(approved);
-    }
-
-    function requireAdBeforeTranslation() {
-      if (pendingAdResolver) {
-        resolvePendingAd(false);
-      }
-      return new Promise((resolve) => {
-        pendingAdResolver = resolve;
-        openQuotaModal(true);
-      });
-    }
-
-    closeQuotaModalBtn.addEventListener("click", () => closeQuotaModal(false));
-
-    quotaModal.addEventListener("click", (e) => {
-      if (e.target === quotaModal) closeQuotaModal(false);
-    });
-
-    watchAdBtn.addEventListener("click", async () => {
-      cleanupAdTimer();
-      watchAdBtn.disabled = true;
-      adCountdownText.style.display = "block";
-
-      if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
+      const tries = ["utf-8", "windows-1254", "iso-8859-1", "windows-1252"];
+      for (const enc of tries) {
         try {
-          adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
-          const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
-          if (bridgeRes && bridgeRes.ok) {
-            adCountdownText.textContent = t("adRewardGranted");
-            setTimeout(() => closeQuotaModal(Boolean(bridgeRes.rewarded)), 350);
-            return;
-          }
-          if (bridgeRes && bridgeRes.reason) {
-            adCountdownText.textContent = "AdMob: " + bridgeRes.reason;
-          }
+          const text = new TextDecoder(enc, { fatal: false }).decode(bytes);
+          if (!text.includes("\uFFFD") || enc === "utf-8") return text;
         } catch (_) {}
       }
-
-      let sec = 5;
-      const baseMsg = adCountdownText.textContent && adCountdownText.textContent.startsWith("AdMob:")
-        ? adCountdownText.textContent + " · "
-        : "";
-      adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
-
-      adTimerInterval = setInterval(() => {
-        sec -= 1;
-        if (sec > 0) {
-          adCountdownText.textContent = baseMsg + t("adWatchingMsg", { s: sec });
-        } else {
-          cleanupAdTimer();
-          adCountdownText.textContent = t("adRewardGranted");
-          setTimeout(() => {
-            closeQuotaModal(true);
-          }, 400);
-        }
-      }, 1000);
-    });
-
-    activateSubBtn.addEventListener("click", () => {
-      setSubscribed(true);
-      closeQuotaModal(true);
-    });
+      return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    }
 
     function resolveUiLang(selected) {
       if (selected === "auto") {
         const nav = (navigator.language || "tr").toLowerCase().split("-")[0];
         return UI_I18N[nav] ? nav : "en";
       }
-      return UI_I18N[selected] ? selected : "tr";
+      return UI_I18N[selected] ? selected : "en";
     }
 
     function t(key, vars = {}) {
-      const dict = UI_I18N[currentUiLang] || UI_I18N.tr;
-      let str = dict[key] !== undefined ? dict[key] : (UI_I18N.tr[key] || "");
+      const dict = UI_I18N[currentUiLang] || UI_I18N.en;
+      let str = dict[key] !== undefined ? dict[key] : (UI_I18N.en[key] || UI_I18N.tr[key] || key);
       Object.entries(vars).forEach(([k, v]) => {
         str = str.replaceAll(`{${k}}`, String(v));
       });
@@ -1495,10 +1387,7 @@
     }
 
     function getLangDisplayName(langObj) {
-      if (currentUiLang === "tr") {
-        return langObj.trName || langObj.name;
-      }
-      return langObj.name;
+      return currentUiLang === "tr" ? (langObj.trName || langObj.name) : langObj.name;
     }
 
     function stripEmojiPrefix(label) {
@@ -1519,11 +1408,8 @@
         seen.add(lang.code);
         if (!allowAuto && lang.code === "auto") return;
         const item = { value: lang.code, label: getLangDisplayName(lang) };
-        if (lang.code === "auto") {
-          pinned.push(item);
-        } else {
-          regular.push(item);
-        }
+        if (lang.code === "auto") pinned.push(item);
+        else regular.push(item);
       });
 
       regular.sort((a, b) =>
@@ -1583,9 +1469,7 @@
 
         const nameEl = document.createElement("span");
         nameEl.textContent = file.name;
-        nameEl.style.overflow = "hidden";
-        nameEl.style.textOverflow = "ellipsis";
-        nameEl.style.whiteSpace = "nowrap";
+        nameEl.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;";
 
         const metaEl = document.createElement("span");
         metaEl.className = "file-preview-meta";
@@ -1625,6 +1509,7 @@
       document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
       watchAdBtn.textContent = t("watchAdBtnText");
       activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
+      closeQuotaModalBtn.textContent = t("closeBtn");
       document.getElementById("dropzoneTitle").textContent = t("dropzoneTitle");
       document.getElementById("dropzoneSub").textContent = t("dropzoneSub");
       document.getElementById("selectFilesBtn").textContent = t("selectFilesBtn");
@@ -1642,7 +1527,7 @@
         statusText.textContent = t("preparing");
       }
 
-      const year = document.getElementById("yearSpan").textContent || "2026";
+      const year = document.getElementById("yearSpan")?.textContent || "2026";
       document.getElementById("footerCopyright").innerHTML = `© <span id="yearSpan">${year}</span> ${t("footerCopyright")}`;
 
       const isInfoOpen = infoCenterCard.classList.contains("open");
@@ -1681,6 +1566,9 @@
       document.querySelectorAll(".download-btn").forEach(btn => {
         btn.textContent = t("downloadBtn");
       });
+      document.querySelectorAll(".copy-sub-btn").forEach(btn => {
+        if (!btn.dataset.copied) btn.textContent = t("copyBtn");
+      });
 
       populateLanguages();
       updateFormatFpsSummary();
@@ -1701,32 +1589,24 @@
     function toggleInfoCenter(defaultTab = "about") {
       const nextState = !infoCenterCard.classList.contains("open");
       setInfoCenterOpen(nextState);
-      if (nextState) {
-        openPolicyTab(defaultTab, false, true);
-      }
+      if (nextState) openPolicyTab(defaultTab, false, true);
     }
 
     function openPolicyTab(tabName, forceOpen = true, shouldScroll = true) {
-      if (forceOpen) {
-        setInfoCenterOpen(true);
-      }
+      if (forceOpen) setInfoCenterOpen(true);
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
-      document.querySelectorAll(".policy-panel").forEach(panel => {
-        panel.classList.remove("active");
-      });
+      document.querySelectorAll(".policy-panel").forEach(panel => panel.classList.remove("active"));
       const activePanel = document.getElementById("panel-" + tabName);
       if (activePanel) activePanel.classList.add("active");
-
       if (shouldScroll && infoCenterCard.classList.contains("open")) {
-        setTimeout(() => {
-          infoCenterCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }, 30);
+        setTimeout(() => infoCenterCard.scrollIntoView({ behavior: "smooth", block: "nearest" }), 30);
       }
     }
 
     function resetAll() {
+      setSubscribed(false);
       isTranslatingNow = false;
       translateBtn.disabled = false;
       selectedFiles = [];
@@ -1747,6 +1627,89 @@
       renderFilePreviews();
     }
 
+    // ===== Ad / Modal =====
+    function cleanupAdTimer() {
+      if (adTimerInterval) {
+        clearInterval(adTimerInterval);
+        adTimerInterval = null;
+      }
+    }
+
+    function resolvePendingAd(approved) {
+      cleanupAdTimer();
+      quotaModal.classList.remove("open");
+      watchAdBtn.disabled = false;
+      adCountdownText.style.display = "none";
+      const resolver = pendingAdResolver;
+      pendingAdResolver = null;
+      if (typeof resolver === "function") resolver(Boolean(approved));
+    }
+
+    function openQuotaModal() {
+      document.getElementById("quotaModalTitle").textContent = t("modalTitleAdRequired");
+      document.getElementById("quotaModalDesc").textContent = t("modalDescAdRequired", { price: SUBSCRIPTION_PRICE });
+      watchAdBtn.textContent = t("watchAdBtnText");
+      activateSubBtn.textContent = t("subCtaText", { price: SUBSCRIPTION_PRICE });
+      closeQuotaModalBtn.textContent = t("closeBtn");
+      adCountdownText.style.display = "none";
+      watchAdBtn.disabled = false;
+      quotaModal.classList.add("open");
+    }
+
+    function requireAdBeforeTranslation() {
+      // FIX: Skip modal if already subscribed
+      if (isSubscribed()) {
+        return Promise.resolve(true);
+      }
+      if (pendingAdResolver) resolvePendingAd(false);
+      return new Promise((resolve) => {
+        pendingAdResolver = resolve;
+        openQuotaModal();
+      });
+    }
+
+    closeQuotaModalBtn.addEventListener("click", () => resolvePendingAd(false));
+    quotaModal.addEventListener("click", (e) => {
+      if (e.target === quotaModal) resolvePendingAd(false);
+    });
+
+    watchAdBtn.addEventListener("click", async () => {
+      cleanupAdTimer();
+      watchAdBtn.disabled = true;
+      adCountdownText.style.display = "block";
+
+      if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
+        try {
+          adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
+          const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
+          if (bridgeRes && bridgeRes.ok) {
+            adCountdownText.textContent = t("adRewardGranted");
+            setTimeout(() => resolvePendingAd(Boolean(bridgeRes.rewarded)), 350);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      let sec = 5;
+      adCountdownText.textContent = t("adWatchingMsg", { s: sec });
+      adTimerInterval = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          adCountdownText.textContent = t("adWatchingMsg", { s: sec });
+        } else {
+          cleanupAdTimer();
+          adCountdownText.textContent = t("adRewardGranted");
+          setTimeout(() => resolvePendingAd(true), 400);
+        }
+      }, 1000);
+    });
+
+    activateSubBtn.addEventListener("click", () => {
+      setSubscribed(true);
+      resolvePendingAd(true);
+    });
+
+    // ===== Event listeners =====
     themeToggleBtn.addEventListener("click", () => {
       const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.body.setAttribute("data-theme", next);
@@ -1767,12 +1730,10 @@
     sourceLangFilter.addEventListener("input", () => {
       buildLanguageOptions(sourceLangSelect, sourceLangFilter.value, true, sourceLangSelect.value);
     });
-
     targetLangFilter.addEventListener("input", () => {
       buildLanguageOptions(targetLangSelect, targetLangFilter.value, false, targetLangSelect.value);
       updateLanguageHeader();
     });
-
     targetLangSelect.addEventListener("change", updateLanguageHeader);
 
     selectFilesBtn.addEventListener("click", () => {
@@ -1794,14 +1755,12 @@
         dropzone.classList.add("dragover");
       });
     });
-
     ["dragleave", "drop"].forEach(evt => {
       dropzone.addEventListener(evt, (e) => {
         e.preventDefault();
         dropzone.classList.remove("dragover");
       });
     });
-
     dropzone.addEventListener("drop", (e) => {
       const dropped = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
       if (dropped.length) {
@@ -1829,6 +1788,17 @@
 
     resetBtn.addEventListener("click", resetAll);
 
+    toggleInfoCenterBtn.addEventListener("click", () => toggleInfoCenter("about"));
+    document.getElementById("footGuideLink").addEventListener("click", (e) => { e.preventDefault(); openPolicyTab("guide", true); });
+    document.getElementById("footAboutLink").addEventListener("click", (e) => { e.preventDefault(); openPolicyTab("about", true); });
+    document.getElementById("footPrivacyLink").addEventListener("click", (e) => { e.preventDefault(); openPolicyTab("privacy", true); });
+    document.getElementById("footTermsLink").addEventListener("click", (e) => { e.preventDefault(); openPolicyTab("terms", true); });
+    document.getElementById("footContactLink").addEventListener("click", (e) => { e.preventDefault(); openPolicyTab("contact", true); });
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => openPolicyTab(btn.dataset.tab, false, false));
+    });
+
+    // ===== Subtitle parsing / building =====
     function scaleMs(ms, srcFps, dstFps) {
       const ratio = Number(srcFps) / Number(dstFps);
       if (!isFinite(ratio) || ratio <= 0) return ms;
@@ -1876,15 +1846,12 @@
         const lines = cleanText.split("\n");
         for (const line of lines) {
           if (line.startsWith("Dialogue:")) {
-            const payload = line.slice(9).replace(/^\s*Marked=\d+\s*,\s*/i, "");
-            const parts = payload.split(",");
+            const parts = line.slice(9).split(",");
             if (parts.length >= 10) {
               const startMs = parseAssTime(parts[1]);
               const endMs = parseAssTime(parts[2]);
               const rawText = parts.slice(9).join(",").replace(/\{[^}]*\}/g, "").replace(/\\N/g, "\n").trim();
-              if (rawText) {
-                entries.push({ startMs, endMs, text: rawText });
-              }
+              if (rawText) entries.push({ startMs, endMs, text: rawText });
             }
           }
         }
@@ -1900,9 +1867,7 @@
             const startMs = Math.round(((+m[1]) / fps) * 1000);
             const endMs = Math.round(((+m[2]) / fps) * 1000);
             const rawText = m[3].replace(/\|/g, "\n").trim();
-            if (rawText) {
-              entries.push({ startMs, endMs, text: rawText });
-            }
+            if (rawText) entries.push({ startMs, endMs, text: rawText });
           }
         }
         return entries;
@@ -1922,11 +1887,8 @@
         const startMs = parseSrtTime(timeMatch[1]);
         const endMs = parseSrtTime(timeMatch[2]);
         const text = lines.slice(timeLineIdx + 1).join("\n").replace(/<[^>]+>/g, "").trim();
-        if (text) {
-          entries.push({ startMs, endMs, text });
-        }
+        if (text) entries.push({ startMs, endMs, text });
       }
-
       return entries;
     }
 
@@ -1944,46 +1906,33 @@
 
       if (outFormat === "ass") {
         const header = [
-          "[Script Info]",
-          "ScriptType: v4.00+",
-          "Collisions: Normal",
-          "WrapStyle: 0",
-          "",
+          "[Script Info]", "ScriptType: v4.00+", "Collisions: Normal", "WrapStyle: 0", "",
           "[V4+ Styles]",
           "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
           "Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1",
-          "",
-          "[Events]",
+          "", "[Events]",
           "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
         ].join("\n");
-
         const events = scaled.map(e => {
           const assText = e.text.replace(/\n/g, "\\N");
           return `Dialogue: 0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0,0,0,,${assText}`;
         }).join("\n");
-
         return `${header}\n${events}\n`;
       }
 
       if (outFormat === "ssa") {
         const header = [
-          "[Script Info]",
-          "ScriptType: v4.00",
-          "Collisions: Normal",
-          "",
+          "[Script Info]", "ScriptType: v4.00", "Collisions: Normal", "",
           "[V4 Styles]",
           "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding",
           "Style: Default,Arial,20,16777215,65535,65535,-2147483648,0,0,1,2,1,2,10,10,18,0,1",
-          "",
-          "[Events]",
+          "", "[Events]",
           "Format: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
         ].join("\n");
-
         const events = scaled.map(e => {
           const ssaText = e.text.replace(/\n/g, "\\N");
           return `Dialogue: Marked=0,${formatAssTime(e.startMs)},${formatAssTime(e.endMs)},Default,,0000,0000,0000,,${ssaText}`;
         }).join("\n");
-
         return `${header}\n${events}\n`;
       }
 
@@ -2001,10 +1950,7 @@
     }
 
     function flattenEntryText(text) {
-      return String(text || "")
-        .replace(/\s*\n+\s*/g, " ")
-        .replace(/\s{2,}/g, " ")
-        .trim();
+      return String(text || "").replace(/\s*\n+\s*/g, " ").replace(/\s{2,}/g, " ").trim();
     }
 
     function cleanTranslatedSubtitle(text, tl) {
@@ -2018,17 +1964,14 @@
 
       const langBase = String(tl || "").toLowerCase().split("-")[0];
       const rtlLangs = new Set(["ar", "fa", "he", "ur", "ps", "yi"]);
-
       if (out && !rtlLangs.has(langBase) && !/^[a-zçğıöşüà-öø-ÿа-яёіїєґ]/u.test(out)) {
         out = out.charAt(0).toLocaleUpperCase(langBase || undefined) + out.slice(1);
       }
-
       return out;
     }
 
-    let lastTranslationNetworkError = "";
-
-    async function fetchWithTimeout(url, timeoutMs = 6500) {
+    // ===== Translation (improved) =====
+    async function fetchWithTimeout(url, timeoutMs = 7000) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
       try {
@@ -2043,88 +1986,52 @@
       return s.includes("MYMEMORY WARNING") || s.includes("USED ALL AVAILABLE FREE TRANSLATIONS") || s.includes("USAGELIMITS.PHP");
     }
 
-    async function translateViaLingva(text, sl, tl) {
-      const langMap = { "zh-CN": "zh" };
-      const src = langMap[sl] || sl;
-      const dst = langMap[tl] || tl;
-      const url = `https://lingva.ml/api/v1/${encodeURIComponent(src)}/${encodeURIComponent(dst)}/${encodeURIComponent(text)}`;
-      const res = await fetchWithTimeout(url, 6500);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      const out = data && data.translation ? String(data.translation) : "";
-      if (out.trim()) {
-        return out;
-      }
-      throw new Error("Empty lingva payload");
-    }
-
     async function tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl) {
       const url = `https://${host}/translate_a/single?client=${encodeURIComponent(clientParam)}&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetchWithTimeout(url, 6500);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      const res = await fetchWithTimeout(url, 7000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (Array.isArray(data) && Array.isArray(data[0])) {
         const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
-        if (joined.trim() && !isMyMemoryQuotaMessage(joined)) {
-          return joined;
-        }
+        if (joined.trim() && !isMyMemoryQuotaMessage(joined)) return joined;
       }
       throw new Error("Invalid translation payload");
     }
 
-    async function translateChunk(text, sl, tl) {
+    async function translateChunk(text, sl, tl, retries = 1) {
       if (!text || !text.trim()) return text;
       if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
 
       const cacheKey = `${sl}|${tl}|${text}`;
-      if (translationCache.has(cacheKey)) {
-        return translationCache.get(cacheKey);
-      }
+      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
 
-      let translated = null;
-      let lastErr = null;
-      for (let attempt = 0; attempt < 3 && translated === null; attempt++) {
-        try {
-          translated = await tryGoogleTranslateEndpoint("translate.googleapis.com", "gtx", text, sl, tl);
-        } catch (err) {
-          lastErr = err;
-          await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
-        }
-      }
+      const endpoints = [
+        ["translate.googleapis.com", "gtx"],
+        ["clients5.google.com", "dict-chrome-ex"]
+      ];
 
-      // Lingva: ucretsiz, sinirsiz, CORS acik — gtx engellendiginde devreye girer
-      for (let attempt = 0; attempt < 2 && translated === null; attempt++) {
-        try {
-          translated = await translateViaLingva(text, sl, tl);
-        } catch (err) {
-          lastErr = err;
-          if (attempt === 0) {
-            await new Promise((r) => setTimeout(r, 400));
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        for (const [host, clientParam] of endpoints) {
+          try {
+            const translated = await tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl);
+            translationCache.set(cacheKey, translated);
+            lastTranslationNetworkError = "";
+            return translated;
+          } catch (err) {
+            lastTranslationNetworkError = err && err.message ? err.message : String(err);
           }
         }
+        if (attempt < retries) await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
       }
 
-      lastTranslationNetworkError = lastErr && lastErr.message ? lastErr.message : String(lastErr || "");
-
-      if (translated !== null) {
-        translationCache.set(cacheKey, translated);
-        lastTranslationNetworkError = "";
-        return translated;
-      }
-
+      // Fallback MyMemory
       const fallbackSl = sl === "auto" ? "en" : sl;
       const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
       try {
         const fbRes = await fetchWithTimeout(fallbackUrl, 6000);
         if (fbRes.ok) {
           const fbData = await fbRes.json();
-          const fbText = fbData && fbData.responseData && fbData.responseData.translatedText
-            ? String(fbData.responseData.translatedText)
-            : "";
+          const fbText = fbData?.responseData?.translatedText ? String(fbData.responseData.translatedText) : "";
           if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
             translationCache.set(cacheKey, fbText);
             lastTranslationNetworkError = "";
@@ -2140,34 +2047,31 @@
 
     async function translateBatchSlice(slice, sl, tl) {
       const flattenedSlice = slice.map(item => flattenEntryText(item.text));
-      const joined = flattenedSlice.join("\n");
 
-      let translatedJoined = await translateChunk(joined, sl, tl);
-      let parts = translatedJoined.split(/\r?\n+/);
+      // Prefer individual requests for reliability (avoids line-count drift)
+      // Still use small concurrency inside
+      const results = [];
+      const concurrency = 4;
+      let idx = 0;
 
-      if (parts.length !== slice.length) {
-        const joinedPipe = flattenedSlice.join(" ||| ");
-        const translatedPipe = await translateChunk(joinedPipe, sl, tl);
-        const pipeParts = translatedPipe.split(/\s*\|\|\|\s*/);
-        if (pipeParts.length === slice.length) {
-          parts = pipeParts;
-        } else {
-          // Tek batch içinde paralel ama kontrollü çevir (sıralı bekleyip 7 dakika uzamasın)
-          parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
+      async function worker() {
+        while (idx < flattenedSlice.length) {
+          const i = idx++;
+          results[i] = await translateChunk(flattenedSlice[i], sl, tl);
         }
       }
+      await Promise.all(Array.from({ length: Math.min(concurrency, flattenedSlice.length) }, () => worker()));
 
       for (let j = 0; j < slice.length; j++) {
-        const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
+        const rawCandidate = (results[j] || flattenedSlice[j] || slice[j].text).trim();
         slice[j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
       }
     }
 
     async function translateEntries(entries, sl, tl, onProgress, startTimeMs = performance.now()) {
-      const batchSize = 40;
-      const concurrency = 6;
+      const batchSize = 24;          // smaller batches = more reliable
+      const concurrency = 3;         // lower concurrency against rate limits
       const batches = [];
-
       for (let i = 0; i < entries.length; i += batchSize) {
         batches.push(entries.slice(i, i + batchSize));
       }
@@ -2184,6 +2088,8 @@
           const pct = Math.min(100, Math.round((completedEntries / entries.length) * 100));
           const sec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
           onProgress(pct, Math.min(completedEntries, entries.length), entries.length, sec);
+          // tiny pause between batches to reduce rate-limit chance
+          if (nextBatchIdx < batches.length) await new Promise(r => setTimeout(r, 80));
         }
       }
 
@@ -2191,12 +2097,11 @@
       await Promise.all(workers);
     }
 
+    // ===== Download =====
     function textToBase64Utf8(str) {
       const bytes = new TextEncoder().encode("\uFEFF" + str);
       let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
       return btoa(binary);
     }
 
@@ -2213,34 +2118,6 @@
       setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
     }
 
-    // Kaydedilen altyaziyi uygulama icinde tam ekran metin olarak gosterir
-    function showSubtitleText(name, content) {
-      const view = document.createElement("div");
-      view.id = "subtitleViewer";
-      view.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#fff;color:#111;";
-
-      const bar = document.createElement("div");
-      bar.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #ccc;";
-
-      const title = document.createElement("strong");
-      title.style.cssText = "min-width:0;overflow-wrap:anywhere;font-size:14px;";
-      title.textContent = name;
-
-      const close = document.createElement("button");
-      close.type = "button";
-      close.textContent = t("closeBtnText");
-      close.style.cssText = "padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;";
-      close.addEventListener("click", () => view.remove());
-
-      const body = document.createElement("pre");
-      body.style.cssText = "flex:1;overflow:auto;margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;";
-      body.textContent = content;
-
-      bar.append(title, close);
-      view.append(bar, body);
-      document.body.appendChild(view);
-    }
-
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
       statusBox.classList.add("show");
       const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -2248,7 +2125,6 @@
       const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
       const cap = window.Capacitor;
 
-      // 1) Ozel Android / WebView JavascriptInterface koprusu varsa
       const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
       if (androidBridge) {
         for (const fnName of ["saveFile", "saveSubtitle", "downloadFile", "writeDownload", "saveTextFile"]) {
@@ -2264,7 +2140,6 @@
         }
       }
 
-      // 2) Capacitor uygulamasi: dosyayi onbellege yaz, kaydetme/paylasim penceresini ac
       const isNative = !!(cap && (typeof cap.isNativePlatform === "function"
         ? cap.isNativePlatform()
         : cap.getPlatform && cap.getPlatform() !== "web"));
@@ -2272,55 +2147,38 @@
       if (isNative) {
         const getPlugin = name => (cap.Plugins && cap.Plugins[name])
           || (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
-        // Once dogrudan Indirilenler/Subtitles klasorune kaydet
         const saver = cap.Plugins && cap.Plugins.SaveDownload;
         if (saver) {
           try {
             const saved = await saver.save({ name: outFileName, data: base64Data });
-            statusText.textContent = t("savedToFolder", { name: saved.name });
-            showSubtitleText(saved.name, outputContent);
+            statusText.textContent = t("downloadedToDevice", { name: saved.name || outFileName });
             return;
-          } catch (_) {
-            // Kaydedilemezse asagidaki paylasim penceresi acilir
-          }
+          } catch (_) {}
         }
-
         const fsPlugin = getPlugin("Filesystem");
         const sharePlugin = getPlugin("Share");
-
         try {
-          const written = await fsPlugin.writeFile({
-            path: outFileName,
-            data: base64Data,
-            directory: "CACHE"
-          });
-          await sharePlugin.share({
-            title: outFileName,
-            files: [written.uri],
-            dialogTitle: t("shareDialogTitle")
-          });
-          statusText.textContent = t("shareReady", { name: outFileName });
+          const written = await fsPlugin.writeFile({ path: outFileName, data: base64Data, directory: "CACHE" });
+          await sharePlugin.share({ title: outFileName, files: [written.uri], dialogTitle: outFileName });
+          statusText.textContent = t("downloadedToDevice", { name: outFileName });
         } catch (err) {
           const msg = (err && err.message) || String(err);
-          statusText.textContent = /cancel/i.test(msg)
-            ? t("shareCancelled", { name: outFileName })
-            : t("downloadNotSaved", { msg });
+          statusText.textContent = /cancel/i.test(msg) ? `Cancelled: ${outFileName}` : `Error: ${msg}`;
         }
         return;
       }
 
-      // 3) Normal tarayici: tek bir Blob indirmesi
       try {
         saveBlobViaAnchor(blob, outFileName);
-        statusText.textContent = t("downloadStarted", { name: outFileName });
+        statusText.textContent = t("downloadedToDevice", { name: outFileName });
       } catch (_) {
-        statusText.textContent = t("downloadFailed", { name: outFileName });
+        statusText.textContent = t("errorPrefix") + outFileName;
       }
     }
 
+    // ===== Main translate handler =====
     translateBtn.addEventListener("click", async () => {
       if (isTranslatingNow) return;
-
       if (!selectedFiles.length) {
         alert(t("alertSelectFile"));
         return;
@@ -2331,9 +2189,7 @@
 
       try {
         const adApproved = await requireAdBeforeTranslation();
-        if (!adApproved) {
-          return;
-        }
+        if (!adApproved) return;
 
         const startTimeMs = performance.now();
         const sl = sourceLangSelect.value;
@@ -2346,6 +2202,7 @@
         downloadList.innerHTML = "";
         progressBar.style.width = "5%";
         statusText.textContent = t("readingFiles");
+        lastTranslationNetworkError = "";
 
         for (const file of selectedFiles) {
           if (!hasSupportedSubExt(file.name)) {
@@ -2380,22 +2237,21 @@
           const labelSpan = document.createElement("span");
           labelSpan.className = "download-file-label";
           labelSpan.title = outFileName;
-          labelSpan.textContent = changedLines === 0
-            ? t("notTranslatedWarning", { name: outFileName, total: entries.length })
-            : `${outFileName} (${changedLines}/${entries.length} satır)`;
+          labelSpan.textContent = `${outFileName} (${changedLines}/${entries.length})`;
+
+          const actions = document.createElement("div");
+          actions.className = "download-actions";
 
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
           copyBtn.className = "copy-sub-btn";
-          copyBtn.textContent = "Kopyala";
+          copyBtn.textContent = t("copyBtn");
 
           const dlBtn = document.createElement("button");
           dlBtn.type = "button";
           dlBtn.className = "download-btn";
           dlBtn.textContent = t("downloadBtn");
-          dlBtn.addEventListener("click", () => {
-            downloadGeneratedSubtitle(outputContent, outFileName);
-          });
+          dlBtn.addEventListener("click", () => downloadGeneratedSubtitle(outputContent, outFileName));
 
           const previewArea = document.createElement("textarea");
           previewArea.className = "result-preview-box";
@@ -2410,19 +2266,23 @@
                 previewArea.select();
                 document.execCommand("copy");
               }
-              copyBtn.textContent = "Kopyalandı ✓";
-              setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
+              copyBtn.textContent = t("copiedBtn");
+              copyBtn.dataset.copied = "1";
+              setTimeout(() => {
+                copyBtn.textContent = t("copyBtn");
+                delete copyBtn.dataset.copied;
+              }, 1800);
             } catch (_) {
               previewArea.select();
               document.execCommand("copy");
-              copyBtn.textContent = "Kopyalandı ✓";
-              setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1800);
+              copyBtn.textContent = t("copiedBtn");
             }
           });
 
+          actions.appendChild(copyBtn);
+          actions.appendChild(dlBtn);
           row.appendChild(labelSpan);
-          row.appendChild(copyBtn);
-          row.appendChild(dlBtn);
+          row.appendChild(actions);
           downloadList.appendChild(row);
           downloadList.appendChild(previewArea);
         }
@@ -2431,7 +2291,7 @@
         if (downloadList.children.length > 0) {
           const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
           if (lastTranslationNetworkError) {
-            statusText.textContent = t("serviceUnreachable", { err: lastTranslationNetworkError });
+            statusText.textContent = t("networkError", { err: lastTranslationNetworkError });
           } else {
             statusText.textContent = t("doneText", { sec: elapsedSec });
           }
@@ -2445,163 +2305,88 @@
       }
     });
 
-    if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      window.addEventListener("load", async () => {
-        try {
-          const check = await fetch("/sw.js", { method: "HEAD", cache: "no-store" });
-          if (check.ok) {
-            await navigator.serviceWorker.register("/sw.js");
+    // ===== Bridge (subscription + ads) =====
+    (() => {
+      const PRICE_TRY = 14.99;
+      const ADS = {
+        bannerName: "altyazi_alt_banner",
+        banner: "ca-app-pub-2667841861418452/4791231904",
+        rewardedInterstitialName: "ek_hak_odullu",
+        rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
+      };
+
+      function admobPlugin() {
+        const cap = window.Capacitor;
+        if (cap) {
+          if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
+          if (typeof cap.registerPlugin === "function") {
+            try {
+              const p = cap.registerPlugin("AdMob");
+              if (p) return p;
+            } catch (_) {}
           }
-        } catch (_) {}
-      });
-    }
+        }
+        if (window.AdMob) return window.AdMob;
+        return null;
+      }
 
+      function bridgeIsSubscribed() {
+        try {
+          const raw = localStorage.getItem(SUB_KEY);
+          if (!raw) return false;
+          const d = JSON.parse(raw);
+          return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function bridgeSetSubscribed(months = 1) {
+        const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
+        localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt }));
+        return true;
+      }
+
+      function bridgeCancelSubscription() {
+        localStorage.removeItem(SUB_KEY);
+        return true;
+      }
+
+      async function showRewardedInterstitial() {
+        const plugin = admobPlugin();
+        if (!plugin) return { ok: false, rewarded: false, reason: "plugin_unavailable" };
+        try {
+          if (typeof plugin.initialize === "function") {
+            await plugin.initialize({ initializeForTesting: false });
+          }
+          if (typeof plugin.prepareRewardInterstitialAd === "function" && typeof plugin.showRewardInterstitialAd === "function") {
+            await plugin.prepareRewardInterstitialAd({ adId: ADS.rewardedInterstitial, isTesting: false });
+            const res = await plugin.showRewardInterstitialAd();
+            return { ok: true, rewarded: true, raw: res || null };
+          }
+          if (typeof plugin.prepareRewardAd === "function" && typeof plugin.showRewardAd === "function") {
+            await plugin.prepareRewardAd({ adId: ADS.rewardedInterstitial, isTesting: false });
+            const res = await plugin.showRewardAd();
+            return { ok: true, rewarded: true, raw: res || null };
+          }
+          return { ok: false, rewarded: false, reason: "no_reward_method" };
+        } catch (e) {
+          return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
+        }
+      }
+
+      window.AltyaziBridge = {
+        priceTry: PRICE_TRY,
+        ads: ADS,
+        isSubscribed: bridgeIsSubscribed,
+        setSubscribed: bridgeSetSubscribed,
+        cancelSubscription: bridgeCancelSubscription,
+        showRewardedInterstitial
+      };
+    })();
+
+    // Init
     applyUILanguage();
-  </script>
-
-  <script>
-  (() => {
-    const SUB_KEY = "altyazi_pro_sub_v1";
-    const PRICE_TRY = 14.99;
-    const ADS = {
-      bannerName: "altyazi_alt_banner",
-      banner: "ca-app-pub-2667841861418452/4791231904",
-      rewardedInterstitialName: "ek_hak_odullu",
-      rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
-    };
-
-    function admobPlugin() {
-      const cap = window.Capacitor;
-      if (cap) {
-        if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
-        if (typeof cap.registerPlugin === "function") {
-          try {
-            const p = cap.registerPlugin("AdMob");
-            if (p) return p;
-          } catch (_) {}
-        }
-      }
-      if (window.AdMob) return window.AdMob;
-      return null;
-    }
-
-    function isSubscribed() {
-      try {
-        const raw = localStorage.getItem(SUB_KEY);
-        if (!raw) return false;
-        const d = JSON.parse(raw);
-        return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function setSubscribed(months = 1) {
-      const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
-      localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt }));
-      window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
-        detail: { subscribed: true, priceTry: PRICE_TRY, expiresAt }
-      }));
-      hideBanner();
-      return true;
-    }
-
-    function cancelSubscription() {
-      localStorage.removeItem(SUB_KEY);
-      window.dispatchEvent(new CustomEvent("altyazi:subscription-changed", {
-        detail: { subscribed: false, priceTry: PRICE_TRY }
-      }));
-      return true;
-    }
-
-    async function initAds() {
-      const plugin = admobPlugin();
-      if (!plugin) {
-        return { ok: false, reason: "plugin_unavailable" };
-      }
-      try {
-        if (typeof plugin.initialize === "function") {
-          await plugin.initialize({
-            initializeForTesting: false
-          });
-        }
-        return { ok: true };
-      } catch (e) {
-        return { ok: false, reason: String(e && e.message ? e.message : e) };
-      }
-    }
-
-    async function hideBanner() {
-      const plugin = admobPlugin();
-      if (!plugin || typeof plugin.hideBanner !== "function") {
-        return { ok: false, reason: "plugin_unavailable" };
-      }
-      try {
-        await plugin.hideBanner();
-        return { ok: true };
-      } catch (e) {
-        return { ok: false, reason: String(e && e.message ? e.message : e) };
-      }
-    }
-
-    async function showRewardedInterstitial() {
-      const plugin = admobPlugin();
-      if (!plugin) {
-        return { ok: false, rewarded: false, reason: "plugin_unavailable" };
-      }
-      try {
-        if (typeof plugin.initialize === "function") {
-          await plugin.initialize({ initializeForTesting: false });
-        }
-
-        if (typeof plugin.prepareRewardInterstitialAd === "function" && typeof plugin.showRewardInterstitialAd === "function") {
-          await plugin.prepareRewardInterstitialAd({
-            adId: ADS.rewardedInterstitial,
-            isTesting: false
-          });
-          const res = await plugin.showRewardInterstitialAd();
-          return { ok: true, rewarded: true, raw: res || null };
-        }
-
-        if (typeof plugin.prepareRewardAd === "function" && typeof plugin.showRewardAd === "function") {
-          await plugin.prepareRewardAd({
-            adId: ADS.rewardedInterstitial,
-            isTesting: false
-          });
-          const res = await plugin.showRewardAd();
-          return { ok: true, rewarded: true, raw: res || null };
-        }
-
-        if (typeof plugin.prepareInterstitial === "function" && typeof plugin.showInterstitial === "function") {
-          await plugin.prepareInterstitial({
-            adId: ADS.rewardedInterstitial,
-            isTesting: false
-          });
-          const res = await plugin.showInterstitial();
-          return { ok: true, rewarded: true, raw: res || null };
-        }
-
-        return { ok: false, rewarded: false, reason: "no_reward_or_interstitial_method" };
-      } catch (e) {
-        return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
-      }
-    }
-
-    window.AltyaziBridge = {
-      priceTry: PRICE_TRY,
-      ads: ADS,
-      isSubscribed,
-      setSubscribed,
-      cancelSubscription,
-      initAds,
-      hideBanner,
-      showRewardedInterstitial
-    };
-
-    window.addEventListener("load", () => {
-      initAds();
-    });
-  })();
   </script>
 </body>
 </html>
