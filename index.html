@@ -836,7 +836,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v12</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v13</div>
         </div>
       </div>
 
@@ -2232,7 +2232,8 @@
         }
       }
 
-      // 4) Standart tarayici / WebView indirme tetikleyicisi
+      // 4) Standart tarayici / WebView indirme tetikleyicisi (Blob + Data URI)
+      let triggered = false;
       try {
         const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
         const blobUrl = URL.createObjectURL(blob);
@@ -2245,9 +2246,25 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-        statusText.textContent = `İndirme tetiklendi (WebView dosyayı engellerse aşağıdaki kutudan kopyalayabilirsin): ${outFileName}`;
-      } catch (e) {
-        statusText.textContent = `WebView indirmeyi engelledi; aşağıdaki kutudan metni kopyalayabilirsin: ${outFileName}`;
+        triggered = true;
+      } catch (_) {}
+
+      try {
+        const dataUrl = `data:application/octet-stream;base64,${base64Data}`;
+        const a2 = document.createElement("a");
+        a2.href = dataUrl;
+        a2.download = outFileName;
+        a2.style.display = "none";
+        document.body.appendChild(a2);
+        a2.click();
+        document.body.removeChild(a2);
+        triggered = true;
+      } catch (_) {}
+
+      if (triggered) {
+        statusText.textContent = `İndirme isteği gönderildi (APK WebView'de DownloadListener yoksa dosya İndirilenler'e düşmez; aşağıdaki kutudan Kopyala ile alabilirsin): ${outFileName}`;
+      } else {
+        statusText.textContent = `Bu WebView dosya indirmeyi desteklemiyor; aşağıdaki kutudan Kopyala ile metni alabilirsin: ${outFileName}`;
       }
     }
 
