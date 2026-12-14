@@ -123,6 +123,16 @@ jobs:
                       try (Cursor c = resolver.query(uri, new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null)) {
                           if (c != null && c.moveToFirst()) savedName = c.getString(0);
                       }
+                      // "ad.srt (5)" yerine "ad (5).srt" olsun
+                      String fixedName = savedName.replaceFirst("^(.*)(\\.[A-Za-z0-9]+) \\((\\d+)\\)$", "$1 ($3)$2");
+                      if (!fixedName.equals(savedName)) {
+                          try {
+                              ContentValues rename = new ContentValues();
+                              rename.put(MediaStore.MediaColumns.DISPLAY_NAME, fixedName);
+                              if (resolver.update(uri, rename, null, null) > 0) savedName = fixedName;
+                          } catch (Exception ignored) {
+                          }
+                      }
                       JSObject result = new JSObject();
                       result.put("name", savedName);
                       call.resolve(result);
