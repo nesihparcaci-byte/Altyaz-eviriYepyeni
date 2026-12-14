@@ -730,24 +730,6 @@ margin-top: 14px;
 display: block;
 }
 </style>
-<style>
-/* Telefon ekrani duzeni */
-.toolbar-row { flex-wrap: nowrap; gap: 8px; width: 100%; justify-content: center; margin-bottom: 0; }
-.toolbar-row > * { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
-.toolbar-row > .ui-lang-select { flex-grow: 1.5; }
-.file-row { flex-direction: column; }
-.file-row:has(+ input + .file-preview-list:not(:empty)) .file-name { display: none; }
-.file-preview-item { flex-wrap: wrap; }
-.file-preview-item > :first-child { flex: 1 1 100%; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
-.lang-filter-input { display: none; }
-.lang-list-box { height: 48px; min-height: 48px; padding: 0 12px; font-size: 15px; }
-.collapse-toggle { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
-.collapse-summary { text-align: left; white-space: nowrap; }
-.grid-2 { align-items: end; }
-.download-item { flex-wrap: wrap; }
-.download-item .download-file-label { flex: 1 1 100%; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
-.download-item button { flex: 1 1 0; min-height: 44px; justify-content: center; text-align: center; }
-</style>
 </head>
 <body data-theme="light">
 <div class="container">
@@ -772,13 +754,15 @@ display: block;
 <option value="ru">🇷🇺 Русский</option>
 <option value="ja">🇯🇵 日本語</option>
 </select>
+</div>
+​<div class="toolbar-row" style="margin-bottom:0;">
 <button type="button" class="btn btn-soft" id="resetBtn">Sıfırla</button>
 </div>
 </header>
 ​<main class="card" id="arac">
 <div class="dropzone" id="dropzone">
-<div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin</div>
-<div class="dropzone-sub" id="dropzoneSub">SRT, VTT, ASS, SSA veya SUB</div>
+<div class="dropzone-title" id="dropzoneTitle">Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)</div>
+<div class="dropzone-sub" id="dropzoneSub">Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz</div>
 <div class="file-row">
 <button type="button" class="file-select-btn" id="selectFilesBtn">Dosya Seç</button>
 <span class="file-name" id="fileStatusText">Dosya seçilmedi</span>
@@ -791,14 +775,14 @@ display: block;
 <label for="sourceLang" id="sourceLangLabel">Kaynak Dil</label>
 </div>
 <input type="text" id="sourceLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-<select id="sourceLang" class="lang-list-box"></select>
+<select id="sourceLang" class="lang-list-box" size="5"></select>
 </div>
 ​<div class="lang-card">
 <div class="lang-card-header">
 <label for="targetLang" id="targetLangLabel">Hedef Dil</label>
 </div>
 <input type="text" id="targetLangFilter" class="lang-filter-input" placeholder="Dil ara..." autocomplete="off" />
-<select id="targetLang" class="lang-list-box"></select>
+<select id="targetLang" class="lang-list-box" size="5"></select>
 </div>
 ​<div class="swap-row">
 <button type="button" class="swap-btn" id="swapLangsBtn">⇄ Kaynak ve Hedef Dili Değiştir</button>
@@ -806,7 +790,8 @@ display: block;
 ​<div class="collapse-card" id="formatFpsCollapse">
 <button type="button" class="collapse-toggle" id="toggleFormatFpsBtn">
 <span id="formatFpsTitle">⚙️ Çıktı Formatı ve FPS Ayarları</span>
-<span class="collapse-summary" id="formatFpsSummary">SRT · 23.976 → 23.976</span>
+<span class="collapse-summary" id="formatFpsSummary">SRT · 23.976 →
+23.976</span>
 </button>
 <div class="collapse-body">
 <div class="inner-field">
@@ -834,7 +819,7 @@ display: block;
 </select>
 </div>
 ​<div class="inner-field">
-<label for="targetFps" id="targetFpsLabel">Hedef FPS</label>
+<label for="targetFps" id="targetFpsLabel">Hedef FPS (Zamanlama)</label>
 <select id="targetFps" class="ctrl-select">
 <option value="23.976" selected>23.976 FPS</option>
 <option value="24">24.000 FPS</option>
@@ -1057,8 +1042,8 @@ autoOption: "🌐 Otomatik",
 themeLight: "☀️ Açık",
 themeDark: "🌙 Koyu",
 resetBtn: "Sıfırla",
-dropzoneTitle: "Altyazı Dosyalarını Seçin",
-dropzoneSub: "SRT, VTT, ASS, SSA veya SUB",
+dropzoneTitle: "Altyazı Dosyalarını Seçin (.srt, .vtt, .ass, .ssa, .sub)",
+dropzoneSub: "Dosyaları buraya sürükleyip bırakabilir veya seçebilirsiniz",
 selectFilesBtn: "Dosya Seç",
 noFileSelected: "Dosya seçilmedi",
 nFilesSelected: "{n} dosya seçildi",
@@ -1069,7 +1054,7 @@ swapLangsBtn: "⇄ Kaynak ve Hedef Dili Değiştir",
 formatFpsTitle: "⚙️ Çıktı Formatı ve FPS Ayarları",
 outputFormatLabel: "Çıktı Formatı",
 sourceFpsLabel: "Kaynak FPS",
-targetFpsLabel: "Hedef FPS",
+targetFpsLabel: "Hedef FPS (Zamanlama)",
 translateBtn: "Çevir",
 preparing: "Hazırlanıyor...",
 footerCopyright: "Altyazı Çevirici — Tüm hakları saklıdır.",
@@ -1121,8 +1106,8 @@ autoOption: "🌐 Auto",
 themeLight: "☀️ Light",
 themeDark: "🌙 Dark",
 resetBtn: "Reset",
-dropzoneTitle: "Select Subtitle Files",
-dropzoneSub: "SRT, VTT, ASS, SSA or SUB",
+dropzoneTitle: "Select Subtitle Files (.srt, .vtt, .ass, .ssa, .sub)",
+dropzoneSub: "Drag and drop files here or choose from device",
 selectFilesBtn: "Choose Files",
 noFileSelected: "No file selected",
 nFilesSelected: "{n} files selected",
@@ -1133,7 +1118,7 @@ swapLangsBtn: "⇄ Swap Source & Target Language",
 formatFpsTitle: "⚙️ Output Format & FPS Settings",
 outputFormatLabel: "Output Format",
 sourceFpsLabel: "Source FPS",
-targetFpsLabel: "Target FPS",
+targetFpsLabel: "Target FPS (Timing)",
 translateBtn: "Translate",
 preparing: "Preparing...",
 footerCopyright: "Subtitle Translator — All rights reserved.",
@@ -1279,9 +1264,6 @@ quotaModal.classList.add("open");
 resolvePendingAd(approved);
 }
 ​function requireAdBeforeTranslation() {
-if (isSubscribed()) {
-return Promise.resolve(true);
-}
 if (pendingAdResolver) {
 resolvePendingAd(false);
 }
@@ -1409,7 +1391,7 @@ updateLanguageHeader();
 const fmt = (document.getElementById("outputFormat").value || "srt").toUpperCase();
 const sFps = document.getElementById("sourceFps").value;
 const dFps = document.getElementById("targetFps").value;
-formatFpsSummary.innerHTML = ${fmt} · ${sFps} → ${dFps};
+formatFpsSummary.innerHTML = ${fmt} · ${sFps} →<br>${dFps};
 }
 ​async function renderFilePreviews() {
 filePreviewList.innerHTML = "";
@@ -1887,6 +1869,7 @@ const pipeParts = translatedPipe.split(/\s*|||\s*/);
 if (pipeParts.length === slice.length) {
 parts = pipeParts;
 } else {
+// Tek batch içinde paralel ama kontrollü çevir (sıralı bekleyip 7 dakika uzamasın)
 parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
 }
 }
@@ -1938,36 +1921,40 @@ a.click();
 document.body.removeChild(a);
 setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
 }
-​// Altyazinin bulundugu konumu acar (varsa native kopruyu cagirir; metin goruntulemez)
-async function openDownloadLocation(name, locationLabel = "İndirilenler/Subtitles") {
+​// Altyazinin bulundugu klasoru/konumu acar (altyazi metnini acmaz)
+async function openSubtitleFolderLocation(name, folderHint = "İndirilenler/Subtitles") {
 const cap = window.Capacitor;
 const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
 ​if (androidBridge) {
-for (const fnName of ["openFolder", "openDownloads", "openDownloadFolder", "openDirectory", "showInFolder"]) {
+for (const fnName of ["openFolder", "openDownloadsFolder", "openSubtitlesFolder", "showInFolder", "openDirectory"]) {
 if (typeof androidBridge[fnName] === "function") {
 try {
-const res = androidBridge[fnName](name, locationLabel);
-if (res !== false) return;
-} catch (_) {}
-}
-}
-}
-​const saver = cap && cap.Plugins && cap.Plugins.SaveDownload;
-if (saver) {
-for (const fnName of ["openFolder", "openDirectory", "openLocation", "reveal"]) {
-if (typeof saver[fnName] === "function") {
-try {
-await saver[fnName]({ name, folder: "Subtitles" });
+androidBridge[fnName](folderHint, name);
+statusText.textContent = Klasör açıldı: ${folderHint};
 return;
 } catch (_) {}
 }
 }
 }
-​statusText.textContent = Konum: ${locationLabel}/${name};
+​if (cap) {
+const saver = cap.Plugins && cap.Plugins.SaveDownload;
+if (saver) {
+for (const fnName of ["openFolder", "openDirectory", "showFolder"]) {
+if (typeof saver[fnName] === "function") {
+try {
+await saver[fnName]({ folder: folderHint, name });
+statusText.textContent = Klasör açıldı: ${folderHint};
+return;
+} catch (_) {}
 }
-​// Tarayicidaki gibi "Dosya indirildi" bildirimi; "Ac" yalnizca konumu tetikler
+}
+}
+}
+​statusText.textContent = Dosya konumu: ${folderHint}/${name};
+}
+​// Kaydedilen altyazi icin "Dosya indirildi" bildirimi gosterir; "Ac" butonu klasor konumunu tetikler
 let noticeTimer = null;
-function showDownloadNotice(name, content, locationLabel = "İndirilenler/Subtitles") {
+function showDownloadNotice(name, content, folderHint = "İndirilenler/Subtitles") {
 document.getElementById("downloadNotice")?.remove();
 clearTimeout(noticeTimer);
 ​const box = document.createElement("div");
@@ -1989,7 +1976,7 @@ open.textContent = "Aç";
 open.style.cssText = "border:0;background:none;color:#1d4ed8;font-size:16px;font-weight:800;min-width:44px;min-height:44px;";
 open.addEventListener("click", () => {
 box.remove();
-openDownloadLocation(name, locationLabel);
+openSubtitleFolderLocation(name, folderHint);
 });
 ​box.append(info, open);
 document.body.appendChild(box);
@@ -2001,7 +1988,8 @@ const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
 const base64Data = textToBase64Utf8(outputContent);
 const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
 const cap = window.Capacitor;
-​const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
+​// 1) Ozel Android / WebView JavascriptInterface koprusu varsa
+const androidBridge = window.Android || window.AndroidBridge || window.AppBridge;
 if (androidBridge) {
 for (const fnName of ["saveFile", "saveSubtitle", "downloadFile", "writeDownload", "saveTextFile"]) {
 if (typeof androidBridge[fnName] === "function") {
@@ -2009,18 +1997,21 @@ try {
 const callRes = androidBridge[fnName](outFileName, base64Data);
 if (callRes !== false) {
 statusText.textContent = t("downloadedToDevice", { name: outFileName });
+showDownloadNotice(outFileName, outputContent, "İndirilenler");
 return;
 }
 } catch (_) {}
 }
 }
 }
-​const isNative = !!(cap && (typeof cap.isNativePlatform === "function"
+​// 2) Capacitor uygulamasi: dosyayi onbellege yaz, kaydetme/paylasim penceresini ac
+const isNative = !!(cap && (typeof cap.isNativePlatform === "function"
 ? cap.isNativePlatform()
 : cap.getPlatform && cap.getPlatform() !== "web"));
 ​if (isNative) {
 const getPlugin = name => (cap.Plugins && cap.Plugins[name])
 || (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
+// Once dogrudan Indirilenler/Subtitles klasorune kaydet
 const saver = cap.Plugins && cap.Plugins.SaveDownload;
 if (saver) {
 try {
@@ -2028,7 +2019,9 @@ const saved = await saver.save({ name: outFileName, data: base64Data });
 statusText.textContent = Kaydedildi: İndirilenler/Subtitles/${saved.name};
 showDownloadNotice(saved.name, outputContent, "İndirilenler/Subtitles");
 return;
-} catch (_) {}
+} catch (_) {
+// Kaydedilemezse asagidaki paylasim penceresi acilir
+}
 }
 ​const fsPlugin = getPlugin("Filesystem");
 const sharePlugin = getPlugin("Share");
@@ -2052,7 +2045,8 @@ statusText.textContent = /cancel/i.test(msg)
 }
 return;
 }
-​try {
+​// 3) Normal tarayici: tek bir Blob indirmesi
+try {
 saveBlobViaAnchor(blob, outFileName);
 statusText.textContent = İndirme başlatıldı: ${outFileName};
 } catch (_) {
