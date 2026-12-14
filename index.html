@@ -836,7 +836,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v14</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v15</div>
         </div>
       </div>
 
@@ -2229,37 +2229,40 @@
         }
       }
 
-      // 3) Tarayici / WebView Blob ve Data indirmesini tetikle
+      // 3) Web Share API ile dosya kaydetme / paylasim penceresini acmayi dene
+      if (navigator.share && typeof File === "function") {
+        const mimeCandidates = ["text/plain;charset=utf-8", "application/octet-stream"];
+        for (const mimeType of mimeCandidates) {
+          try {
+            const shareFile = new File([utf8Bom, outputContent], outFileName, { type: mimeType });
+            if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+              await navigator.share({
+                title: outFileName,
+                files: [shareFile]
+              });
+              statusText.textContent = t("downloadedToDevice", { name: outFileName });
+              return;
+            }
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "AbortError") {
+              statusText.textContent = `Kaydetme/paylaşım iptal edildi: ${outFileName}`;
+              return;
+            }
+          }
+        }
+      }
+
+      // 4) Tarayici / WebView Blob indirmesini tetikle
       let anchorOk = false;
       try {
         saveBlobViaAnchor(blob, outFileName);
         anchorOk = true;
       } catch (_) {}
 
-      // 4) Web Share API ile dosya kaydetme / paylasim penceresini acmayi dene
-      if (navigator.share && typeof File === "function") {
-        try {
-          const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "application/octet-stream" });
-          if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
-            await navigator.share({
-              title: outFileName,
-              files: [shareFile]
-            });
-            statusText.textContent = t("downloadedToDevice", { name: outFileName });
-            return;
-          }
-        } catch (shareErr) {
-          if (shareErr && shareErr.name === "AbortError") {
-            statusText.textContent = `Kaydetme/paylaşım iptal edildi: ${outFileName}`;
-            return;
-          }
-        }
-      }
-
       if (anchorOk) {
-        statusText.textContent = `İndirme başlatıldı: ${outFileName} (Dosya İndirilenler'e düşmezse alttaki Kopyala butonuyla metni alıp kaydedebilirsin).`;
+        statusText.textContent = `WebView 'download' özniteliğini doğrudan İndirilenler'e yazmıyor (${outFileName}). Kopyala ile metni alıp kaydedebilirsin.`;
       } else {
-        statusText.textContent = `Bu ortamda doğrudan dosya indirme engelli; alttaki Kopyala butonuyla metni alabilirsin: ${outFileName}`;
+        statusText.textContent = `Bu WebView dosya indirmeyi desteklemiyor; Kopyala ile metni alabilirsin: ${outFileName}`;
       }
     }
 
