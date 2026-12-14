@@ -2161,6 +2161,34 @@
       setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
     }
 
+    // Kaydedilen altyaziyi uygulama icinde tam ekran metin olarak gosterir
+    function showSubtitleText(name, content) {
+      const view = document.createElement("div");
+      view.id = "subtitleViewer";
+      view.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#fff;color:#111;";
+
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #ccc;";
+
+      const title = document.createElement("strong");
+      title.style.cssText = "min-width:0;overflow-wrap:anywhere;font-size:14px;";
+      title.textContent = name;
+
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Kapat";
+      close.style.cssText = "padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;";
+      close.addEventListener("click", () => view.remove());
+
+      const body = document.createElement("pre");
+      body.style.cssText = "flex:1;overflow:auto;margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;";
+      body.textContent = content;
+
+      bar.append(title, close);
+      view.append(bar, body);
+      document.body.appendChild(view);
+    }
+
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
       statusBox.classList.add("show");
       const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
@@ -2198,8 +2226,7 @@
           try {
             const saved = await saver.save({ name: outFileName, data: base64Data });
             statusText.textContent = `Kaydedildi: İndirilenler/Subtitles/${saved.name}`;
-            // Kaydedilen klasoru ac (acilamazsa dosya yine kayitli kalir)
-            try { await saver.openFolder(); } catch (_) {}
+            showSubtitleText(saved.name, outputContent);
             return;
           } catch (_) {
             // Kaydedilemezse asagidaki paylasim penceresi acilir
