@@ -2030,27 +2030,49 @@
       return text;
     }
 
+    function isUntranslatedFallback(orig, candidate, sl, tl) {
+      if (!candidate || !candidate.trim()) return true;
+      if (sl !== "auto" && sl === tl) return false;
+      const a = orig.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const b = candidate.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      return a.length > 12 && a === b;
+    }
+
     async function translateBatchSlice(slice, sl, tl) {
-      const DELIM = " ||| ";
+      const DELIM = " \n ";
       const flattenedSlice = slice.map(item => flattenEntryText(item.text));
       const joined = flattenedSlice.join(DELIM);
 
       let translatedJoined = await translateChunk(joined, sl, tl);
-      let parts = translatedJoined.split(/\s*\|\|\|\s*/);
+      let parts = translatedJoined.split(/\r?\n+/);
 
       if (parts.length !== slice.length) {
-        parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
+        const DELIM2 = " ||| ";
+        translatedJoined = await translateChunk(flattenedSlice.join(DELIM2), sl, tl);
+        parts = translatedJoined.split(/\s*\|\|\|\s*/);
+      }
+
+      if (parts.length !== slice.length) {
+        parts = [];
+        for (const flatLine of flattenedSlice) {
+          parts.push(await translateChunk(flatLine, sl, tl));
+        }
       }
 
       for (let j = 0; j < slice.length; j++) {
-        const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
-        slice[j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
+        const cand = (parts[j] || "").trim();
+        if (!isUntranslatedFallback(flattenedSlice[j], cand, sl, tl)) {
+          slice[j].translatedText = cleanTranslatedSubtitle(cand, tl);
+        } else {
+          const single = await translateChunk(flattenedSlice[j], sl, tl);
+          slice[j].translatedText = cleanTranslatedSubtitle(single || slice[j].text, tl);
+        }
       }
     }
 
     async function translateEntries(entries, sl, tl, onProgress) {
-      const batchSize = 25;
-      const concurrency = 4;
+      const batchSize = 15;
+      const concurrency = 2;
       const batches = [];
 
       for (let i = 0; i < entries.length; i += batchSize) {
@@ -2216,8 +2238,7 @@
       a.click();
       document.body.removeChild(a);
 
-      ensureSubtitlePreviewArea(outFileName, outputContent);
-      statusText.textContent = `WebView indirme köprüsü bulunamadı; metin aşağıya açıldı: ${outFileName}`;
+      statusText.textContent = `İndirme tetiklendi: ${outFileName}`;
 
       setTimeout(() => {
         URL.revokeObjectURL(blobUrl);
