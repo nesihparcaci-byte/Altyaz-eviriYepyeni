@@ -1177,7 +1177,7 @@
         noLinesFound: "\"{name}\" içinde çevrilebilir altyazı satırı bulunamadı.",
         progressText: "{name}: {cur} / {tot} satır çevrildi",
         downloadBtn: "⬇ İndir",
-        doneText: "Çeviri tamamlandı! Dosyanızı aşağıdan indirebilirsiniz.",
+        doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
         errorPrefix: "Çeviri sırasında bir hata oluştu: ",
         modalTitleAdRequired: "Çeviri İçin Reklam İzleme Şartı",
         modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
@@ -1240,7 +1240,7 @@
         noLinesFound: "No translatable subtitle lines found in \"{name}\".",
         progressText: "{name}: {cur} / {tot} lines translated",
         downloadBtn: "⬇ Download",
-        doneText: "Translation complete! You can download your file below.",
+        doneText: "Translation complete! ({sec}s) You can download your file below.",
         errorPrefix: "An error occurred during translation: ",
         modalTitleAdRequired: "Ad Required for Translation",
         modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
@@ -1971,7 +1971,7 @@
       return out;
     }
 
-    async function fetchWithTimeout(url, timeoutMs = 10000) {
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
       try {
@@ -1992,7 +1992,7 @@
 
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
       try {
-        const res = await fetchWithTimeout(url, 9000);
+        const res = await fetchWithTimeout(url, 4500);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (Array.isArray(data) && Array.isArray(data[0])) {
@@ -2007,7 +2007,7 @@
       const fallbackSl = sl === "auto" ? "en" : sl;
       const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
       try {
-        const fbRes = await fetchWithTimeout(fallbackUrl, 9000);
+        const fbRes = await fetchWithTimeout(fallbackUrl, 4500);
         const fbData = await fbRes.json();
         if (fbData && fbData.responseData && fbData.responseData.translatedText) {
           const fbText = fbData.responseData.translatedText;
@@ -2019,33 +2019,49 @@
       return text;
     }
 
-    async function translateEntries(entries, sl, tl, onProgress) {
+    async function translateBatchSlice(slice, sl, tl) {
       const DELIM = " ||| ";
-      const batchSize = 10;
+      const flattenedSlice = slice.map(item => flattenEntryText(item.text));
+      const joined = flattenedSlice.join(DELIM);
+
+      let translatedJoined = await translateChunk(joined, sl, tl);
+      let parts = translatedJoined.split(/\s*\|\|\|\s*/);
+
+      if (parts.length !== slice.length) {
+        parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
+      }
+
+      for (let j = 0; j < slice.length; j++) {
+        const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
+        slice[j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
+      }
+    }
+
+    async function translateEntries(entries, sl, tl, onProgress) {
+      const batchSize = 25;
+      const concurrency = 4;
+      const batches = [];
 
       for (let i = 0; i < entries.length; i += batchSize) {
-        const slice = entries.slice(i, i + batchSize);
-        const flattenedSlice = slice.map(item => flattenEntryText(item.text));
-        const joined = flattenedSlice.join(DELIM);
-
-        let translatedJoined = await translateChunk(joined, sl, tl);
-        let parts = translatedJoined.split(/\s*\|\|\|\s*/);
-
-        if (parts.length !== slice.length) {
-          parts = [];
-          for (const flatLine of flattenedSlice) {
-            parts.push(await translateChunk(flatLine, sl, tl));
-          }
-        }
-
-        for (let j = 0; j < slice.length; j++) {
-          const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
-          entries[i + j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
-        }
-
-        const pct = Math.min(100, Math.round(((i + slice.length) / entries.length) * 100));
-        onProgress(pct, i + slice.length, entries.length);
+        batches.push(entries.slice(i, i + batchSize));
       }
+
+      let completedEntries = 0;
+      let nextBatchIdx = 0;
+
+      async function worker() {
+        while (nextBatchIdx < batches.length) {
+          const currentIdx = nextBatchIdx++;
+          const slice = batches[currentIdx];
+          await translateBatchSlice(slice, sl, tl);
+          completedEntries += slice.length;
+          const pct = Math.min(100, Math.round((completedEntries / entries.length) * 100));
+          onProgress(pct, Math.min(completedEntries, entries.length), entries.length);
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(concurrency, batches.length) }, () => worker());
+      await Promise.all(workers);
     }
 
     translateBtn.addEventListener("click", async () => {
@@ -2065,6 +2081,7 @@
           return;
         }
 
+        const startTimeMs = performance.now();
         const sl = sourceLangSelect.value;
         const tl = targetLangSelect.value;
         const outFormat = document.getElementById("outputFormat").value;
@@ -2122,7 +2139,8 @@
 
         progressBar.style.width = "100%";
         if (downloadList.children.length > 0) {
-          statusText.textContent = t("doneText");
+          const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
+          statusText.textContent = t("doneText", { sec: elapsedSec });
         }
       } catch (err) {
         statusBox.classList.add("show");
