@@ -53,6 +53,9 @@ jobs:
 
           import android.content.ContentResolver;
           import android.content.ContentValues;
+          import android.content.Intent;
+          import android.app.DownloadManager;
+          import android.provider.DocumentsContract;
           import android.database.Cursor;
           import android.net.Uri;
           import android.os.Build;
@@ -70,6 +73,28 @@ jobs:
 
           @CapacitorPlugin(name = "SaveDownload")
           public class SaveDownloadPlugin extends Plugin {
+              @PluginMethod
+              public void openFolder(PluginCall call) {
+                  try {
+                      Uri folder = DocumentsContract.buildDocumentUri(
+                          "com.android.externalstorage.documents", "primary:Download/Subtitles");
+                      Intent intent = new Intent(Intent.ACTION_VIEW);
+                      intent.setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR);
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(intent);
+                      call.resolve();
+                  } catch (Exception first) {
+                      try {
+                          Intent downloads = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
+                          downloads.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          getContext().startActivity(downloads);
+                          call.resolve();
+                      } catch (Exception e) {
+                          call.reject(e.getMessage(), e);
+                      }
+                  }
+              }
+
               @PluginMethod
               public void save(PluginCall call) {
                   String name = call.getString("name");
