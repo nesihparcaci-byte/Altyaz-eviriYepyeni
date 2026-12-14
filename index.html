@@ -2077,6 +2077,73 @@
       return btoa(binary);
     }
 
+    function ensureSubtitlePreviewArea(outFileName, outputContent) {
+      let box = document.getElementById("subtitleOutputPreviewWrap");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "subtitleOutputPreviewWrap";
+        box.style.marginTop = "10px";
+        box.style.background = "var(--card)";
+        box.style.border = "1px solid var(--border)";
+        box.style.borderRadius = "12px";
+        box.style.padding = "10px";
+        statusBox.appendChild(box);
+      }
+
+      box.innerHTML = "";
+      const topBar = document.createElement("div");
+      topBar.style.display = "flex";
+      topBar.style.alignItems = "center";
+      topBar.style.justifyContent = "space-between";
+      topBar.style.gap = "8px";
+      topBar.style.marginBottom = "8px";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.style.fontSize = "12px";
+      titleSpan.style.fontWeight = "700";
+      titleSpan.textContent = outFileName;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "download-btn";
+      copyBtn.style.background = "#2563eb";
+      copyBtn.textContent = "Metni Kopyala";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(outputContent);
+          } else {
+            ta.select();
+            document.execCommand("copy");
+          }
+          copyBtn.textContent = "Kopyalandı ✓";
+          setTimeout(() => { copyBtn.textContent = "Metni Kopyala"; }, 2000);
+        } catch (_) {
+          ta.select();
+          document.execCommand("copy");
+        }
+      });
+
+      topBar.appendChild(titleSpan);
+      topBar.appendChild(copyBtn);
+
+      const ta = document.createElement("textarea");
+      ta.readOnly = true;
+      ta.value = outputContent;
+      ta.style.width = "100%";
+      ta.style.height = "130px";
+      ta.style.fontSize = "11.5px";
+      ta.style.fontFamily = "monospace";
+      ta.style.padding = "8px";
+      ta.style.borderRadius = "10px";
+      ta.style.border = "1px solid var(--border)";
+      ta.style.background = "var(--input-bg)";
+      ta.style.color = "var(--text)";
+
+      box.appendChild(topBar);
+      box.appendChild(ta);
+    }
+
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
       statusBox.classList.add("show");
       const base64Data = textToBase64Utf8(outputContent);
@@ -2142,7 +2209,8 @@
       a.click();
       document.body.removeChild(a);
 
-      statusText.textContent = `İndirme tetiklendi: ${outFileName}`;
+      ensureSubtitlePreviewArea(outFileName, outputContent);
+      statusText.textContent = `WebView indirme köprüsü bulunamadı; metin aşağıya açıldı: ${outFileName}`;
 
       setTimeout(() => {
         URL.revokeObjectURL(blobUrl);
