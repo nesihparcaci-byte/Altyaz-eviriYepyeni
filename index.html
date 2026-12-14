@@ -2162,11 +2162,37 @@
       box.appendChild(ta);
     }
 
+    function triggerBrowserBlobDownload(utf8Bom, outputContent, outFileName) {
+      try {
+        const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = outFileName;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
       statusBox.classList.add("show");
+      ensureSubtitlePreviewArea(outFileName, outputContent);
+
+      const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
       const base64Data = textToBase64Utf8(outputContent);
       const cap = window.Capacitor;
 
+      // 1) Tarayici/WebView dogrudan indirme denemesi (hizli, engellenmezse hemen iner)
+      triggerBrowserBlobDownload(utf8Bom, outputContent, outFileName);
+
+      // 2) Ozel Android koprusu varsa
       if (window.Android && typeof window.Android.saveFile === "function") {
         try {
           window.Android.saveFile(outFileName, base64Data);
@@ -2175,6 +2201,7 @@
         } catch (_) {}
       }
 
+      // 3) Capacitor Filesystem varsa once diske yaz
       if (cap) {
         const fsPlugin = (cap.Plugins && cap.Plugins.Filesystem)
           || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Filesystem") : null);
@@ -2184,7 +2211,7 @@
             if (typeof fsPlugin.requestPermissions === "function") {
               await Promise.race([
                 fsPlugin.requestPermissions().catch(() => {}),
-                new Promise(r => setTimeout(r, 1500))
+                new Promise(r => setTimeout(r, 800))
               ]);
             }
             const directories = ["DOWNLOADS", "DOCUMENTS", "EXTERNAL_STORAGE", "CACHE"];
@@ -2197,8 +2224,9 @@
                     directory: dir,
                     recursive: true
                   }),
-                  new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))
+                  new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1200))
                 ]);
+
                 if (dir === "CACHE" && writeRes && writeRes.uri) {
                   const sharePlugin = (cap.Plugins && cap.Plugins.Share)
                     || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Share") : null);
@@ -2220,37 +2248,31 @@
         }
       }
 
-      const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
-      const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
-      const blobUrl = URL.createObjectURL(blob);
-
-      try {
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = outFileName;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } catch (_) {}
-
+      // 4) Android WebView / APK icinde blob indirme calismazsa dosya paylasim penceresini ac
       if (navigator.share && typeof File === "function") {
         try {
           const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "text/plain;charset=utf-8" });
           if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
             await navigator.share({ title: outFileName, files: [shareFile] });
             statusText.textContent = t("downloadedToDevice", { name: outFileName });
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
             return;
           }
         } catch (_) {}
       }
 
-      statusText.textContent = `İndirme tetiklendi: ${outFileName}`;
-      setTimeout(() => {
-        URL.revokeObjectURL(blobUrl);
-      }, 4000);
+      // 5) Son care: data: URI ile tetikle ve altindaki "Metni Kopyala" kutusunu hazir tut
+      try {
+        const dataUrl = "data:text/plain;charset=utf-8," + encodeURIComponent("\uFEFF" + outputContent);
+        const a2 = document.createElement("a");
+        a2.href = dataUrl;
+        a2.download = outFileName;
+        a2.style.display = "none";
+        document.body.appendChild(a2);
+        a2.click();
+        document.body.removeChild(a2);
+      } catch (_) {}
+
+      statusText.textContent = `İndirme/kopyalama hazır: ${outFileName} (Kaydedilmezse alttan kopyalayabilirsin)`;
     }
 
     translateBtn.addEventListener("click", async () => {
@@ -2330,6 +2352,7 @@
         if (downloadList.children.length > 0) {
           const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
           statusText.textContent = t("doneText", { sec: elapsedSec });
+          ensureSubtitlePreviewArea(outFileName, outputContent);
         }
       } catch (err) {
         statusBox.classList.add("show");
