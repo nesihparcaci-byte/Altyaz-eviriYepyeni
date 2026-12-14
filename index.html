@@ -1177,7 +1177,7 @@
         readingFiles: "Dosyalar okunuyor ve çeviri başlatılıyor...",
         unsupportedFile: "\"{name}\" desteklenmiyor. Lütfen .srt, .vtt, .ass, .ssa veya .sub dosyası seçin.",
         noLinesFound: "\"{name}\" içinde çevrilebilir altyazı satırı bulunamadı.",
-        progressText: "{name}: {cur} / {tot} satır çevrildi",
+        progressText: "{name}: %{pct} ({cur}/{tot}) · {sec} sn",
         downloadBtn: "⬇ İndir",
         doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
         downloadedToDevice: "Kaydedildi (İndirilenler): {name}",
@@ -1241,7 +1241,7 @@
         readingFiles: "Reading files and starting translation...",
         unsupportedFile: "\"{name}\" is not supported. Please select an .srt, .vtt, .ass, .ssa, or .sub file.",
         noLinesFound: "No translatable subtitle lines found in \"{name}\".",
-        progressText: "{name}: {cur} / {tot} lines translated",
+        progressText: "{name}: {pct}% ({cur}/{tot}) · {sec}s",
         downloadBtn: "⬇ Download",
         doneText: "Translation complete! ({sec}s) You can download your file below.",
         downloadedToDevice: "Saved (Downloads): {name}",
@@ -1991,7 +1991,7 @@
     }
 
     async function translateChunk(text, sl, tl) {
-      if (!text.trim()) return text;
+      if (!text || !text.trim()) return text;
       if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
 
       const cacheKey = `${sl}|${tl}|${text}`;
@@ -2001,14 +2001,15 @@
 
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
       try {
-        const res = await fetchWithTimeout(url, 4500);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (Array.isArray(data) && Array.isArray(data[0])) {
-          const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
-          if (joined.trim() && !isMyMemoryQuotaMessage(joined)) {
-            translationCache.set(cacheKey, joined);
-            return joined;
+        const res = await fetchWithTimeout(url, 2200);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
+            if (joined.trim() && !isMyMemoryQuotaMessage(joined)) {
+              translationCache.set(cacheKey, joined);
+              return joined;
+            }
           }
         }
       } catch (_) {}
@@ -2016,63 +2017,50 @@
       const fallbackSl = sl === "auto" ? "en" : sl;
       const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
       try {
-        const fbRes = await fetchWithTimeout(fallbackUrl, 4500);
-        const fbData = await fbRes.json();
-        const fbText = fbData && fbData.responseData && fbData.responseData.translatedText
-          ? String(fbData.responseData.translatedText)
-          : "";
-        if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
-          translationCache.set(cacheKey, fbText);
-          return fbText;
+        const fbRes = await fetchWithTimeout(fallbackUrl, 2000);
+        if (fbRes.ok) {
+          const fbData = await fbRes.json();
+          const fbText = fbData && fbData.responseData && fbData.responseData.translatedText
+            ? String(fbData.responseData.translatedText)
+            : "";
+          if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
+            translationCache.set(cacheKey, fbText);
+            return fbText;
+          }
         }
       } catch (_) {}
 
       return text;
     }
 
-    function isUntranslatedFallback(orig, candidate, sl, tl) {
-      if (!candidate || !candidate.trim()) return true;
-      if (sl !== "auto" && sl === tl) return false;
-      const a = orig.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      const b = candidate.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      return a.length > 12 && a === b;
-    }
-
     async function translateBatchSlice(slice, sl, tl) {
-      const DELIM = " \n ";
       const flattenedSlice = slice.map(item => flattenEntryText(item.text));
-      const joined = flattenedSlice.join(DELIM);
+      const joined = flattenedSlice.join("\n");
 
       let translatedJoined = await translateChunk(joined, sl, tl);
       let parts = translatedJoined.split(/\r?\n+/);
 
       if (parts.length !== slice.length) {
-        const DELIM2 = " ||| ";
-        translatedJoined = await translateChunk(flattenedSlice.join(DELIM2), sl, tl);
-        parts = translatedJoined.split(/\s*\|\|\|\s*/);
-      }
-
-      if (parts.length !== slice.length) {
-        parts = [];
-        for (const flatLine of flattenedSlice) {
-          parts.push(await translateChunk(flatLine, sl, tl));
+        const joinedPipe = flattenedSlice.join(" ||| ");
+        const translatedPipe = await translateChunk(joinedPipe, sl, tl);
+        const pipeParts = translatedPipe.split(/\s*\|\|\|\s*/);
+        if (pipeParts.length === slice.length) {
+          parts = pipeParts;
+        } else {
+          // Tek batch içinde paralel ama kontrollü çevir (sıralı bekleyip 7 dakika uzamasın)
+          parts = await Promise.all(flattenedSlice.map(flatLine => translateChunk(flatLine, sl, tl)));
         }
       }
 
       for (let j = 0; j < slice.length; j++) {
-        const cand = (parts[j] || "").trim();
-        if (!isUntranslatedFallback(flattenedSlice[j], cand, sl, tl)) {
-          slice[j].translatedText = cleanTranslatedSubtitle(cand, tl);
-        } else {
-          const single = await translateChunk(flattenedSlice[j], sl, tl);
-          slice[j].translatedText = cleanTranslatedSubtitle(single || slice[j].text, tl);
-        }
+        const rawCandidate = (parts[j] || flattenedSlice[j] || slice[j].text).trim();
+        slice[j].translatedText = cleanTranslatedSubtitle(rawCandidate, tl);
       }
     }
 
-    async function translateEntries(entries, sl, tl, onProgress) {
-      const batchSize = 15;
-      const concurrency = 2;
+    async function translateEntries(entries, sl, tl, onProgress, startTimeMs = performance.now()) {
+      const batchSize = 40;
+      const concurrency = 6;
       const batches = [];
 
       for (let i = 0; i < entries.length; i += batchSize) {
@@ -2089,7 +2077,8 @@
           await translateBatchSlice(slice, sl, tl);
           completedEntries += slice.length;
           const pct = Math.min(100, Math.round((completedEntries / entries.length) * 100));
-          onProgress(pct, Math.min(completedEntries, entries.length), entries.length);
+          const sec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
+          onProgress(pct, Math.min(completedEntries, entries.length), entries.length, sec);
         }
       }
 
@@ -2193,17 +2182,23 @@
         if (fsPlugin && typeof fsPlugin.writeFile === "function") {
           try {
             if (typeof fsPlugin.requestPermissions === "function") {
-              await fsPlugin.requestPermissions().catch(() => {});
+              await Promise.race([
+                fsPlugin.requestPermissions().catch(() => {}),
+                new Promise(r => setTimeout(r, 1500))
+              ]);
             }
             const directories = ["DOWNLOADS", "DOCUMENTS", "EXTERNAL_STORAGE", "CACHE"];
             for (const dir of directories) {
               try {
-                const writeRes = await fsPlugin.writeFile({
-                  path: outFileName,
-                  data: base64Data,
-                  directory: dir,
-                  recursive: true
-                });
+                const writeRes = await Promise.race([
+                  fsPlugin.writeFile({
+                    path: outFileName,
+                    data: base64Data,
+                    directory: dir,
+                    recursive: true
+                  }),
+                  new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))
+                ]);
                 if (dir === "CACHE" && writeRes && writeRes.uri) {
                   const sharePlugin = (cap.Plugins && cap.Plugins.Share)
                     || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Share") : null);
@@ -2229,17 +2224,30 @@
       const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
       const blobUrl = URL.createObjectURL(blob);
 
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = outFileName;
-      a.rel = "noopener";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      try {
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = outFileName;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (_) {}
+
+      if (navigator.share && typeof File === "function") {
+        try {
+          const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "text/plain;charset=utf-8" });
+          if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({ title: outFileName, files: [shareFile] });
+            statusText.textContent = t("downloadedToDevice", { name: outFileName });
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+            return;
+          }
+        } catch (_) {}
+      }
 
       statusText.textContent = `İndirme tetiklendi: ${outFileName}`;
-
       setTimeout(() => {
         URL.revokeObjectURL(blobUrl);
       }, 4000);
@@ -2288,10 +2296,10 @@
             continue;
           }
 
-          await translateEntries(entries, sl, tl, (pct, cur, tot) => {
+          await translateEntries(entries, sl, tl, (pct, cur, tot, sec) => {
             progressBar.style.width = `${pct}%`;
-            statusText.textContent = t("progressText", { name: file.name, cur, tot });
-          });
+            statusText.textContent = t("progressText", { name: file.name, pct, cur, tot, sec });
+          }, startTimeMs);
 
           const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
           const baseName = file.name.replace(/\.[^.]+$/, "");
