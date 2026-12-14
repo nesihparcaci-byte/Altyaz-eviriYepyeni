@@ -836,7 +836,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v15</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v16</div>
         </div>
       </div>
 
@@ -2229,41 +2229,48 @@
         }
       }
 
-      // 3) Web Share API ile dosya kaydetme / paylasim penceresini acmayi dene
-      if (navigator.share && typeof File === "function") {
-        const mimeCandidates = ["text/plain;charset=utf-8", "application/octet-stream"];
-        for (const mimeType of mimeCandidates) {
-          try {
-            const shareFile = new File([utf8Bom, outputContent], outFileName, { type: mimeType });
-            if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
-              await navigator.share({
-                title: outFileName,
-                files: [shareFile]
-              });
-              statusText.textContent = t("downloadedToDevice", { name: outFileName });
-              return;
-            }
-          } catch (shareErr) {
-            if (shareErr && shareErr.name === "AbortError") {
-              statusText.textContent = `Kaydetme/paylaşım iptal edildi: ${outFileName}`;
-              return;
-            }
-          }
-        }
-      }
-
-      // 4) Tarayici / WebView Blob indirmesini tetikle
+      // 3) Once Blob ve Data URL baglantisi ile dogrudan indirmeyi tetikle
       let anchorOk = false;
       try {
         saveBlobViaAnchor(blob, outFileName);
+        const dataUrl = `data:text/plain;charset=utf-8;base64,${encodeURIComponent(base64Data)}`;
+        const aData = document.createElement("a");
+        aData.href = dataUrl;
+        aData.download = outFileName;
+        aData.rel = "noopener";
+        aData.style.display = "none";
+        document.body.appendChild(aData);
+        aData.click();
+        document.body.removeChild(aData);
         anchorOk = true;
       } catch (_) {}
 
       if (anchorOk) {
-        statusText.textContent = `WebView 'download' özniteliğini doğrudan İndirilenler'e yazmıyor (${outFileName}). Kopyala ile metni alıp kaydedebilirsin.`;
-      } else {
-        statusText.textContent = `Bu WebView dosya indirmeyi desteklemiyor; Kopyala ile metni alabilirsin: ${outFileName}`;
+        statusText.textContent = t("downloadedToDevice", { name: outFileName });
+        return;
       }
+
+      // 4) Gerekirse Web Share API ile kaydetme / paylasim penceresini ac
+      if (navigator.share && typeof File === "function") {
+        try {
+          const shareFile = new File([utf8Bom, outputContent], outFileName, { type: "text/plain;charset=utf-8" });
+          if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({
+              title: outFileName,
+              files: [shareFile]
+            });
+            statusText.textContent = t("downloadedToDevice", { name: outFileName });
+            return;
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") {
+            statusText.textContent = `Kaydetme/paylaşım iptal edildi: ${outFileName}`;
+            return;
+          }
+        }
+      }
+
+      statusText.textContent = `İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: ${outFileName}`;
     }
 
     translateBtn.addEventListener("click", async () => {
