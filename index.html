@@ -2284,17 +2284,35 @@
         if (typeof plugin.initialize === "function") {
           await plugin.initialize({ initializeForTesting: true });
         }
-        if (typeof plugin.prepareRewardInterstitialAd === "function") {
+
+        if (typeof plugin.prepareRewardInterstitialAd === "function" && typeof plugin.showRewardInterstitialAd === "function") {
           await plugin.prepareRewardInterstitialAd({
             adId: ADS.rewardedInterstitial,
             isTesting: true
           });
-        }
-        if (typeof plugin.showRewardedInterstitialAd === "function") {
-          const res = await plugin.showRewardedInterstitialAd();
+          const res = await plugin.showRewardInterstitialAd();
           return { ok: true, rewarded: true, raw: res || null };
         }
-        return { ok: false, rewarded: false, reason: "showRewardInterstitialAd_missing" };
+
+        if (typeof plugin.prepareRewardAd === "function" && typeof plugin.showRewardAd === "function") {
+          await plugin.prepareRewardAd({
+            adId: ADS.rewardedInterstitial,
+            isTesting: true
+          });
+          const res = await plugin.showRewardAd();
+          return { ok: true, rewarded: true, raw: res || null };
+        }
+
+        if (typeof plugin.prepareInterstitial === "function" && typeof plugin.showInterstitial === "function") {
+          await plugin.prepareInterstitial({
+            adId: ADS.rewardedInterstitial,
+            isTesting: true
+          });
+          const res = await plugin.showInterstitial();
+          return { ok: true, rewarded: true, raw: res || null };
+        }
+
+        return { ok: false, rewarded: false, reason: "no_reward_or_interstitial_method" };
       } catch (e) {
         return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) };
       }
