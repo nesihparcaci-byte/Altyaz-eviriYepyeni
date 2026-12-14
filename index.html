@@ -2071,16 +2071,24 @@
     function textToBase64Utf8(str) {
       const bytes = new TextEncoder().encode("\uFEFF" + str);
       let binary = "";
-      const chunkSize = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
       }
       return btoa(binary);
     }
 
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
+      statusBox.classList.add("show");
       const base64Data = textToBase64Utf8(outputContent);
       const cap = window.Capacitor;
+
+      if (window.Android && typeof window.Android.saveFile === "function") {
+        try {
+          window.Android.saveFile(outFileName, base64Data);
+          statusText.textContent = t("downloadedToDevice", { name: outFileName });
+          return;
+        } catch (_) {}
+      }
 
       if (cap) {
         const fsPlugin = (cap.Plugins && cap.Plugins.Filesystem)
@@ -2128,19 +2136,17 @@
       const a = document.createElement("a");
       a.href = blobUrl;
       a.download = outFileName;
+      a.rel = "noopener";
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
 
+      statusText.textContent = `İndirme tetiklendi: ${outFileName}`;
+
       setTimeout(() => {
-        if (window.Android && typeof window.Android.saveFile === "function") {
-          try {
-            window.Android.saveFile(outFileName, base64Data);
-          } catch (_) {}
-        }
         URL.revokeObjectURL(blobUrl);
-      }, 1500);
+      }, 4000);
     }
 
     translateBtn.addEventListener("click", async () => {
