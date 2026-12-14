@@ -2192,6 +2192,18 @@
       if (isNative) {
         const getPlugin = name => (cap.Plugins && cap.Plugins[name])
           || (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
+        // Once dogrudan Indirilenler/Subtitles klasorune kaydet
+        const saver = cap.Plugins && cap.Plugins.SaveDownload;
+        if (saver) {
+          try {
+            const saved = await saver.save({ name: outFileName, data: base64Data });
+            statusText.textContent = `Kaydedildi: İndirilenler/Subtitles/${saved.name}`;
+            return;
+          } catch (_) {
+            // Kaydedilemezse asagidaki paylasim penceresi acilir
+          }
+        }
+
         const fsPlugin = getPlugin("Filesystem");
         const sharePlugin = getPlugin("Share");
 
