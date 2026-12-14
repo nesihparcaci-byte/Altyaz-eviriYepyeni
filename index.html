@@ -562,6 +562,7 @@
       flex-shrink: 0;
       background: var(--success);
       color: #ffffff;
+      border: none;
       text-decoration: none;
       padding: 8px 14px;
       border-radius: 10px;
@@ -570,6 +571,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      cursor: pointer;
     }
 
     .modal-backdrop {
@@ -1178,6 +1180,7 @@
         progressText: "{name}: {cur} / {tot} satır çevrildi",
         downloadBtn: "⬇ İndir",
         doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
+        downloadedToDevice: "Kaydedildi (İndirilenler): {name}",
         errorPrefix: "Çeviri sırasında bir hata oluştu: ",
         modalTitleAdRequired: "Çeviri İçin Reklam İzleme Şartı",
         modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
@@ -1241,6 +1244,7 @@
         progressText: "{name}: {cur} / {tot} lines translated",
         downloadBtn: "⬇ Download",
         doneText: "Translation complete! ({sec}s) You can download your file below.",
+        downloadedToDevice: "Saved (Downloads): {name}",
         errorPrefix: "An error occurred during translation: ",
         modalTitleAdRequired: "Ad Required for Translation",
         modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
@@ -2064,6 +2068,81 @@
       await Promise.all(workers);
     }
 
+    function textToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode("\uFEFF" + str);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    async function downloadGeneratedSubtitle(outputContent, outFileName) {
+      const base64Data = textToBase64Utf8(outputContent);
+      const cap = window.Capacitor;
+
+      if (cap) {
+        const fsPlugin = (cap.Plugins && cap.Plugins.Filesystem)
+          || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Filesystem") : null);
+
+        if (fsPlugin && typeof fsPlugin.writeFile === "function") {
+          try {
+            if (typeof fsPlugin.requestPermissions === "function") {
+              await fsPlugin.requestPermissions().catch(() => {});
+            }
+            const directories = ["DOWNLOADS", "DOCUMENTS", "EXTERNAL_STORAGE", "CACHE"];
+            for (const dir of directories) {
+              try {
+                const writeRes = await fsPlugin.writeFile({
+                  path: outFileName,
+                  data: base64Data,
+                  directory: dir,
+                  recursive: true
+                });
+                if (dir === "CACHE" && writeRes && writeRes.uri) {
+                  const sharePlugin = (cap.Plugins && cap.Plugins.Share)
+                    || (typeof cap.registerPlugin === "function" ? cap.registerPlugin("Share") : null);
+                  if (sharePlugin && typeof sharePlugin.share === "function") {
+                    await sharePlugin.share({
+                      title: outFileName,
+                      url: writeRes.uri
+                    });
+                    statusText.textContent = t("downloadedToDevice", { name: outFileName });
+                    return;
+                  }
+                } else {
+                  statusText.textContent = t("downloadedToDevice", { name: `${outFileName} (${dir})` });
+                  return;
+                }
+              } catch (_) {}
+            }
+          } catch (_) {}
+        }
+      }
+
+      const utf8Bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
+      const blobUrl = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = outFileName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      setTimeout(() => {
+        if (window.Android && typeof window.Android.saveFile === "function") {
+          try {
+            window.Android.saveFile(outFileName, base64Data);
+          } catch (_) {}
+        }
+        URL.revokeObjectURL(blobUrl);
+      }, 1500);
+    }
+
     translateBtn.addEventListener("click", async () => {
       if (isTranslatingNow) return;
 
@@ -2115,8 +2194,6 @@
           const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
           const baseName = file.name.replace(/\.[^.]+$/, "");
           const outFileName = `${baseName}.${tl}.${outFormat}`;
-          const blob = new Blob([outputContent], { type: "text/plain;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
 
           const row = document.createElement("div");
           row.className = "download-item";
@@ -2126,11 +2203,13 @@
           labelSpan.title = outFileName;
           labelSpan.textContent = outFileName;
 
-          const dlBtn = document.createElement("a");
-          dlBtn.href = url;
-          dlBtn.download = outFileName;
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
           dlBtn.className = "download-btn";
           dlBtn.textContent = t("downloadBtn");
+          dlBtn.addEventListener("click", () => {
+            downloadGeneratedSubtitle(outputContent, outFileName);
+          });
 
           row.appendChild(labelSpan);
           row.appendChild(dlBtn);
