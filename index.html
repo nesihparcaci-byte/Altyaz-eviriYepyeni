@@ -1226,7 +1226,9 @@
         downloadStarted: "İndirme başlatıldı: {name}",
         downloadFailed: "İndirme başlatılamadı; Kopyala butonuyla metni alabilirsin: {name}",
         closeBtnText: "Kapat",
-        shareDialogTitle: "Altyazıyı kaydet veya paylaş"
+        shareDialogTitle: "Altyazıyı kaydet veya paylaş",
+        notTranslatedWarning: "⚠ {name} — 0/{total} satır çevrilebildi. Çeviri servislerine ulaşılamadı; çıktı kaynak dilde kaldı.",
+        serviceUnreachable: "Çeviri servisine ulaşılamadı ({err}). İnternet/DNS veya WebView ağ iznini kontrol et."
       },
       en: {
         pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation Across All Languages",
@@ -1298,7 +1300,9 @@
         downloadStarted: "Download started: {name}",
         downloadFailed: "Could not start the download; use the Copy button: {name}",
         closeBtnText: "Close",
-        shareDialogTitle: "Save or share the subtitle"
+        shareDialogTitle: "Save or share the subtitle",
+        notTranslatedWarning: "⚠ {name} — 0/{total} lines translated. No translation service responded; output kept the source language.",
+        serviceUnreachable: "Translation service unreachable ({err}). Check internet/DNS or WebView network permission."
       }
     };
 
@@ -2039,6 +2043,23 @@
       return s.includes("MYMEMORY WARNING") || s.includes("USED ALL AVAILABLE FREE TRANSLATIONS") || s.includes("USAGELIMITS.PHP");
     }
 
+    async function translateViaLingva(text, sl, tl) {
+      const langMap = { "zh-CN": "zh" };
+      const src = langMap[sl] || sl;
+      const dst = langMap[tl] || tl;
+      const url = `https://lingva.ml/api/v1/${encodeURIComponent(src)}/${encodeURIComponent(dst)}/${encodeURIComponent(text)}`;
+      const res = await fetchWithTimeout(url, 6500);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const out = data && data.translation ? String(data.translation) : "";
+      if (out.trim()) {
+        return out;
+      }
+      throw new Error("Empty lingva payload");
+    }
+
     async function tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl) {
       const url = `https://${host}/translate_a/single?client=${encodeURIComponent(clientParam)}&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetchWithTimeout(url, 6500);
@@ -2074,6 +2095,19 @@
           await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
         }
       }
+
+      // Lingva: ucretsiz, sinirsiz, CORS acik — gtx engellendiginde devreye girer
+      for (let attempt = 0; attempt < 2 && translated === null; attempt++) {
+        try {
+          translated = await translateViaLingva(text, sl, tl);
+        } catch (err) {
+          lastErr = err;
+          if (attempt === 0) {
+            await new Promise((r) => setTimeout(r, 400));
+          }
+        }
+      }
+
       lastTranslationNetworkError = lastErr && lastErr.message ? lastErr.message : String(lastErr || "");
 
       if (translated !== null) {
@@ -2346,7 +2380,9 @@
           const labelSpan = document.createElement("span");
           labelSpan.className = "download-file-label";
           labelSpan.title = outFileName;
-          labelSpan.textContent = `${outFileName} (${changedLines}/${entries.length} satır)`;
+          labelSpan.textContent = changedLines === 0
+            ? t("notTranslatedWarning", { name: outFileName, total: entries.length })
+            : `${outFileName} (${changedLines}/${entries.length} satır)`;
 
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
@@ -2395,7 +2431,7 @@
         if (downloadList.children.length > 0) {
           const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
           if (lastTranslationNetworkError) {
-            statusText.textContent = `Çeviri servisine ulaşılamadı (${lastTranslationNetworkError}). İnternet/DNS veya WebView ağ iznini kontrol et.`;
+            statusText.textContent = t("serviceUnreachable", { err: lastTranslationNetworkError });
           } else {
             statusText.textContent = t("doneText", { sec: elapsedSec });
           }
