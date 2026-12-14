@@ -1985,6 +1985,11 @@
       }
     }
 
+    function isMyMemoryQuotaMessage(str) {
+      const s = String(str || "").toUpperCase();
+      return s.includes("MYMEMORY WARNING") || s.includes("USED ALL AVAILABLE FREE TRANSLATIONS") || s.includes("USAGELIMITS.PHP");
+    }
+
     async function translateChunk(text, sl, tl) {
       if (!text.trim()) return text;
       if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
@@ -2001,7 +2006,7 @@
         const data = await res.json();
         if (Array.isArray(data) && Array.isArray(data[0])) {
           const joined = data[0].map(part => (Array.isArray(part) ? part[0] : "")).join("");
-          if (joined.trim()) {
+          if (joined.trim() && !isMyMemoryQuotaMessage(joined)) {
             translationCache.set(cacheKey, joined);
             return joined;
           }
@@ -2013,8 +2018,10 @@
       try {
         const fbRes = await fetchWithTimeout(fallbackUrl, 4500);
         const fbData = await fbRes.json();
-        if (fbData && fbData.responseData && fbData.responseData.translatedText) {
-          const fbText = fbData.responseData.translatedText;
+        const fbText = fbData && fbData.responseData && fbData.responseData.translatedText
+          ? String(fbData.responseData.translatedText)
+          : "";
+        if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
           translationCache.set(cacheKey, fbText);
           return fbText;
         }
