@@ -29,6 +29,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
       - name: Prepare web dist folder
         run: |
@@ -199,7 +200,7 @@ jobs:
             for (const p of perms) {
               const nameMatch = p.match(/android:name="([^"]+)"/);
               if (nameMatch && !xml.includes(nameMatch[1])) {
-                xml = xml.replace("<manifest", `<manifest`).replace(/<application/, `${p}\n    <application`);
+                xml = xml.replace(/<application/, `${p}\n    <application`);
               }
             }
 
@@ -216,12 +217,38 @@ jobs:
           }
           '
 
-      - name: Sync Capacitor and build debug APK
+      - name: Configure Gradle mirror fallback and sync Capacitor
         run: |
           npx cap sync android
+          cat > android/init.gradle <<'EOF'
+          allprojects {
+              buildscript {
+                  repositories {
+                      google()
+                      mavenCentral()
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  }
+              }
+              repositories {
+                  google()
+                  mavenCentral()
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+              }
+          }
+          EOF
+
+      - name: Build debug APK with retry
+        run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt..."
+            if ./gradlew assembleDebug --init-script init.gradle --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
