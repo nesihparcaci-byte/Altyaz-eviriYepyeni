@@ -71,7 +71,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* ===== HEADER ===== */
     .header-card {
       display: flex;
       flex-direction: column;
@@ -125,7 +124,6 @@
       width: 100%;
     }
 
-    /* ===== BUTTONS ===== */
     .btn {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -190,7 +188,6 @@
       justify-content: center;
     }
 
-    /* ===== DROPZONE ===== */
     .dropzone {
       border: 2px dashed #7dd3fc;
       border-radius: 16px;
@@ -306,7 +303,6 @@
     }
     body[data-theme="dark"] .file-preview-meta { color: #7dd3fc; }
 
-    /* ===== LANGUAGE CARDS ===== */
     .lang-card {
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
@@ -405,7 +401,6 @@
       color: #fff;
     }
 
-    /* ===== COLLAPSE ===== */
     .collapse-card {
       background: var(--soft-blue);
       border: 1px solid #dbeafe;
@@ -481,7 +476,6 @@
       border-color: var(--border);
     }
 
-    /* ===== STATUS / PROGRESS ===== */
     .status-box {
       margin-top: 16px;
       padding: 16px;
@@ -588,7 +582,6 @@
       border-color: var(--border);
     }
 
-    /* ===== MODAL ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -697,7 +690,6 @@
       justify-content: center;
     }
 
-    /* ===== FOOTER & INFO ===== */
     footer {
       text-align: center;
       font-size: 13px;
@@ -803,7 +795,6 @@
     }
     .info-center-card.open { display: block; }
 
-    /* small screens */
     @media (max-width: 420px) {
       body { padding: 12px 10px 48px; }
       .card { padding: 16px 14px; }
@@ -821,7 +812,7 @@
         <div class="badge-icon" id="brandBadge">TR</div>
         <div>
           <h1 id="appTitle">Altyazı Çevirici</h1>
-          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v17</div>
+          <div class="subtitle" id="headerSubtitle">SRT, VTT, ASS/SSA veya SUB → Altyazı · v18</div>
         </div>
       </div>
 
@@ -1136,12 +1127,11 @@
       { code: "zu", name: "🇿🇦 isiZulu", trName: "🇿🇦 Zuluca" }
     ];
 
-    // Minimal i18n – full for tr/en, fallback for others
     const UI_I18N = {
       tr: {
         pageTitle: "Altyazı Çevirici — SRT, VTT, ASS ve SUB Çevirisi",
         appTitle: "Altyazı Çevirici",
-        headerSubtitle: "SRT, VTT, ASS/SSA veya SUB → Altyazı",
+        headerSubtitle: "SRT, VTT, ASS/SSA veya SUB → Altyazı · v18",
         autoOption: "🌐 Otomatik",
         themeLight: "☀️ Açık",
         themeDark: "🌙 Koyu",
@@ -1209,7 +1199,7 @@
       en: {
         pageTitle: "Subtitle Translator — SRT, VTT, ASS & SUB Translation",
         appTitle: "Subtitle Translator",
-        headerSubtitle: "SRT, VTT, ASS/SSA or SUB → Subtitle",
+        headerSubtitle: "SRT, VTT, ASS/SSA or SUB → Subtitle · v18",
         autoOption: "🌐 Auto",
         themeLight: "☀️ Light",
         themeDark: "🌙 Dark",
@@ -1276,7 +1266,6 @@
       }
     };
 
-    // Elements
     const sourceLangSelect = document.getElementById("sourceLang");
     const targetLangSelect = document.getElementById("targetLang");
     const sourceLangFilter = document.getElementById("sourceLangFilter");
@@ -1316,7 +1305,6 @@
     let isTranslatingNow = false;
     let lastTranslationNetworkError = "";
 
-    // ===== Subscription (unified localStorage) =====
     function isSubscribed() {
       try {
         if (window.AltyaziBridge && typeof window.AltyaziBridge.isSubscribed === "function") {
@@ -1351,7 +1339,6 @@
       return true;
     }
 
-    // ===== Utils =====
     function hasSupportedSubExt(name) {
       const lower = String(name || "").toLowerCase();
       return SUPPORTED_SUB_EXTS.some(ext => lower.endsWith(ext));
@@ -1627,7 +1614,6 @@
       renderFilePreviews();
     }
 
-    // ===== Ad / Modal =====
     function cleanupAdTimer() {
       if (adTimerInterval) {
         clearInterval(adTimerInterval);
@@ -1657,7 +1643,6 @@
     }
 
     function requireAdBeforeTranslation() {
-      // FIX: Skip modal if already subscribed
       if (isSubscribed()) {
         return Promise.resolve(true);
       }
@@ -1709,7 +1694,6 @@
       resolvePendingAd(true);
     });
 
-    // ===== Event listeners =====
     themeToggleBtn.addEventListener("click", () => {
       const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.body.setAttribute("data-theme", next);
@@ -1798,7 +1782,6 @@
       btn.addEventListener("click", () => openPolicyTab(btn.dataset.tab, false, false));
     });
 
-    // ===== Subtitle parsing / building =====
     function scaleMs(ms, srcFps, dstFps) {
       const ratio = Number(srcFps) / Number(dstFps);
       if (!isFinite(ratio) || ratio <= 0) return ms;
@@ -1970,7 +1953,6 @@
       return out;
     }
 
-    // ===== Translation (improved) =====
     async function fetchWithTimeout(url, timeoutMs = 7000) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -2024,7 +2006,6 @@
         if (attempt < retries) await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
       }
 
-      // Fallback MyMemory
       const fallbackSl = sl === "auto" ? "en" : sl;
       const fallbackUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tl)}`;
       try {
@@ -2047,9 +2028,6 @@
 
     async function translateBatchSlice(slice, sl, tl) {
       const flattenedSlice = slice.map(item => flattenEntryText(item.text));
-
-      // Prefer individual requests for reliability (avoids line-count drift)
-      // Still use small concurrency inside
       const results = [];
       const concurrency = 4;
       let idx = 0;
@@ -2069,8 +2047,8 @@
     }
 
     async function translateEntries(entries, sl, tl, onProgress, startTimeMs = performance.now()) {
-      const batchSize = 24;          // smaller batches = more reliable
-      const concurrency = 3;         // lower concurrency against rate limits
+      const batchSize = 24;
+      const concurrency = 3;
       const batches = [];
       for (let i = 0; i < entries.length; i += batchSize) {
         batches.push(entries.slice(i, i + batchSize));
@@ -2088,7 +2066,6 @@
           const pct = Math.min(100, Math.round((completedEntries / entries.length) * 100));
           const sec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
           onProgress(pct, Math.min(completedEntries, entries.length), entries.length, sec);
-          // tiny pause between batches to reduce rate-limit chance
           if (nextBatchIdx < batches.length) await new Promise(r => setTimeout(r, 80));
         }
       }
@@ -2097,7 +2074,6 @@
       await Promise.all(workers);
     }
 
-    // ===== Download =====
     function textToBase64Utf8(str) {
       const bytes = new TextEncoder().encode("\uFEFF" + str);
       let binary = "";
@@ -2176,7 +2152,6 @@
       }
     }
 
-    // ===== Main translate handler =====
     translateBtn.addEventListener("click", async () => {
       if (isTranslatingNow) return;
       if (!selectedFiles.length) {
@@ -2305,14 +2280,14 @@
       }
     });
 
-    // ===== Bridge (subscription + ads) =====
     (() => {
       const PRICE_TRY = 14.99;
       const ADS = {
+        appId: "ca-app-pub-2667841861418452~1422026637",
         bannerName: "altyazi_alt_banner",
-        banner: "ca-app-pub-2667841861418452/4791231904",
-        rewardedInterstitialName: "ek_hak_odullu",
-        rewardedInterstitial: "ca-app-pub-2667841861418452/1208703402"
+        banner: "ca-app-pub-2667841861418452/8299260321",
+        rewardedInterstitialName: "ceviri_odullu_gecis",
+        rewardedInterstitial: "ca-app-pub-2667841861418452/3599110757"
       };
 
       function admobPlugin() {
@@ -2344,12 +2319,43 @@
       function bridgeSetSubscribed(months = 1) {
         const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
         localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt }));
+        hideBanner();
         return true;
       }
 
       function bridgeCancelSubscription() {
         localStorage.removeItem(SUB_KEY);
         return true;
+      }
+
+      async function showBanner() {
+        if (bridgeIsSubscribed()) return { ok: false, reason: "subscribed" };
+        const plugin = admobPlugin();
+        if (!plugin || typeof plugin.showBanner !== "function") return { ok: false, reason: "plugin_unavailable" };
+        try {
+          if (typeof plugin.initialize === "function") {
+            await plugin.initialize({ initializeForTesting: false });
+          }
+          await plugin.showBanner({
+            adId: ADS.banner,
+            position: "BOTTOM_CENTER",
+            isTesting: false
+          });
+          return { ok: true };
+        } catch (e) {
+          return { ok: false, reason: String(e && e.message ? e.message : e) };
+        }
+      }
+
+      async function hideBanner() {
+        const plugin = admobPlugin();
+        if (!plugin || typeof plugin.hideBanner !== "function") return { ok: false, reason: "plugin_unavailable" };
+        try {
+          await plugin.hideBanner();
+          return { ok: true };
+        } catch (e) {
+          return { ok: false, reason: String(e && e.message ? e.message : e) };
+        }
       }
 
       async function showRewardedInterstitial() {
@@ -2381,11 +2387,16 @@
         isSubscribed: bridgeIsSubscribed,
         setSubscribed: bridgeSetSubscribed,
         cancelSubscription: bridgeCancelSubscription,
+        showBanner,
+        hideBanner,
         showRewardedInterstitial
       };
+
+      window.addEventListener("load", () => {
+        showBanner();
+      });
     })();
 
-    // Init
     applyUILanguage();
   </script>
 </body>
