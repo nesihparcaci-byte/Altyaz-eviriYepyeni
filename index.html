@@ -639,14 +639,18 @@
         copyBtn: "Kopyala",
         copiedBtn: "Kopyalandı ✓",
         doneText: "Çeviri tamamlandı! ({sec} sn) Dosyanızı aşağıdan indirebilirsiniz.",
+        partialFailureText: "Çeviri kısmen başarısız oldu ({failed}/{total} satır çevrilemedi). Çıktıyı kontrol edin.",
+        allFailedText: "Çeviri servisleri yanıt vermedi; çevrilmiş çıktı oluşturulamadı.",
         downloadedToDevice: "Kaydedildi (İndirilenler): {name}",
         errorPrefix: "Çeviri sırasında bir hata oluştu: ",
         modalTitleAdRequired: "Çeviri İçin Reklam İzleme Şartı",
         modalDescAdRequired: "Bu çeviriyi başlatmak için kısa bir reklam izleyin veya reklamsız sınırsız kullanım için {price}/ay aboneliğe geçin.",
         watchAdBtnText: "🎬 Reklam İzle ve Çeviriyi Başlat",
         subCtaText: "⭐ Sınırsız Aboneliğe Geç ({price}/ay)",
-        adWatchingMsg: "Reklam yükleniyor ve gösteriliyor... ({s} sn)",
+        adWatchingMsg: "Reklam yükleniyor ve gösteriliyor...",
+        adUnavailableMsg: "Şu anda reklam gösterilemedi ({reason}). Çeviri başlatılamadı.",
         adRewardGranted: "Reklam tamamlandı! Çeviri başlatılıyor...",
+        subUnavailableMsg: "Ödeme/abonelik servisi bu ortamda aktif değil. Gerçek ödeme onayı olmadan abonelik açılamaz.",
         networkError: "Çeviri servisine ulaşılamadı ({err}). İnternet bağlantınızı kontrol edin.",
         closeBtn: "Kapat"
       },
@@ -707,14 +711,18 @@
         copyBtn: "Copy",
         copiedBtn: "Copied ✓",
         doneText: "Translation complete! ({sec}s) You can download your file below.",
+        partialFailureText: "Translation partially failed ({failed}/{total} lines could not be translated). Please review output.",
+        allFailedText: "Translation services failed; no translated output could be generated.",
         downloadedToDevice: "Saved (Downloads): {name}",
         errorPrefix: "An error occurred during translation: ",
         modalTitleAdRequired: "Ad Required for Translation",
         modalDescAdRequired: "Watch a short ad to start this translation or subscribe for {price}/mo for ad-free unlimited use.",
         watchAdBtnText: "🎬 Watch Ad & Start Translation",
         subCtaText: "⭐ Upgrade to Unlimited ({price}/mo)",
-        adWatchingMsg: "Loading and showing ad... ({s}s)",
+        adWatchingMsg: "Loading and showing ad...",
+        adUnavailableMsg: "Could not show ad ({reason}). Translation cannot start.",
         adRewardGranted: "Ad completed! Starting translation...",
+        subUnavailableMsg: "Billing/subscription service is not active here. Subscription cannot be enabled without payment confirmation.",
         networkError: "Could not reach translation service ({err}). Check your internet connection.",
         closeBtn: "Close"
       }
@@ -755,7 +763,6 @@
     let selectedFiles = [];
     let currentUiLang = "tr";
     let pendingAdResolver = null;
-    let adTimerInterval = null;
     let isTranslatingNow = false;
     let lastTranslationNetworkError = "";
 
@@ -767,28 +774,8 @@
         const raw = localStorage.getItem(SUB_KEY);
         if (!raw) return false;
         const d = JSON.parse(raw);
-        return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
+        return Boolean(d && d.active && d.verified && Number(d.expiresAt) > Date.now());
       } catch (_) { return false; }
-    }
-
-    function setSubscribed(active = true) {
-      if (window.AltyaziBridge) {
-        if (active && typeof window.AltyaziBridge.setSubscribed === "function") {
-          window.AltyaziBridge.setSubscribed(1);
-          return true;
-        }
-        if (!active && typeof window.AltyaziBridge.cancelSubscription === "function") {
-          window.AltyaziBridge.cancelSubscription();
-          return true;
-        }
-      }
-      if (active) {
-        const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
-        localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, expiresAt }));
-      } else {
-        localStorage.removeItem(SUB_KEY);
-      }
-      return true;
     }
 
     function hasSupportedSubExt(name) {
@@ -984,7 +971,6 @@
     }
 
     function resetAll() {
-      setSubscribed(false);
       isTranslatingNow = false;
       translateBtn.disabled = false;
       selectedFiles = [];
@@ -1005,15 +991,10 @@
       renderFilePreviews();
     }
 
-    function cleanupAdTimer() {
-      if (adTimerInterval) { clearInterval(adTimerInterval); adTimerInterval = null; }
-    }
-
     function resolvePendingAd(approved) {
-      cleanupAdTimer();
       quotaModal.classList.remove("open");
       watchAdBtn.disabled = false;
-      adCountdownText.style.display = "none";
+      activateSubBtn.disabled = false;
       const resolver = pendingAdResolver;
       pendingAdResolver = null;
       if (typeof resolver === "function") resolver(Boolean(approved));
@@ -1027,6 +1008,7 @@
       closeQuotaModalBtn.textContent = t("closeBtn");
       adCountdownText.style.display = "none";
       watchAdBtn.disabled = false;
+      activateSubBtn.disabled = false;
       quotaModal.classList.add("open");
     }
 
@@ -1040,43 +1022,57 @@
     quotaModal.addEventListener("click", (e) => { if (e.target === quotaModal) resolvePendingAd(false); });
 
     watchAdBtn.addEventListener("click", async () => {
-      cleanupAdTimer();
       watchAdBtn.disabled = true;
+      activateSubBtn.disabled = true;
       adCountdownText.style.display = "block";
+      adCountdownText.textContent = t("adWatchingMsg");
 
       if (window.AltyaziBridge && typeof window.AltyaziBridge.showRewardedInterstitial === "function") {
         try {
-          adCountdownText.textContent = t("adWatchingMsg", { s: 3 });
           const bridgeRes = await window.AltyaziBridge.showRewardedInterstitial();
-          if (bridgeRes && bridgeRes.ok) {
+          if (bridgeRes && bridgeRes.ok && bridgeRes.rewarded) {
             adCountdownText.textContent = t("adRewardGranted");
-            setTimeout(() => resolvePendingAd(Boolean(bridgeRes.rewarded)), 350);
+            setTimeout(() => resolvePendingAd(true), 250);
             return;
           }
-          if (bridgeRes && bridgeRes.reason) {
-            adCountdownText.textContent = `AdMob: ${bridgeRes.reason} (5 sn)`;
-          }
+          const reason = (bridgeRes && bridgeRes.reason) || "ad_not_rewarded";
+          adCountdownText.textContent = t("adUnavailableMsg", { reason });
+          watchAdBtn.disabled = false;
+          activateSubBtn.disabled = false;
+          return;
         } catch (e) {
-          adCountdownText.textContent = `AdMob hata: ${(e && e.message) || e} (5 sn)`;
+          adCountdownText.textContent = t("adUnavailableMsg", { reason: (e && e.message) || e });
+          watchAdBtn.disabled = false;
+          activateSubBtn.disabled = false;
+          return;
         }
       }
 
-      let sec = 5;
-      setTimeout(() => {
-        adCountdownText.textContent = t("adWatchingMsg", { s: sec });
-        adTimerInterval = setInterval(() => {
-          sec -= 1;
-          if (sec > 0) adCountdownText.textContent = t("adWatchingMsg", { s: sec });
-          else {
-            cleanupAdTimer();
-            adCountdownText.textContent = t("adRewardGranted");
-            setTimeout(() => resolvePendingAd(true), 400);
-          }
-        }, 1000);
-      }, 900);
+      adCountdownText.textContent = t("adUnavailableMsg", { reason: "native_admob_required" });
+      watchAdBtn.disabled = false;
+      activateSubBtn.disabled = false;
     });
 
-    activateSubBtn.addEventListener("click", () => { setSubscribed(true); resolvePendingAd(true); });
+    activateSubBtn.addEventListener("click", async () => {
+      activateSubBtn.disabled = true;
+      adCountdownText.style.display = "block";
+      if (window.AltyaziBridge && typeof window.AltyaziBridge.purchaseSubscription === "function") {
+        try {
+          const res = await window.AltyaziBridge.purchaseSubscription();
+          if (res && res.ok && res.active) {
+            resolvePendingAd(true);
+            return;
+          }
+          adCountdownText.textContent = (res && res.reason) || t("subUnavailableMsg");
+        } catch (e) {
+          adCountdownText.textContent = (e && e.message) || t("subUnavailableMsg");
+        }
+      } else {
+        adCountdownText.textContent = t("subUnavailableMsg");
+      }
+      activateSubBtn.disabled = false;
+    });
+
     themeToggleBtn.addEventListener("click", () => {
       const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.body.setAttribute("data-theme", next);
@@ -1225,17 +1221,21 @@
     }
 
     async function translateChunk(text, sl, tl, retries = 1) {
-      if (!text || !text.trim()) return text;
-      if (sl !== "auto" && sl === tl) return cleanTranslatedSubtitle(text, tl);
+      if (!text || !text.trim()) return { text, ok: true };
+      if (sl !== "auto" && sl === tl) return { text: cleanTranslatedSubtitle(text, tl), ok: true };
       const cacheKey = `${sl}|${tl}|${text}`;
-      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+      if (translationCache.has(cacheKey)) return { text: translationCache.get(cacheKey), ok: true };
       const endpoints = [["translate.googleapis.com", "gtx"], ["clients5.google.com", "dict-chrome-ex"]];
       for (let attempt = 0; attempt <= retries; attempt++) {
         for (const [host, clientParam] of endpoints) {
           try {
             const translated = await tryGoogleTranslateEndpoint(host, clientParam, text, sl, tl);
-            translationCache.set(cacheKey, translated); lastTranslationNetworkError = ""; return translated;
-          } catch (err) { lastTranslationNetworkError = err && err.message ? err.message : String(err); }
+            translationCache.set(cacheKey, translated);
+            lastTranslationNetworkError = "";
+            return { text: translated, ok: true };
+          } catch (err) {
+            lastTranslationNetworkError = err && err.message ? err.message : String(err);
+          }
         }
         if (attempt < retries) await new Promise(r => setTimeout(r, 400 + Math.random() * 300));
       }
@@ -1246,35 +1246,59 @@
         if (fbRes.ok) {
           const fbData = await fbRes.json();
           const fbText = fbData?.responseData?.translatedText ? String(fbData.responseData.translatedText) : "";
-          if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) { translationCache.set(cacheKey, fbText); lastTranslationNetworkError = ""; return fbText; }
+          if (fbText.trim() && !isMyMemoryQuotaMessage(fbText)) {
+            translationCache.set(cacheKey, fbText);
+            lastTranslationNetworkError = "";
+            return { text: fbText, ok: true };
+          }
         }
-      } catch (err) { lastTranslationNetworkError = err && err.message ? err.message : String(err); }
-      return text;
+      } catch (err) {
+        lastTranslationNetworkError = err && err.message ? err.message : String(err);
+      }
+      return { text, ok: false };
     }
 
     async function translateBatchSlice(slice, sl, tl) {
       const flattenedSlice = slice.map(item => flattenEntryText(item.text));
       const results = [];
       let idx = 0;
-      async function worker() { while (idx < flattenedSlice.length) { const i = idx++; results[i] = await translateChunk(flattenedSlice[i], sl, tl); } }
+      async function worker() {
+        while (idx < flattenedSlice.length) {
+          const i = idx++;
+          results[i] = await translateChunk(flattenedSlice[i], sl, tl);
+        }
+      }
       await Promise.all(Array.from({ length: Math.min(4, flattenedSlice.length) }, () => worker()));
-      for (let j = 0; j < slice.length; j++) slice[j].translatedText = cleanTranslatedSubtitle((results[j] || flattenedSlice[j] || slice[j].text).trim(), tl);
+      let failedInSlice = 0;
+      for (let j = 0; j < slice.length; j++) {
+        const res = results[j] || { text: flattenedSlice[j] || slice[j].text, ok: false };
+        if (res.ok) {
+          slice[j].translatedText = cleanTranslatedSubtitle(res.text.trim(), tl);
+          slice[j].translationFailed = false;
+        } else {
+          slice[j].translatedText = `[ÇEVRİLEMEDİ] ${slice[j].text}`;
+          slice[j].translationFailed = true;
+          failedInSlice += 1;
+        }
+      }
+      return failedInSlice;
     }
 
     async function translateEntries(entries, sl, tl, onProgress, startTimeMs = performance.now()) {
       const batchSize = 24, concurrency = 3, batches = [];
       for (let i = 0; i < entries.length; i += batchSize) batches.push(entries.slice(i, i + batchSize));
-      let completedEntries = 0, nextBatchIdx = 0;
+      let completedEntries = 0, nextBatchIdx = 0, failedCount = 0;
       async function worker() {
         while (nextBatchIdx < batches.length) {
           const slice = batches[nextBatchIdx++];
-          await translateBatchSlice(slice, sl, tl);
+          failedCount += await translateBatchSlice(slice, sl, tl);
           completedEntries += slice.length;
           onProgress(Math.min(100, Math.round((completedEntries / entries.length) * 100)), Math.min(completedEntries, entries.length), entries.length, ((performance.now() - startTimeMs) / 1000).toFixed(1));
           if (nextBatchIdx < batches.length) await new Promise(r => setTimeout(r, 80));
         }
       }
       await Promise.all(Array.from({ length: Math.min(concurrency, batches.length) }, () => worker()));
+      return failedCount;
     }
 
     function textToBase64Utf8(str) {
@@ -1382,16 +1406,21 @@
         const startTimeMs = performance.now(), sl = sourceLangSelect.value, tl = targetLangSelect.value;
         const outFormat = document.getElementById("outputFormat").value, srcFps = document.getElementById("sourceFps").value, dstFps = document.getElementById("targetFps").value;
         statusBox.classList.add("show"); downloadList.innerHTML = ""; progressBar.style.width = "5%"; statusText.textContent = t("readingFiles"); lastTranslationNetworkError = "";
+        let totalFailed = 0, totalEntries = 0, anyGenerated = false;
         for (const file of selectedFiles) {
           if (!hasSupportedSubExt(file.name)) { statusText.textContent = t("unsupportedFile", { name: file.name }); continue; }
           const entries = parseSubtitleEntries(decodeBytesBestEffort(await file.arrayBuffer()), file.name, srcFps);
           if (!entries.length) { statusText.textContent = t("noLinesFound", { name: file.name }); continue; }
-          await translateEntries(entries, sl, tl, (pct, cur, tot, sec) => { progressBar.style.width = `${pct}%`; statusText.textContent = t("progressText", { name: file.name, pct, cur, tot, sec }); }, startTimeMs);
+          totalEntries += entries.length;
+          const failedCount = await translateEntries(entries, sl, tl, (pct, cur, tot, sec) => { progressBar.style.width = `${pct}%`; statusText.textContent = t("progressText", { name: file.name, pct, cur, tot, sec }); }, startTimeMs);
+          totalFailed += failedCount;
+          if (failedCount === entries.length) continue;
+          anyGenerated = true;
           const outputContent = buildSubtitleOutput(entries, outFormat, srcFps, dstFps);
           const outFileName = `${file.name.replace(/\.[^.]+$/, "")}.${tl}.${outFormat}`;
-          const changedLines = entries.filter(e => flattenEntryText(e.translatedText || e.text).toLowerCase() !== flattenEntryText(e.text).toLowerCase()).length;
+          const succeededLines = entries.filter(e => !e.translationFailed).length;
           const row = document.createElement("div"); row.className = "download-item";
-          const labelSpan = document.createElement("span"); labelSpan.className = "download-file-label"; labelSpan.title = outFileName; labelSpan.textContent = `${outFileName} (${changedLines}/${entries.length})`;
+          const labelSpan = document.createElement("span"); labelSpan.className = "download-file-label"; labelSpan.title = outFileName; labelSpan.textContent = `${outFileName} (${succeededLines}/${entries.length})`;
           const actions = document.createElement("div"); actions.className = "download-actions";
           const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "copy-sub-btn"; copyBtn.textContent = t("copyBtn");
           const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "download-btn"; dlBtn.textContent = t("downloadBtn");
@@ -1409,9 +1438,14 @@
           downloadList.appendChild(row); downloadList.appendChild(previewArea);
         }
         progressBar.style.width = "100%";
-        if (downloadList.children.length > 0) {
+        if (!anyGenerated && totalEntries > 0) {
+          statusText.textContent = lastTranslationNetworkError
+            ? t("networkError", { err: lastTranslationNetworkError })
+            : t("allFailedText");
+        } else if (downloadList.children.length > 0) {
           const elapsedSec = ((performance.now() - startTimeMs) / 1000).toFixed(1);
-          statusText.textContent = lastTranslationNetworkError ? t("networkError", { err: lastTranslationNetworkError }) : t("doneText", { sec: elapsedSec });
+          if (totalFailed > 0) statusText.textContent = t("partialFailureText", { failed: totalFailed, total: totalEntries });
+          else statusText.textContent = t("doneText", { sec: elapsedSec });
         }
       } catch (err) {
         statusBox.classList.add("show");
@@ -1460,17 +1494,32 @@
           const raw = localStorage.getItem(SUB_KEY);
           if (!raw) return false;
           const d = JSON.parse(raw);
-          return Boolean(d && d.active && Number(d.expiresAt) > Date.now());
+          return Boolean(d && d.active && d.verified && Number(d.expiresAt) > Date.now());
         } catch (_) { return false; }
       }
 
-      function bridgeSetSubscribed(months = 1) {
-        localStorage.setItem(SUB_KEY, JSON.stringify({ active: true, priceTry: PRICE_TRY, expiresAt: Date.now() + months * 30 * 24 * 60 * 60 * 1000 }));
-        hideBanner();
-        return true;
+      async function bridgePurchaseSubscription() {
+        const billing = window.BillingBridge || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Billing);
+        if (!billing || typeof billing.purchaseMonthly !== "function") {
+          return { ok: false, active: false, reason: "billing_not_configured" };
+        }
+        try {
+          const res = await billing.purchaseMonthly({ priceTry: PRICE_TRY });
+          if (res && res.verified) {
+            localStorage.setItem(SUB_KEY, JSON.stringify({
+              active: true,
+              verified: true,
+              priceTry: PRICE_TRY,
+              expiresAt: Number(res.expiresAt) || (Date.now() + 30 * 24 * 60 * 60 * 1000)
+            }));
+            hideBanner();
+            return { ok: true, active: true };
+          }
+          return { ok: false, active: false, reason: "payment_not_verified" };
+        } catch (e) {
+          return { ok: false, active: false, reason: String(e && e.message ? e.message : e) };
+        }
       }
-
-      function bridgeCancelSubscription() { localStorage.removeItem(SUB_KEY); return true; }
 
       async function showBanner() {
         if (bridgeIsSubscribed()) return { ok: false, reason: "subscribed" };
@@ -1498,12 +1547,14 @@
           if (typeof plugin.prepareRewardInterstitialAd === "function" && typeof plugin.showRewardInterstitialAd === "function") {
             await plugin.prepareRewardInterstitialAd({ adId: ADS.rewardedInterstitial, isTesting: ADMOB_TEST_MODE });
             const res = await plugin.showRewardInterstitialAd();
-            return { ok: true, rewarded: true, raw: res || null };
+            const rewarded = Boolean(res && (res.rewarded === true || res.amount > 0 || res.type));
+            return { ok: rewarded, rewarded, raw: res || null };
           }
           if (typeof plugin.prepareRewardVideoAd === "function" && typeof plugin.showRewardVideoAd === "function") {
             await plugin.prepareRewardVideoAd({ adId: ADS.rewardedInterstitial, isTesting: ADMOB_TEST_MODE });
             const res = await plugin.showRewardVideoAd();
-            return { ok: true, rewarded: true, raw: res || null };
+            const rewarded = Boolean(res && (res.rewarded === true || res.amount > 0 || res.type));
+            return { ok: rewarded, rewarded, raw: res || null };
           }
           return { ok: false, rewarded: false, reason: "no_reward_method" };
         } catch (e) { return { ok: false, rewarded: false, reason: String(e && e.message ? e.message : e) }; }
@@ -1514,8 +1565,7 @@
         testMode: ADMOB_TEST_MODE,
         ads: ADS,
         isSubscribed: bridgeIsSubscribed,
-        setSubscribed: bridgeSetSubscribed,
-        cancelSubscription: bridgeCancelSubscription,
+        purchaseSubscription: bridgePurchaseSubscription,
         showBanner,
         hideBanner,
         showRewardedInterstitial
