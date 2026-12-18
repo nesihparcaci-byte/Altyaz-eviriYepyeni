@@ -1280,15 +1280,33 @@
     function textToBase64Utf8(str) {
       const bytes = new TextEncoder().encode("\uFEFF" + str);
       let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
       return btoa(binary);
     }
 
     function saveBlobViaAnchor(blob, outFileName) {
       const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = blobUrl; a.download = outFileName; a.rel = "noopener"; a.style.display = "none";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = outFileName;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+    }
+
+    function getCapacitorPlugin(cap, name) {
+      if (!cap) return null;
+      if (cap.Plugins && cap.Plugins[name]) return cap.Plugins[name];
+      if (typeof cap.registerPlugin === "function") {
+        try { return cap.registerPlugin(name); } catch (_) {}
+      }
+      return null;
     }
 
     async function downloadGeneratedSubtitle(outputContent, outFileName) {
@@ -1297,26 +1315,61 @@
       const base64Data = textToBase64Utf8(outputContent);
       const blob = new Blob([utf8Bom, outputContent], { type: "application/octet-stream" });
       const cap = window.Capacitor;
-      const isNative = !!(cap && (typeof cap.isNativePlatform === "function" ? cap.isNativePlatform() : cap.getPlatform && cap.getPlatform() !== "web"));
+      const isNative = !!(cap && (
+        typeof cap.isNativePlatform === "function"
+          ? cap.isNativePlatform()
+          : (cap.getPlatform && cap.getPlatform() !== "web")
+      ));
+
       if (isNative) {
-        const getPlugin = name => (cap.Plugins && cap.Plugins[name]) || (typeof cap.registerPlugin === "function" ? cap.registerPlugin(name) : null);
-        const saver = cap.Plugins && cap.Plugins.SaveDownload;
-        if (saver) {
-          try { const saved = await saver.save({ name: outFileName, data: base64Data }); statusText.textContent = t("downloadedToDevice", { name: saved.name || outFileName }); return; } catch (_) {}
+        const saver = getCapacitorPlugin(cap, "SaveDownload");
+        if (saver && typeof saver.save === "function") {
+          try {
+            const saved = await saver.save({ name: outFileName, data: base64Data });
+            statusText.textContent = t("downloadedToDevice", { name: (saved && saved.name) || outFileName });
+            return;
+          } catch (_) {}
         }
-        const fsPlugin = getPlugin("Filesystem"), sharePlugin = getPlugin("Share");
-        try {
-          const written = await fsPlugin.writeFile({ path: outFileName, data: base64Data, directory: "CACHE" });
-          await sharePlugin.share({ title: outFileName, files: [written.uri], dialogTitle: outFileName });
-          statusText.textContent = t("downloadedToDevice", { name: outFileName });
-        } catch (err) {
-          const msg = (err && err.message) || String(err);
-          statusText.textContent = /cancel/i.test(msg) ? `Cancelled: ${outFileName}` : `Error: ${msg}`;
+
+        const fsPlugin = getCapacitorPlugin(cap, "Filesystem");
+        const sharePlugin = getCapacitorPlugin(cap, "Share");
+        if (fsPlugin && typeof fsPlugin.writeFile === "function") {
+          try {
+            const written = await fsPlugin.writeFile({
+              path: outFileName,
+              data: base64Data,
+              directory: "CACHE"
+            });
+            if (sharePlugin && typeof sharePlugin.share === "function" && written && written.uri) {
+              await sharePlugin.share({
+                title: outFileName,
+                files: [written.uri],
+                dialogTitle: outFileName
+              });
+              statusText.textContent = t("downloadedToDevice", { name: outFileName });
+              return;
+            }
+          } catch (err) {
+            const msg = (err && err.message) || String(err);
+            statusText.textContent = /cancel/i.test(msg) ? `Cancelled: ${outFileName}` : `Error: ${msg}`;
+            return;
+          }
         }
-        return;
       }
-      try { saveBlobViaAnchor(blob, outFileName); statusText.textContent = t("downloadedToDevice", { name: outFileName }); }
-      catch (_) { statusText.textContent = t("errorPrefix") + outFileName; }
+
+      try {
+        saveBlobViaAnchor(blob, outFileName);
+        statusText.textContent = t("downloadedToDevice", { name: outFileName });
+      } catch (err) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(outputContent);
+            statusText.textContent = `WebView indirme engellendi; metin panoya kopyalandı: ${outFileName}`;
+            return;
+          }
+        } catch (_) {}
+        statusText.textContent = t("errorPrefix") + ((err && err.message) || outFileName);
+      }
     }
 
     translateBtn.addEventListener("click", async () => {
